@@ -1,0 +1,31 @@
+# bazi-ziwei-skill
+
+八字 × 紫微斗数完整命盘报告的 Claude skill（V3.2）。
+
+## 使用
+
+- **Claude Code**：会话里选上本仓库后，`.claude/skills/bazi-ziwei-report/` 会作为项目 skill 自动加载。之后只要提供出生日期、时间、性别、出生地即可。
+- **claude.ai**：把 `bazi-ziwei-report.zip` 上传到 设置 → Capabilities → Skills。
+
+## 内容
+
+| 路径 | 说明 |
+|---|---|
+| `.claude/skills/bazi-ziwei-report/SKILL.md` | 流程与出处纪律 |
+| `scripts/paipan.py` | 排盘：真太阳时、四柱、人元司令、根气、结构扫描、大运流年、紫微十二宫与飞化、流月 |
+| `scripts/find_cases.py` | 古籍命例对照 |
+| `scripts/build_index.py` | 由全文重建主题索引与命例库 |
+| `references/` | 已核验原文库（子平真诠、滴天髓阐微、穷通宝鉴、三命通会、渊海子平、紫微斗数全书）、四家依据、主题索引、命例库、V3.2 模板 |
+
+依赖：`pip install lunar_python iztro-py`
+
+## 更新原文库后
+
+```bash
+python3 .claude/skills/bazi-ziwei-report/scripts/build_index.py
+python3 -c "import shutil; shutil.make_archive('bazi-ziwei-report','zip','.claude/skills','bazi-ziwei-report')"
+```
+
+## 来源与版权
+
+古籍正文出自中文维基文库、国学梦、chinesebooks.github.io 录入本，各文件开头和各篇下方都注明了来源链接。韦千里《千里命稿》只摘录论证必需的短句。
