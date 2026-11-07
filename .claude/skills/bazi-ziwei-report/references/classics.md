@@ -5,7 +5,7 @@
 
 来源缩写：
 - WS = 中文维基文库 zh.wikisource.org
-- CB = chinesebooks.github.io/yijingshuji/zipingzhenquan/（《子平真诠》全48章录入本，含徐乐吾评注；仓库 github.com/chinesebooks/yijingshuji）
+- CB = chinesebooks.github.io/yijingshuji/zipingzhenquan/（《子平真诠》全48章录入本，白文本，不含徐乐吾评注；仓库 github.com/chinesebooks/yijingshuji）
 
 ---
 
