@@ -305,8 +305,12 @@ def main():
 
     if zw:
         P(f"## 九、紫微斗数（时辰序号 {hi}；{zw.five_elements_class}；命主 {tr(zw.soul)}，身主 {tr(zw.body)}）")
-        sh = SIHUA[pil[0][0]].split()
-        P(f"生年四化（{pil[0][0]}）：禄{sh[0]} 权{sh[1]} 科{sh[2]} 忌{sh[3]}\n")
+        zg = lu.getYearGan()  # 紫微按农历正月初一分年，与八字立春分年可能不同
+        sh = SIHUA[zg].split()
+        P(f"生年四化（{zg}）：禄{sh[0]} 权{sh[1]} 科{sh[2]} 忌{sh[3]}\n")
+        if zg != pil[0][0]:
+            P(f"> 注意：出生在春节与立春之间。八字按立春分年取年干 {pil[0][0]}，紫微按农历分年取年干 {zg}；"
+              f"另有少数派紫微也按立春分年（生年四化改用 {pil[0][0]}），报告中需说明。\n")
         P("| 宫 | 干支 | 主星(亮度,四化) | 辅煞 | 杂曜 | 大限 | 身宫 |\n|---|---|---|---|---|---|---|")
         loc = {}
         for p in zw.palaces:
