@@ -1,0 +1,531 @@
+<title>甲木十二月</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* 布局：上下分段的讲义页；推演器左栏是原局输入，右栏是诊断；五行色只用于干支和喜忌，强调色取甲木青。 */
+:root {
+  --bg: #f2f5f1;
+  --surface: #ffffff;
+  --sunk: #e8ede7;
+  --ink: #18221d;
+  --muted: #56645c;
+  --line: #d3dcd5;
+  --accent: #2c6a4c;
+  --accent-ink: #ffffff;
+  --wood: #3b7a4e; --fire: #c13d2b; --earth: #9b6f17; --metal: #6b7782; --water: #285b8a;
+  --t-bian: #6a4c9c; --t-shi: #b3362a; --t-guo: #c8661a; --t-shang: #9a7a12; --t-zhuan: #2a5f9e; --t-jiu: #1d7f74; --t-chang: #2f7a45; --t-ti: #5f6b65;
+  --pending: #fff1c2; --pending-ink: #6b4e00;
+  --f-display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111713; --surface: #18201b; --sunk: #0d120f; --ink: #e4ebe6; --muted: #9aa8a0; --line: #2b362f;
+    --accent: #6cbf91; --accent-ink: #0d1a12;
+    --wood: #72c08a; --fire: #f07a64; --earth: #d9a94a; --metal: #a9b5bf; --water: #6fa6dc;
+    --t-bian: #a98ae0; --t-shi: #f07a64; --t-guo: #f0a060; --t-shang: #d8bb52; --t-zhuan: #79a9e6; --t-jiu: #5ac7b9; --t-chang: #72c08a; --t-ti: #9aa8a0;
+    --pending: #3a3115; --pending-ink: #f3d77a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111713; --surface: #18201b; --sunk: #0d120f; --ink: #e4ebe6; --muted: #9aa8a0; --line: #2b362f;
+  --accent: #6cbf91; --accent-ink: #0d1a12;
+  --wood: #72c08a; --fire: #f07a64; --earth: #d9a94a; --metal: #a9b5bf; --water: #6fa6dc;
+  --t-bian: #a98ae0; --t-shi: #f07a64; --t-guo: #f0a060; --t-shang: #d8bb52; --t-zhuan: #79a9e6; --t-jiu: #5ac7b9; --t-chang: #72c08a; --t-ti: #9aa8a0;
+  --pending: #3a3115; --pending-ink: #f3d77a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.7; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.25; margin: 0; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font-size: .78rem; letter-spacing: .12em; color: var(--muted); font-weight: 500; }
+section { padding-block: 40px; border-top: 1px solid var(--line); }
+.sec-head { display: grid; gap: 6px; margin-bottom: 22px; max-width: 46em; }
+.sec-head p { color: var(--muted); }
+
+/* 抬头 */
+header { padding-block: 44px 32px; }
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+.seal { width: 112px; height: 112px; border: 3px solid var(--wood); color: var(--wood); border-radius: 14px; display: grid; place-items: center; font-family: var(--f-display); font-weight: 900; font-size: 4.2rem; line-height: 1; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; }
+.hero .lede { color: var(--muted); max-width: 40em; margin-top: 8px; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+nav.toc a { text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: .88rem; background: var(--surface); }
+nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* 总纲 */
+.principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.principle { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
+.principle .k { font-family: var(--f-display); font-size: 1.25rem; font-weight: 900; color: var(--accent); }
+.principle p { font-size: .93rem; }
+.principle .src { font-size: .82rem; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px; }
+.jieqi { margin-top: 26px; overflow-x: auto; }
+.jieqi-grid { display: grid; grid-template-columns: repeat(12, minmax(70px, 1fr)); gap: 4px; min-width: 860px; }
+.jq { border-radius: 6px; padding: 8px 6px; text-align: center; background: var(--sunk); }
+.jq b { display: block; font-family: var(--f-display); font-size: 1.3rem; }
+.jq span { display: block; font-size: .72rem; color: var(--muted); }
+.jq.s-春 b { color: var(--wood); } .jq.s-夏 b { color: var(--fire); } .jq.s-秋 b { color: var(--metal); } .jq.s-冬 b { color: var(--water); }
+.jieqi-note { font-size: .85rem; color: var(--muted); margin-top: 10px; }
+.levels { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 24px; font-size: .88rem; }
+.levels div { display: flex; gap: 8px; align-items: center; }
+
+/* 干支色 */
+.g { font-family: var(--f-display); font-weight: 900; }
+.e-木 { color: var(--wood); } .e-火 { color: var(--fire); } .e-土 { color: var(--earth); } .e-金 { color: var(--metal); } .e-水 { color: var(--water); }
+
+/* 一年表 */
+.year { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: .92rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .78rem; letter-spacing: .08em; color: var(--muted); font-weight: 500; background: var(--sunk); }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--sunk); }
+tbody tr:last-child td { border-bottom: 0; }
+td.m b { font-family: var(--f-display); font-size: 1.1rem; }
+td.m span { display: block; font-size: .76rem; color: var(--muted); }
+.xi-list { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.go { font-size: .8rem; color: var(--accent); white-space: nowrap; }
+
+/* 推演器 */
+.months { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.months button { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; display: grid; line-height: 1.3; text-align: center; min-width: 58px; }
+.months button b { font-family: var(--f-display); font-size: 1.05rem; }
+.months button span { font-size: .7rem; color: var(--muted); }
+.months button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.months button[aria-pressed="true"] span { color: var(--accent-ink); opacity: .85; }
+.lab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 14px; min-width: 0; }
+.panel h3 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.panel h3 small { font-family: var(--f-body); font-weight: 400; font-size: .8rem; color: var(--muted); }
+.image { font-size: .95rem; }
+.xiji { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .9rem; }
+.xiji dt { font-size: .78rem; color: var(--muted); padding-top: 2px; letter-spacing: .08em; }
+.xiji dd { margin: 0; display: grid; gap: 4px; }
+.xiji .row { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.role { font-size: .72rem; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--muted); }
+.why { color: var(--muted); font-size: .86rem; }
+blockquote { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: .95rem; border-left: 3px solid var(--wood); padding: 2px 0 2px 12px; }
+.subhead { font-size: .78rem; color: var(--muted); letter-spacing: .08em; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { font: inherit; font-size: .84rem; border: 1px dashed var(--line); background: var(--sunk); color: var(--ink); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+.presets button:hover { border-color: var(--accent); color: var(--accent); }
+.presets button.case { border-style: solid; }
+.inputs { display: grid; gap: 8px; }
+.inrow { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
+.inrow > .g { font-size: 1.15rem; }
+.seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { text-align: center; font-size: .82rem; padding: 4px 2px; cursor: pointer; border-left: 1px solid var(--line); color: var(--muted); }
+.seg label:first-of-type { border-left: 0; }
+.seg input:checked + label { background: var(--ink); color: var(--bg); }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+.in-note { font-size: .78rem; color: var(--muted); }
+
+.check { display: flex; flex-wrap: wrap; gap: 8px; }
+.chk { display: flex; gap: 6px; align-items: baseline; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; font-size: .86rem; }
+.chk .st { font-size: .76rem; color: var(--muted); }
+.chk.miss { border-style: dashed; opacity: .75; }
+.summary { display: flex; flex-wrap: wrap; gap: 6px; }
+.diag { display: grid; gap: 10px; }
+.rule { border: 1px solid var(--line); border-left: 4px solid var(--tc); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; background: var(--surface); }
+.rule.pending { background: var(--pending); }
+.rule-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag { font-size: .76rem; font-weight: 700; color: var(--tc); border: 1px solid var(--tc); border-radius: 999px; padding: 0 9px; }
+.lvl { font-size: .72rem; border-radius: 4px; padding: 0 6px; border: 1px solid var(--ink); color: var(--ink); }
+.lvl.l-同书类推 { border-style: solid; border-color: var(--muted); color: var(--muted); }
+.lvl.l-总论推理 { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.lvl.l-推论·待审 { border-color: var(--pending-ink); background: var(--pending); color: var(--pending-ink); font-weight: 700; }
+.from { font-size: .74rem; color: var(--muted); }
+.rule p { font-size: .93rem; }
+details { font-size: .86rem; }
+summary { cursor: pointer; color: var(--muted); font-size: .8rem; }
+details .q { font-family: var(--f-display); font-weight: 600; margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--line); }
+details .q small { font-family: var(--f-body); font-weight: 400; color: var(--muted); }
+.empty { color: var(--muted); font-size: .9rem; border: 1px dashed var(--line); border-radius: 8px; padding: 14px; }
+.t-变格 { --tc: var(--t-bian); } .t-失衡 { --tc: var(--t-shi); } .t-喜神太过 { --tc: var(--t-guo); } .t-用神受伤 { --tc: var(--t-shang); }
+.t-转用 { --tc: var(--t-zhuan); } .t-救应 { --tc: var(--t-jiu); } .t-常法成立 { --tc: var(--t-chang); } .t-提示 { --tc: var(--t-ti); }
+.cases { display: grid; gap: 6px; }
+.case-row { font-size: .86rem; display: grid; gap: 2px; }
+.pillars { display: inline-flex; gap: 6px; font-family: var(--f-display); font-weight: 900; letter-spacing: .05em; }
+.pillars span { display: inline-grid; text-align: center; line-height: 1.15; border: 1px solid var(--line); border-radius: 5px; padding: 2px 5px; }
+
+/* 待审、词典、说明 */
+.review { display: grid; gap: 10px; }
+.review .rule { grid-template-columns: 70px minmax(0, 1fr); column-gap: 14px; }
+.review .rule .mo { font-family: var(--f-display); font-weight: 900; font-size: 1.05rem; }
+.review .rule > div { display: grid; gap: 6px; min-width: 0; }
+.gloss { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 0; }
+.gloss div { display: grid; gap: 2px; }
+.gloss dt { font-family: var(--f-display); font-weight: 900; }
+.gloss dd { margin: 0; font-size: .88rem; color: var(--muted); }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.note ul { margin: 0; padding-left: 1.2em; font-size: .9rem; display: grid; gap: 4px; }
+abbr[title] { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; cursor: help; }
+footer { padding-block: 28px 48px; color: var(--muted); font-size: .82rem; border-top: 1px solid var(--line); }
+
+@media (max-width: 860px) {
+  .principles, .notes { grid-template-columns: minmax(0, 1fr); }
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .gloss { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .seal { width: 76px; height: 76px; font-size: 2.8rem; }
+  .gloss { grid-template-columns: minmax(0, 1fr); }
+  .review .rule { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rule { animation: rise .25s ease both; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+</style>
+
+<header class="wrap">
+  <div class="hero">
+    <div class="seal" aria-hidden="true">甲</div>
+    <div>
+      <div class="eyebrow">十干调候 · 依《穷通宝鉴》</div>
+      <h1>甲木十二月</h1>
+      <p class="lede">甲木生在哪个月，喜见什么，忌见什么。书上给的是常法；原局已经有了、太多了、被合了、被克了，取用就要跟着变。下面先讲读法，再逐月看常法，最后用推演器调原局，看结论怎么变。</p>
+      <nav class="toc" aria-label="页面目录">
+        <a href="#zonggang">总纲</a><a href="#yinian">一年概览</a><a href="#tuiyan">推演器</a><a href="#daishen">待审清单</a><a href="#cidian">术语</a><a href="#shuoming">说明</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="zonggang"><div class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow">总纲</div>
+    <h2>先找病，再下药</h2>
+    <p>调候表不是答案，是最常见的那种病（寒、暖、燥、湿）的常用药。读盘时先看原局缺什么、多什么，再决定用什么。</p>
+  </div>
+  <div class="principles">
+    <div class="principle">
+      <div class="k">病药</div>
+      <p>同是正月甲木，原局寒就要丙火，原局丙火已满就不能再补火，反要用水润、用土泄。药随病走，不随月份走。</p>
+      <p class="src">「过与不及，皆为乖道。故高者抑之使平，下者举之使崇。」<br>（五行总论）</p>
+    </div>
+    <div class="principle">
+      <div class="k">先后</div>
+      <p>严寒、酷暑出生，调候最急，先调气候。气候平和的月份，回到旺衰和格局去看，调候退为次要。这一点可与《子平真诠》的取格法对照。</p>
+      <p class="src">「三春甲木……是以水火二物，要得时相济为美。」（三春甲木）</p>
+    </div>
+    <div class="principle">
+      <div class="k">喜神会变</div>
+      <p>喜神有三种失效：太多成病，被克或被合而无力，局势偏到极点改走从格。五月甲木本最喜癸水，满盘丙丁成「伤官伤尽」时，癸水反成大忌。</p>
+      <p class="src">「凡用神太多，不宜剋制，须洩之为妙。」（三夏甲木）</p>
+    </div>
+  </div>
+
+  <div class="jieqi" role="region" aria-label="节气定月">
+    <div class="jieqi-grid" id="jq"></div>
+  </div>
+  <p class="jieqi-note">月份按节气划分，不按农历初一。「正月」是立春到惊蛰（寅月），立春前出生的仍算上一年腊月（丑月）。书中个别月份还分上下半月，比如五月乙木、六月癸水。</p>
+
+  <div class="levels" id="levels"></div>
+</div></section>
+
+<section id="yinian"><div class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow">一年概览</div>
+    <h2>甲木一年要什么</h2>
+    <p>同一棵树，春天要暖，夏天要水，秋天要火炼成材，冬天要火取暖。点任意一行，进入推演器。</p>
+  </div>
+  <div class="year"><table>
+    <thead><tr><th>月令</th><th>气候</th><th>喜</th><th>忌</th><th></th></tr></thead>
+    <tbody id="yearRows"></tbody>
+  </table></div>
+</div></section>
+
+<section id="tuiyan"><div class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow">推演器</div>
+    <h2>同一个月，原局不同，结论就不同</h2>
+    <p>选月份，再按原局设定每个天干的状态。右边列出书中对这种情况的说法，每条都标出处级别。这是教学模型，只抓调候主线，不能代替完整读盘。</p>
+  </div>
+  <div class="months" id="months" role="group" aria-label="选择月份"></div>
+  <div class="lab">
+    <div class="panel" id="left">
+      <h3 id="mTitle"></h3>
+      <p class="image" id="mImage"></p>
+      <dl class="xiji" id="mXiji"></dl>
+      <blockquote id="mQuote"></blockquote>
+      <div class="subhead">快速示例</div>
+      <div class="presets" id="presets"></div>
+      <div class="cases" id="cases"></div>
+      <div class="subhead">设定原局</div>
+      <div class="inputs" id="inputs"></div>
+      <p class="in-note" id="inNote"></p>
+    </div>
+    <div class="panel" id="right" aria-live="polite">
+      <h3>诊断 <small id="dSub"></small></h3>
+      <div>
+        <div class="subhead">喜神在不在</div>
+        <div class="check" id="check"></div>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="diag" id="diag"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="daishen"><div class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow">待审清单</div>
+    <h2>书里没写、由推理补上的部分</h2>
+    <p>下面几条标为「推论·待审」，审定后保留或删除。其余各条都能在书中找到依据。</p>
+  </div>
+  <div class="review" id="review"></div>
+</div></section>
+
+<section id="cidian"><div class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow">术语</div>
+    <h2>读这页需要的词</h2>
+  </div>
+  <dl class="gloss" id="gloss"></dl>
+</div></section>
+
+<section id="shuoming"><div class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow">说明</div>
+    <h2>边界与校勘</h2>
+  </div>
+  <div class="notes">
+    <div class="note">
+      <h3>推演器的边界</h3>
+      <ul>
+        <li>只设天干有无与地支成局，没有计算通根深浅、合化成否、刑冲破害，这些都会改变力量。</li>
+        <li>「庚辛」「戊己」各合为一项，因为书中多半连称；个别细节（如辛金、己土单论）未单列。</li>
+        <li>书中原有的贵贱、六亲、寿夭断语已改写为倾向性描述，原文收在每条的折叠处。</li>
+        <li>大运、流年的影响放在下一期。</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>开放问题：调候的地域前提</h3>
+      <ul>
+        <li>《穷通宝鉴》的寒暖燥湿以中原四季为背景。</li>
+        <li>南半球出生，季节与节气相反；热带地区四季不分明。是否照搬月令，向来有争议。</li>
+        <li>本页只陈述书中原法，不给结论。</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>校勘</h3>
+      <ul id="collation"></ul>
+    </div>
+    <div class="note">
+      <h3>出处</h3>
+      <ul>
+        <li id="srcLine"></li>
+        <li>页面每条引文都经脚本逐字核对底本。</li>
+        <li>例盘只用书中所附古人四柱。</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">十干调候 · 甲木篇样板。其余九干按同一结构续作。</div></footer>
+
+<script>
+const DATA = {"schema": "tiaohou/v1", "day_master": "甲", "image": "甲木是参天大树：要阳光（丙）晒暖、雨露（癸）滋根、斧头（庚）修剪成材、灯火（丁）显其文采、厚土（戊己）托住根基。", "source": "《穷通宝鉴》卷「论甲木」，底本见 references/qiongtong_baojian.md（维基文库栏江网本，2026-11-07 核对）", "levels": {"原文": "本月这一节原文直接这样说", "同书类推": "同书别的月份或通则说过，搬到本月使用", "总论推理": "只依据同书「五行总论」「论木」等总纲推出", "推论·待审": "书里没有直接依据，是推出来的，需要审核"}, "inputs": {"keys": ["比", "丙", "丁", "土", "金", "壬", "癸"], "labels": {"比": "甲乙", "丙": "丙", "丁": "丁", "土": "戊己", "金": "庚辛", "壬": "壬", "癸": "癸"}, "states": ["无", "藏支", "透干", "多见"], "state_note": "多见：书里说「一派」「重重」「两透」「太多」的情形，即两个以上透干，或透干又有根成势。", "ju": ["无", "木", "火", "土", "金", "水"], "condition_syntax": "每条 when 内各项全部成立；any 内至少一项成立。形如 丙>=2、癸==0、局=火、局!=金。状态值：0无 1藏支 2透干 3多见。"}, "tags": {"变格": "局势偏到极点，常法失效", "失衡": "原局有明显的病", "喜神太过": "喜神多到反而成病", "用神受伤": "用神被克、被合或无力", "转用": "原局不同，用神跟着改变", "救应": "有病而有药", "常法成立": "原局符合书中常法", "提示": "取用上的说明"}, "shared": {"正二月": [{"when": ["局=金", "金>=2"], "any": ["丙==0", "丁==0"], "tag": "失衡", "say": "地支金局，天干又透庚辛，树被刀斧围住，称「木被金伤」。没有丙丁火制金，身体多有损伤。", "level": "原文", "cites": [{"quote": "或支成金局，多透庚辛，此又不吉，号曰木被金伤，若无丙丁破金，必主残疾。"}]}, {"when": ["局=金", "金>=2"], "any": ["丙>=2", "丁>=2"], "tag": "救应", "say": "金局伤木，但有丙丁火透出破金，病有药医。", "level": "原文", "cites": [{"quote": "若无丙丁破金，必主残疾。"}]}, {"when": ["局=火"], "tag": "喜神太过", "say": "地支成火局，木的精气被泄得太过。火本是初春要的东西，多到成局就成了病：人偏软弱，常有小病缠身。", "level": "原文", "cites": [{"quote": "或支成火局，洩露太过，定主愚懦，常有啾唧灾病缠身，终有暗疾。"}]}, {"when": ["局=火"], "any": ["壬>=1", "癸>=1"], "tag": "救应", "say": "火局泄木，取壬癸水破火、润木为药。本月原文只说病，药是从三月甲木搬过来的。", "level": "同书类推", "cites": [{"ref": "三月甲木", "quote": "或天干透出二丙，庚藏支下，此钝斧无钢，富贵难求。若有壬癸破火，堪作秀才。"}]}, {"when": ["局=木", "金>=1"], "tag": "转用", "say": "地支木局，木太旺，用神从丙癸转到庚金，修剪成材才贵。", "level": "原文", "cites": [{"quote": "支成木局，得庚为贵，无庚必凶"}]}, {"when": ["局=木", "金==0"], "tag": "失衡", "say": "木局而全无庚金，旺木无制，有林无材。书中断语很重（孤独、出家），今天看是性情过刚、人缘孤冷的倾向。", "level": "原文", "cites": [{"quote": "支成木局，得庚为贵，无庚必凶，若非僧道，男主鳏孤，女主寡独。"}]}, {"when": ["局=水", "土>=2"], "tag": "救应", "say": "地支水局，有戊土透干作堤，水势有制，反而成贵。", "level": "原文", "cites": [{"quote": "支成水局，戊透为贵"}]}, {"when": ["局=水", "土<=1"], "tag": "失衡", "say": "水局而没有透干的戊土，水多木漂，根基不稳，一生起落大。", "level": "原文", "cites": [{"quote": "支成水局，戊透为贵，如无戊制，不但贫贱，且死无棺木。"}]}, {"when": ["丙==0", "丁==0", "土==0"], "any": ["壬>=3", "癸>=3"], "tag": "失衡", "say": "满盘壬癸，没有火暖、没有土挡，叫「水泛木浮」：树被大水冲走。最急的是火，其次是土。", "level": "原文", "cites": [{"quote": "如无丙丁，一派壬癸，又无戊己制之，名水泛木浮，死无棺椁。"}]}, {"when": ["金==0", "丁>=2", "癸<=1"], "tag": "转用", "say": "没有庚金，但丁火透出，改走「木火通明」：木生火，显出才华，又叫伤官生财。", "level": "原文", "cites": [{"quote": "或无庚金，有丁透，亦属文星，为木火通明之象，又名伤官生财格，主聪明雅秀。"}]}, {"when": ["金==0", "丁>=2", "癸>=2"], "tag": "用神受伤", "say": "本可走木火通明，但癸水透出把丁火灭了，才气发不出来，只是个老实厚道的读书人。", "level": "原文", "cites": [{"quote": "一见癸水伤丁，但作厚道迂儒。"}]}, {"when": ["土>=3", "局=金"], "tag": "失衡", "say": "土多又会金局，财多身弱：守着很多东西却用不上，劳碌。", "level": "原文", "cites": [{"quote": "如一派戊己，支会金局，为财多身弱，富屋贫人，终生劳苦，妻晚子迟。"}]}, {"when": ["金>=1", "土>=1"], "tag": "常法成立", "say": "庚金、戊土都有，书里说这是正二月甲木的上等配置；再有丁火透出更好。", "level": "原文", "cites": [{"quote": "总之正二月甲木，有庚戊者上命。如有丁透，大富大贵之命也。"}]}, {"any": ["金>=3", "土>=3", "局=土"], "tag": "提示", "say": "正二月甲木当令，就算庚金或戊己很多，也不论从杀、从财，仍按扶抑和调候处理。", "level": "原文", "cites": [{"quote": "正二月甲木，素无取从才从杀从化之理。"}]}], "五六月": [{"when": ["比>=3", "金<=1"], "tag": "转用", "say": "夏月而甲乙很多，木盛先要庚金修剪。", "level": "原文", "cites": [{"quote": "五六月甲木，木盛先庚，庚盛先丁。"}]}, {"when": ["金>=3"], "any": ["丁>=1", "丙>=1"], "tag": "转用", "say": "庚金太多时，用神转为丁火，先制金。", "level": "原文", "cites": [{"quote": "五六月甲木，木盛先庚，庚盛先丁。"}]}, {"when": ["金>=3", "丙==0", "丁==0"], "tag": "失衡", "say": "金多又没有火制，叫「杀重身轻」：压力远大于承受力，先顺后难。", "level": "原文", "cites": [{"quote": "若柱中多金，名曰杀重身轻，先富后贫，运不相扶，非贫即夭。"}]}, {"when": ["金>=3"], "any": ["丙>=1", "丁>=1"], "tag": "救应", "say": "金多，但有丙丁制金，再有壬癸透干泄金，先难后顺。", "level": "原文", "cites": [{"quote": "或庚多，有一二丙丁制伏，又有壬癸透干，泄金之气，此又为先贫后富。"}]}, {"when": ["丁>=3", "癸>=3"], "tag": "提示", "say": "丁火、癸水都太多，彼此相战，好东西多了反而平常。", "level": "原文", "cites": [{"quote": "或丁火太多，癸水亦多，反作平人。"}]}, {"when": ["丁>=3"], "any": ["癸<=2"], "tag": "喜神太过", "say": "用神丁火太多。书的原则是：用神太多不要去克它，要泄它。也就是用戊己土泄丁火，不用癸水硬灭。", "level": "原文", "cites": [{"quote": "凡用神太多，不宜剋制，须洩之为妙。"}]}, {"when": ["丙>=3", "丁>=2", "金==0", "壬==0", "癸==0"], "tag": "变格", "say": "满盘丙丁、不见庚辛，成「伤官伤尽」，反而清贵、才学过人。注意这时喜忌整个翻过来：平常夏木最要的癸水，这里反成大忌，岁运也怕见水。", "level": "原文", "cites": [{"quote": "或满柱丙火，又加丁火，不见官杀，谓之伤官伤尽最为奇，反成清贵，定主才学过人，科甲有望，但岁运不宜见水。"}]}, {"when": ["丙>=3", "丁>=2", "金==0", "壬>=1"], "tag": "失衡", "say": "火势已成伤官伤尽，柱中却有壬水来破，格局不纯；运再见水更凶。", "level": "原文", "cites": [{"quote": "若柱中有壬水，运又逢水，必贫夭死。"}]}, {"when": ["土>=3", "比>=1"], "tag": "提示", "say": "土多，但天干有甲乙，不能按弃命从财处理。", "level": "原文", "cites": [{"quote": "或四柱多土，干上有乙木，切勿作弃命从才。"}]}, {"when": ["癸==0", "壬==0", "丙>=3"], "any": ["金>=1", "丁<=1"], "tag": "失衡", "say": "夏天火旺又一滴水都没有，木有被烧焦的危险。（若丙丁满盘、不见庚辛，则另成伤官伤尽，见变格条。）", "level": "总论推理", "cites": [{"ref": "论木·夏月之木", "quote": "欲得水盛而成滋润之力，诚不可少。切忌火旺而招焚化之忧，故以为凶。"}]}], "三秋": [{"when": ["金>=3", "局=水"], "tag": "提示", "say": "庚金旺、地支水多，不作弃命从杀。", "level": "原文", "cites": [{"ref": "三秋甲木", "quote": "或四柱庚旺，支内水多，不作弃命从杀。见土多可作从才而看。"}]}, {"when": ["土>=3", "比<=1"], "tag": "变格", "say": "戊己土满盘，甲木无根无助，改作「弃命从财」：顺从财星，喜忌跟着土走，不再按调候补丁庚。", "level": "原文", "cites": [{"ref": "九月甲木", "quote": "凡甲木，多见戊己，定作弃命从才而看。"}]}, {"when": ["金>=3", "癸==0", "壬>=3", "土>=3", "丁>=1"], "tag": "转用", "say": "金多、壬多、土多，没有癸水，这时只专用一点丁火制金养土，丁火透干就大富。", "level": "原文", "cites": [{"ref": "三秋甲木", "quote": "庚多无癸，而壬水多，戊己亦多，此则专用一点丁火，方可制金以养群土，此命大富。丁藏富小，不显。丁露定作富豪。"}]}, {"when": ["癸>=3", "丁>=1"], "tag": "用神受伤", "say": "癸水重重压住丁火，满腹才学难以施展。要等火土运来破癸才有转机。", "level": "原文", "cites": [{"ref": "三秋甲木", "quote": "或癸叠叠制伏丁火，虽满腹文章，终难显达。得运行火土，破癸，略可假就功名"}]}, {"when": ["局=水", "土>=2", "丁>=1"], "tag": "救应", "say": "地支水局，有戊己透干制住癸水，保住丁火，仍能成格。书里附带的性情断语偏负面，这里不取。", "level": "原文", "cites": [{"ref": "三秋甲木", "quote": "支成水局，戊己透干，制去癸水，存其丁火又可云科甲"}]}], "三冬": [{"when": ["丙>=2"], "any": ["壬<=2"], "tag": "提示", "say": "冬天火多是好事，暖局有功，不必像夏天那样担心火太过。这是季节变通的典型：同一个丙火，夏天是病，冬天是药。", "level": "总论推理", "cites": [{"ref": "论木·冬月之木", "quote": "金总多不能剋伐。火重见温暖有功。"}]}, {"any": ["局=水", "壬>=3"], "tag": "失衡", "say": "冬木最怕水盛，木被寒水浸泡就失去生机。", "level": "总论推理", "cites": [{"ref": "论木·冬月之木", "quote": "冬月之木，盘屈在地，欲土多而培养。恶水盛而忘形。"}]}]}, "months": [{"zhi": "寅", "name": "正月", "jieqi": "立春—惊蛰", "season": "春", "climate": "初春余寒", "image": "初春的树，枝头还带霜。先要太阳把它晒暖，再要一点雨露润根。", "xi": [{"g": "丙", "role": "首选", "why": "驱寒，「寒木向阳」"}, {"g": "癸", "role": "次选", "why": "润根，藏支为佳，不宜泛滥"}, {"g": "庚", "role": "辅助", "why": "有庚戊者为上命"}], "ji": [{"g": "壬癸", "why": "无火无土时成「水泛木浮」"}, {"g": "庚辛", "why": "一派庚辛或金局，木被金伤"}], "quote": "正月甲木，初春尚有余寒，得丙癸逢，富贵双全。癸藏丙透，名寒木向阳，主大富贵。", "include": ["正二月"], "rules": [{"when": ["丙==2", "癸==1"], "tag": "常法成立", "say": "丙火透干、癸水藏支，书中最推崇的配置，名「寒木向阳」。", "level": "原文", "cites": [{"quote": "癸藏丙透，名寒木向阳，主大富贵。"}]}, {"when": ["丙>=1", "癸>=1"], "any": ["丙==1", "癸>=2"], "tag": "常法成立", "say": "丙癸都有，调候到位；若能丙透癸藏更佳。", "level": "原文", "cites": [{"quote": "得丙癸逢，富贵双全。"}]}, {"when": ["丙==0", "癸==0"], "tag": "提示", "say": "调候的两神都缺，气候没调好，格局平平；要看大运能不能补上丙癸。", "level": "原文", "cites": [{"quote": "如无丙癸，平常人也。"}]}, {"when": ["丙>=3"], "tag": "喜神太过", "say": "丙火已经很多。喜神多到这个程度，再补火就错了：木被泄空，癸水也被烤干。药有两条路：用壬癸水破火，或用戊己土泄火。", "level": "同书类推", "cites": [{"ref": "三月甲木", "quote": "若有壬癸破火，堪作秀才。"}, {"ref": "三夏甲木", "quote": "凡用神太多，不宜剋制，须洩之为妙。"}]}, {"when": ["丙>=3"], "tag": "提示", "say": "两条药路怎么取舍：正月寒气未尽，大水破火会把刚暖起来的局又弄冷，所以先看有没有藏支的癸水润木，其次用土泄火，不宜用大量壬水。", "level": "推论·待审", "cites": [{"ref": "三春甲木", "quote": "初春无火，增之以水，则阴浓气弱，根损枝枯，不能华秀。"}]}], "cases": [{"pillars": ["庚申", "戊寅", "甲寅", "丙寅"], "order": "年月日时", "note": "庚戊俱全、丙火透出。书云「一行金水运，发进士」。", "preset": {"比": 2, "丙": 2, "丁": 0, "土": 2, "金": 2, "壬": 1, "癸": 0, "局": "无"}}], "presets": [{"name": "常法：丙透癸藏", "state": {"比": 1, "丙": 2, "丁": 0, "土": 1, "金": 1, "壬": 0, "癸": 1, "局": "无"}}, {"name": "丙火已经很多", "state": {"比": 1, "丙": 3, "丁": 1, "土": 1, "金": 0, "壬": 0, "癸": 1, "局": "火"}}, {"name": "满盘水、无火", "state": {"比": 1, "丙": 0, "丁": 0, "土": 0, "金": 1, "壬": 3, "癸": 2, "局": "水"}}]}, {"zhi": "卯", "name": "二月", "jieqi": "惊蛰—清明", "season": "春", "climate": "木气最旺（阳刃）", "image": "仲春，树木疯长，旺到极点。这时不缺暖也不缺水，缺的是一把斧头（庚）来管住它，还要有土（财）供养这把斧头。", "xi": [{"g": "庚", "role": "首选", "why": "制阳刃，「阳刃驾杀」"}, {"g": "戊己", "role": "次选", "why": "财来资杀，「但要财资之」"}, {"g": "丙丁", "role": "辅助", "why": "「木旺宜火之光辉」"}], "ji": [{"g": "癸", "why": "「困了才杀」，弱了财星和庚金"}], "quote": "二月甲木，庚金得所，名阳刃驾杀，可云小贵，异途显达，或主武职，但要财资之。柱中逢才，英雄独压万人。", "include": ["正二月"], "rules": [{"when": ["金>=1", "土>=1", "癸<=1"], "tag": "常法成立", "say": "庚金制刃，又有财星资助，成「阳刃驾杀」，多在专业、武职、非常规途径上出头。", "level": "原文", "cites": [{"quote": "二月甲木，庚金得所，名阳刃驾杀，可云小贵，异途显达，或主武职，但要财资之。柱中逢才，英雄独压万人。"}]}, {"when": ["金>=1", "土==0"], "tag": "用神受伤", "say": "有庚金而没有财星，斧头无人供养，力量撑不久。", "level": "原文", "cites": [{"quote": "但要财资之。"}]}, {"when": ["金>=1", "癸>=2"], "tag": "用神受伤", "say": "癸水透出，困住财星和庚金，刃无制而性情刚烈冲动。", "level": "原文", "cites": [{"quote": "若见癸水，困了才杀，主为光棍，重刃必定遭凶。性情凶暴。"}]}, {"when": ["金==0"], "any": ["丙>=2", "丁>=2"], "tag": "转用", "say": "没有庚金时，旺木以火泄秀为用，走才华路线。", "level": "原文", "cites": [{"quote": "书曰：木旺宜火之光辉，秋闱可试。"}]}, {"when": ["金==0", "丙<=1", "丁<=1"], "tag": "失衡", "say": "木旺到极点，既无金制又无火泄，旺气没有出路。", "level": "总论推理", "cites": [{"ref": "论木·木生于春", "quote": "设使木旺，得金则良，终生获福。"}]}], "cases": [], "presets": [{"name": "常法：阳刃驾杀", "state": {"比": 2, "丙": 1, "丁": 0, "土": 2, "金": 2, "壬": 0, "癸": 0, "局": "无"}}, {"name": "有庚无财又见癸", "state": {"比": 2, "丙": 0, "丁": 0, "土": 0, "金": 2, "壬": 0, "癸": 2, "局": "无"}}, {"name": "无金，丁火泄秀", "state": {"比": 2, "丙": 0, "丁": 2, "土": 1, "金": 0, "壬": 0, "癸": 0, "局": "无"}}]}, {"zhi": "辰", "name": "三月", "jieqi": "清明—立夏", "season": "春", "climate": "春末阳壮水渴", "image": "春末，树已长成，土气渐重，天气转燥。先要庚金修剪，再要壬水灌溉。", "xi": [{"g": "庚", "role": "首选", "why": "疏木成材"}, {"g": "壬", "role": "次选", "why": "春末阳壮水渴，滋木"}], "ji": [{"g": "丙", "why": "二丙透出而庚藏，「钝斧无钢」"}, {"g": "丁", "why": "三月一般不取丁（金局例外）"}], "quote": "三月甲木，木气相竭。先取庚金，次用壬水。庚壬两透，一榜堪图。", "include": [], "rules": [{"when": ["金==2", "壬>=2"], "tag": "常法成立", "say": "庚壬两透，正合常法。", "level": "原文", "cites": [{"quote": "庚壬两透，一榜堪图。但要运用相生，风水阴德，方许富贵。"}]}, {"when": ["金==1", "壬>=2"], "tag": "常法成立", "say": "庚金不多时，单取壬水为用，壬透则人清秀有才学。", "level": "原文", "cites": [{"quote": "或见一二庚金，独取壬水。壬透清秀之人，才学必富。"}]}, {"when": ["丙>=3", "金<=1"], "tag": "用神受伤", "say": "丙火多透、庚金只藏在地支，斧头被火熔软，叫「钝斧无钢」。", "level": "原文", "cites": [{"quote": "或天干透出二丙，庚藏支下，此钝斧无钢，富贵难求。"}]}, {"when": ["丙>=3"], "any": ["壬>=1", "癸>=1"], "tag": "救应", "say": "丙多但有壬癸破火，病有药。", "level": "原文", "cites": [{"quote": "若有壬癸破火，堪作秀才。"}]}, {"when": ["壬==0", "癸==0", "丙>=2"], "tag": "失衡", "say": "春末本来缺水，再加火而无水，燥上加燥，枝枯叶干。", "level": "原文", "cites": [{"ref": "三春甲木", "quote": "春末失水，增之以火，则阳气太盛，燥渴相加，枝枯叶干，亦不华秀。"}]}, {"when": ["壬==0", "癸==0", "土>=2", "局=土"], "tag": "变格", "say": "全无一滴水，戊己透干、地支成土局，改作「弃命从财」。注意：正二月不论从，三月土旺才可以。", "level": "原文", "cites": [{"quote": "或柱中全无一水，戊己透干，支成土局，又作弃命从才，因人而致富贵，妻子有能。"}]}, {"when": ["土>=2", "比>=3"], "tag": "失衡", "say": "土多而甲乙也多，兄弟分财，叫「杂气夺财」，劳碌而难以掌控资源。", "level": "原文", "cites": [{"quote": "或见戊己，及比劫多者，名为杂气夺才，此人劳碌到老，无驭内之权。"}]}, {"when": ["局=金", "丁>=1"], "tag": "转用", "say": "地支成金局，金太多，这时才转用丁火制金。", "level": "原文", "cites": [{"quote": "或支成金局，方可用丁，不然，三月无用丁之法。惟有先庚后壬取用。"}]}, {"when": ["丁>=2", "局!=金"], "tag": "提示", "say": "丁火虽然透出，但三月不按丁取用，仍以庚壬为主。", "level": "原文", "cites": [{"quote": "不然，三月无用丁之法。惟有先庚后壬取用。"}]}], "cases": [], "presets": [{"name": "常法：庚壬两透", "state": {"比": 1, "丙": 0, "丁": 0, "土": 1, "金": 2, "壬": 2, "癸": 0, "局": "无"}}, {"name": "二丙透、庚藏（钝斧）", "state": {"比": 1, "丙": 3, "丁": 0, "土": 1, "金": 1, "壬": 0, "癸": 1, "局": "无"}}, {"name": "无水土局（从财）", "state": {"比": 0, "丙": 1, "丁": 0, "土": 3, "金": 0, "壬": 0, "癸": 0, "局": "土"}}]}, {"zhi": "巳", "name": "四月", "jieqi": "立夏—芒种", "season": "夏", "climate": "木气退，丙火司权", "image": "初夏，太阳开始猛烈，树的元气外泄。最要雨露（癸）解渴，其次用灯火（丁）显秀，庚金辅助。", "xi": [{"g": "癸", "role": "首选", "why": "解炎润木"}, {"g": "丁", "role": "次选", "why": "木火通明"}, {"g": "庚", "role": "辅助", "why": "与癸丁齐透为上"}], "ji": [{"g": "丙戊", "why": "一派丙戊而无水"}, {"g": "庚", "why": "庚金太多，甲反受病"}], "quote": "四月甲木退气，丙火司权，先癸后丁。", "include": [], "rules": [{"when": ["癸>=2", "丁>=2", "金>=2"], "tag": "常法成立", "say": "癸、丁、庚齐透天干，四月最好的配置。", "level": "原文", "cites": [{"quote": "或癸丁与庚齐透天干，此命可言科甲，即风水浅薄，亦有选拔之才。"}]}, {"when": ["癸<=1", "丁>=1", "金>=1", "壬<=1"], "tag": "用神受伤", "say": "有丁有庚，但首选的癸水没透出，层次打折扣，多走非正途。", "level": "原文", "cites": [{"quote": "癸水不出，虽有庚金丁火，不过富中取贵异途官职而已。"}]}, {"when": ["癸<=1", "壬>=2"], "tag": "转用", "say": "癸水不透而壬水透出，以壬代癸，偏于富。", "level": "原文", "cites": [{"quote": "壬透可云一富"}]}, {"when": ["金>=3", "壬==0"], "tag": "失衡", "say": "庚金太多，甲木反受其害。要有壬水泄金生木才能平衡。", "level": "原文", "cites": [{"quote": "庚金太多，甲反受病。若得壬水，方配得中和"}]}, {"when": ["金>=3", "壬>=1"], "tag": "救应", "say": "庚多而有壬水化金生木，配得中和。", "level": "原文", "cites": [{"quote": "若得壬水，方配得中和"}]}, {"when": ["金>=3"], "any": ["丙>=3", "丁>=3"], "tag": "失衡", "say": "金多火也多，木夹在中间两头受气。", "level": "原文", "cites": [{"quote": "金多火多，又为下格。"}]}, {"when": ["癸==0", "壬==0", "金==0", "丁==0", "丙>=2", "土>=2"], "tag": "失衡", "say": "一滴水、一点庚丁都没有，满盘丙戊，燥土烈火，用神全无。", "level": "原文", "cites": [{"quote": "若全无点水，又无庚金丁火，一派丙戊，此无用之人也。"}]}, {"when": ["癸==0", "壬==0", "丙>=3"], "tag": "失衡", "say": "初夏丙火已经司令，再多丙而无水，木有焚化之忧。这时不论原本喜什么，先找水。", "level": "总论推理", "cites": [{"ref": "论木·夏月之木", "quote": "切忌火旺而招焚化之忧，故以为凶。"}]}], "cases": [], "presets": [{"name": "常法：癸丁庚齐透", "state": {"比": 1, "丙": 1, "丁": 2, "土": 1, "金": 2, "壬": 0, "癸": 2, "局": "无"}}, {"name": "一派丙戊无水", "state": {"比": 1, "丙": 3, "丁": 0, "土": 3, "金": 0, "壬": 0, "癸": 0, "局": "火"}}, {"name": "庚多得壬", "state": {"比": 1, "丙": 1, "丁": 0, "土": 1, "金": 3, "壬": 2, "癸": 0, "局": "无"}}]}, {"zhi": "午", "name": "五月", "jieqi": "芒种—小暑", "season": "夏", "climate": "仲夏火炎，木性虚焦", "image": "盛夏正午，树被晒得发焦。头等大事是雨露（癸），其次才是丁火、庚金。", "xi": [{"g": "癸", "role": "首选", "why": "解焦，癸庚两透为上上"}, {"g": "丁", "role": "次选", "why": "无癸时可用丁，要行北方水运"}, {"g": "庚", "role": "辅助", "why": "木盛先庚"}], "ji": [{"g": "庚辛多", "why": "无火制则杀重身轻"}, {"g": "运行火地", "why": "「木化成灰」"}], "quote": "五六月甲木，木性虚焦，一理共推。五月先癸后丁庚金次之。", "include": ["五六月"], "rules": [{"when": ["癸>=2", "金>=2"], "tag": "常法成立", "say": "癸水、庚金两透，五月上上之格。", "level": "原文", "cites": [{"ref": "三夏甲木", "quote": "五月癸庚两透，为上上之格。"}]}, {"when": ["癸==0", "丁>=1", "丙<=2"], "tag": "转用", "say": "五月缺癸，可改用丁火，但要大运走北方水地来补。", "level": "原文", "cites": [{"quote": "或五月乏癸，用丁亦可，要运行北地为隹。"}]}, {"when": ["癸==0", "壬==0", "丁==0"], "tag": "失衡", "say": "无水无丁，盛夏之木既不得润也不能泄秀。", "level": "推论·待审", "cites": [{"ref": "三夏甲木", "quote": "五月先癸后丁庚金次之。"}]}], "cases": [], "presets": [{"name": "常法：癸庚两透", "state": {"比": 1, "丙": 1, "丁": 1, "土": 1, "金": 2, "壬": 0, "癸": 2, "局": "无"}}, {"name": "伤官伤尽（喜忌翻转）", "state": {"比": 1, "丙": 3, "丁": 2, "土": 1, "金": 0, "壬": 0, "癸": 0, "局": "火"}}, {"name": "丁火太多", "state": {"比": 1, "丙": 1, "丁": 3, "土": 0, "金": 1, "壬": 0, "癸": 1, "局": "无"}}]}, {"zhi": "未", "name": "六月", "jieqi": "小暑—立秋", "season": "夏", "climate": "三伏生寒，丁火退气", "image": "季夏，表面仍热，内里阴气已生（三伏生寒）。这时反而先用丁火，庚金次之，没有癸水也可以。", "xi": [{"g": "丁", "role": "首选", "why": "三伏生寒，火退需补"}, {"g": "庚", "role": "次选", "why": "庚丁两透为上上"}], "ji": [{"g": "庚辛多", "why": "无火制则杀重身轻"}], "quote": "六月三伏生寒，丁火退气。先丁后庚，无癸亦可。", "include": ["五六月"], "rules": [{"when": ["丁>=2", "金>=2"], "tag": "常法成立", "say": "庚丁两透，六月上上之格，木火通明。", "level": "原文", "cites": [{"quote": "六月庚丁两透，亦为上上之格。用神既透，木火通明，自然大富大贵。"}]}, {"when": ["癸==0", "丁>=1"], "tag": "提示", "say": "没有癸水也无妨。对比五月：同是夏天，五月首要癸水，六月三伏生寒就不必。差一个月，喜忌就变。", "level": "原文", "cites": [{"quote": "六月三伏生寒，丁火退气。先丁后庚，无癸亦可。"}]}, {"when": ["丁==0", "丙==0"], "tag": "用神受伤", "say": "六月首选丁火全无，三伏阴寒无火化解。", "level": "推论·待审", "cites": [{"quote": "六月三伏生寒，丁火退气。先丁后庚"}]}], "cases": [], "presets": [{"name": "常法：庚丁两透", "state": {"比": 1, "丙": 0, "丁": 2, "土": 2, "金": 2, "壬": 0, "癸": 0, "局": "无"}}, {"name": "金多无火", "state": {"比": 1, "丙": 0, "丁": 0, "土": 1, "金": 3, "壬": 1, "癸": 0, "局": "金"}}]}, {"zhi": "申", "name": "七月", "jieqi": "立秋—白露", "season": "秋", "climate": "金旺木囚，庚金司令", "image": "初秋，树叶开始凋零，金气当令。这时把树当成待加工的木材：要丁火做熔炉、庚金做刀具，把甲木造成兵器（画戟）。", "xi": [{"g": "丁", "role": "首选", "why": "熔金，「丁火为尊」"}, {"g": "庚", "role": "次选", "why": "「庚金不可少」"}, {"g": "戊", "role": "辅助", "why": "见壬时制水存火"}], "ji": [{"g": "癸", "why": "「癸水阻隔，便灭丁火」"}, {"g": "壬", "why": "合丁，须戊制"}], "quote": "七月甲木，丁火为尊，庚金次之，庚金不可少。火隔水不能镕金，故丁火镕金，必赖甲木引助，方成洪炉。", "include": ["三秋"], "rules": [{"when": ["丁>=2", "金>=2", "癸<=1"], "any": ["壬<=1", "土>=1"], "tag": "常法成立", "say": "丁庚两透，把甲木造成画戟，正合常法。", "level": "原文", "cites": [{"ref": "三秋甲木", "quote": "七月甲堪为戟，非丁火不能造庚，非庚不能造甲，丁庚两透，科甲定然。"}]}, {"when": ["金>=2", "丁==0"], "tag": "用神受伤", "say": "有庚无丁，刀在而炉不在，只是小富，劳心。", "level": "原文", "cites": [{"ref": "三秋甲木", "quote": "或庚透无丁，一富而已，主为人操心太重，不能坐享。"}]}, {"when": ["金>=3", "丁==0", "丙==0"], "tag": "失衡", "say": "庚金多而全无火制，金伤木，身体多损。", "level": "原文", "cites": [{"ref": "三秋甲木", "quote": "或庚多无丁，残疾之人若为僧道，灾厄可免。"}]}, {"when": ["丁==2", "金==1"], "tag": "提示", "say": "丁透庚藏，格局偏小，小富、有学识。", "level": "原文", "cites": [{"ref": "三秋甲木", "quote": "或丁透庚藏，亦主青衿小富。"}]}, {"when": ["癸>=2", "丁>=1"], "tag": "用神受伤", "say": "癸水透出，隔在丁火和庚金之间，把丁火灭了。", "level": "原文", "cites": [{"quote": "若有癸水阻隔，便灭丁火"}]}, {"when": ["壬>=2", "丁>=1", "土==0"], "tag": "用神受伤", "say": "壬水不灭丁，但会合住丁火（丁壬合），用神被合走。", "level": "原文", "cites": [{"quote": "壬水无碍，且能合丁，但须见戊土，方可制水存火。"}]}, {"when": ["壬>=2", "丁>=1", "土>=1"], "tag": "救应", "say": "壬水合丁，有戊土制水，丁火得以保存。", "level": "原文", "cites": [{"quote": "但须见戊土，方可制水存火。"}]}], "cases": [], "presets": [{"name": "常法：丁庚两透", "state": {"比": 1, "丙": 0, "丁": 2, "土": 1, "金": 2, "壬": 0, "癸": 0, "局": "无"}}, {"name": "壬合丁，无戊", "state": {"比": 1, "丙": 0, "丁": 2, "土": 0, "金": 2, "壬": 2, "癸": 0, "局": "无"}}, {"name": "满盘戊己（从财）", "state": {"比": 0, "丙": 1, "丁": 1, "土": 3, "金": 1, "壬": 0, "癸": 0, "局": "土"}}]}, {"zhi": "酉", "name": "八月", "jieqi": "白露—寒露", "season": "秋", "climate": "木囚金旺", "image": "仲秋，金气最旺，木最弱。先要丁火制金，其次丙火暖局，庚金再其次。", "xi": [{"g": "丁", "role": "首选", "why": "制金护木"}, {"g": "丙", "role": "次选", "why": "丙透无癸，富贵双全"}, {"g": "庚", "role": "辅助", "why": "一丁一庚为佳"}], "ji": [{"g": "癸", "why": "制丙伤丁"}, {"g": "金局", "why": "木被金伤"}], "quote": "八月甲木，木囚金旺。丁火为先，次用丙火，庚金再次。", "include": ["三秋"], "rules": [{"when": ["丁>=1", "金>=1", "金<=2", "癸<=1"], "tag": "常法成立", "say": "一丁一庚，不见癸水，正合常法。", "level": "原文", "cites": [{"quote": "一丁一庚，科甲定显。癸水一透，科甲不全。"}]}, {"when": ["癸>=2"], "any": ["丁>=1", "丙>=1"], "tag": "用神受伤", "say": "癸水透出，丙丁受制，格局打折。", "level": "原文", "cites": [{"quote": "癸水一透，科甲不全。"}, {"quote": "有癸制丙，寻常之人。"}]}, {"when": ["丙>=2", "癸==0"], "tag": "常法成立", "say": "丙火透出、不见癸水，暖局得力。", "level": "原文", "cites": [{"quote": "丙透无癸，富贵双全。"}]}, {"when": ["丙>=2", "金>=2", "丁==0"], "tag": "提示", "say": "丙庚两透而无丁，偏富不偏贵。", "level": "原文", "cites": [{"quote": "丙庚两透，富大贵小。"}]}, {"when": ["丙==0", "丁==0"], "tag": "失衡", "say": "丙丁全无，秋木冷寂无暖，书断为僧道，今天看是清冷孤高、少尘缘的倾向。", "level": "原文", "cites": [{"quote": "丙丁全无，僧道之命。"}]}, {"when": ["局=火"], "tag": "提示", "say": "地支火局，制金有余；再透戊己，火生土为财，偏富。", "level": "原文", "cites": [{"quote": "支成火局，可许假贵，戊己一透，可作富翁。"}]}, {"when": ["局=金", "金>=2"], "tag": "失衡", "say": "金局又透庚，木被金伤；有丙丁破金可救，但晚年仍要注意暗疾。", "level": "原文", "cites": [{"quote": "或支成金局，干露庚金，为木被金伤，必主残疾，得丙丁破金，亦主老来暗疾。"}]}, {"when": ["局=木", "比>=2"], "tag": "转用", "say": "八月本来木弱，但若地支成木局、天干透甲乙，木反而旺，用神改为先庚后丁。", "level": "原文", "cites": [{"quote": "或支成木局，干透比劫，反取庚金为先，次用丁火。"}]}], "cases": [], "presets": [{"name": "常法：一丁一庚", "state": {"比": 1, "丙": 0, "丁": 2, "土": 1, "金": 2, "壬": 0, "癸": 0, "局": "无"}}, {"name": "木局透比（反取庚）", "state": {"比": 3, "丙": 0, "丁": 1, "土": 0, "金": 1, "壬": 1, "癸": 0, "局": "木"}}, {"name": "丙丁全无", "state": {"比": 1, "丙": 0, "丁": 0, "土": 1, "金": 2, "壬": 1, "癸": 1, "局": "无"}}]}, {"zhi": "戌", "name": "九月", "jieqi": "寒露—立冬", "season": "秋", "climate": "木星凋零，戊土司令", "image": "深秋，树叶落尽，土气厚重。独爱丁火，要壬癸滋养根部，庚金疏土。", "xi": [{"g": "丁", "role": "首选", "why": "「独爱丁火」"}, {"g": "壬癸", "role": "次选", "why": "滋扶枯木"}, {"g": "庚", "role": "辅助", "why": "「庚金得所，科甲定然」"}], "ji": [{"g": "比劫无庚", "why": "甲乙多而无庚制"}, {"g": "火局无水", "why": "成枯朽之木"}], "quote": "九月甲木，木星凋零，独爱丁火，壬癸滋扶，丁壬癸透，戊己亦透，此命配得中和，可许一榜。庚金得所，科甲定然。", "include": ["三秋"], "rules": [{"when": ["丁>=2", "土>=2"], "any": ["壬>=2", "癸>=2"], "tag": "常法成立", "say": "丁火、壬癸、戊己都透出，配得中和；再有庚金更佳。", "level": "原文", "cites": [{"quote": "丁壬癸透，戊己亦透，此命配得中和，可许一榜。庚金得所，科甲定然。"}]}, {"when": ["比>=2", "金==0", "土<=2"], "tag": "失衡", "say": "甲乙比肩多，没有庚金制它，平常；运不帮更难。", "level": "原文", "cites": [{"quote": "或见一二比肩，无庚金制之，平常人也。倘运不得用，贫无立锥。"}]}, {"when": ["比>=3", "土>=3", "金==0"], "tag": "转用", "say": "甲木多、季土也多而不见庚金，不按「无庚则平常」论，改为比肩用财，专取季土。书中例「甲辰、甲戌、甲辰、甲戌」即此，称天元一气。同样是比肩多无庚，土的多少一变，结论正好相反。", "level": "原文", "cites": [{"quote": "此为天元一气，又名一才一用。遇比用才，专取季土。"}]}, {"when": ["丁<=1", "土>=2", "壬>=2"], "tag": "提示", "say": "壬水、戊土透出，配得中和；但丁、庚没有透干，层次止于中等。", "level": "原文", "cites": [{"quote": "配得中和，一榜之命，家计丰足。但庚丁未透出干，不能馆选。"}]}, {"when": ["比>=3", "土<=2"], "tag": "转用", "say": "木多时丙丁都不稀罕，专用庚金。季月甲木总离不开庚金：木是犁，庚是犁头，才能疏土。", "level": "原文", "cites": [{"quote": "或四柱木多，用丙用丁，皆不足异，耑用庚金为妙。凡四季甲木，总不外乎庚金。"}]}, {"when": ["比>=3", "金>=2"], "tag": "常法成立", "say": "甲多而庚透，大贵。", "level": "原文", "cites": [{"quote": "凡甲多庚透，大贵。庚藏，小贵。"}]}, {"when": ["金>=3", "丁>=1"], "tag": "转用", "say": "庚金多时，又以丁火为奇。", "level": "原文", "cites": [{"quote": "若柱中多庚，则又以丁为奇，富贵人也。"}]}, {"when": ["丁>=2", "土>=2", "壬==0", "癸==0"], "tag": "转用", "say": "本来要壬癸滋扶，但丁火、戊土都多而全不见水，改走「伤官生财」，也能富贵。这就是不能死守常法的例子。", "level": "原文", "cites": [{"quote": "或丁戊俱多，总不见水，又为伤官生财格，亦可云富贵，此格取火为妻，土为子。"}]}, {"when": ["金>=1"], "any": ["丙>=3", "丁>=3"], "tag": "喜神太过", "say": "丙丁太多反把庚金伤了，有名无实；有壬癸破火，则走技艺路线。", "level": "原文", "cites": [{"quote": "或见一派丙丁伤金，不过假道斯文，有壬癸破了丙丁，技艺之流。"}]}, {"when": ["局=火", "壬==0", "癸==0"], "tag": "失衡", "say": "火局而无壬癸，深秋枯木遇火，成「枯朽之木」，有庚也无用。", "level": "原文", "cites": [{"quote": "无壬癸破火，支又成火局，乃为枯朽之木，有庚亦何能为力"}]}], "cases": [{"pillars": ["甲辰", "甲戌", "甲辰", "甲戌"], "order": "年月日时", "note": "天元一气，「遇比用才，专取季土」。书云身伴明君，富贵寿考。", "preset": {"比": 3, "丙": 0, "丁": 1, "土": 3, "金": 0, "壬": 0, "癸": 1, "局": "土"}}, {"pillars": ["庚申", "丙戌", "甲申", "壬申"], "order": "年月日时", "note": "甲日多庚，丙壬透出。书云功名显达，有文学。", "preset": {"比": 0, "丙": 2, "丁": 1, "土": 1, "金": 3, "壬": 2, "癸": 0, "局": "无"}}, {"pillars": ["戊戌", "壬戌", "甲子", "甲申"], "order": "年月日时", "note": "支成水局、干有壬水，配得中和，一榜之命；庚丁未透，不能馆选。", "preset": {"比": 2, "丙": 0, "丁": 1, "土": 2, "金": 1, "壬": 2, "癸": 1, "局": "水"}}], "presets": [{"name": "常法：丁壬戊齐透", "state": {"比": 1, "丙": 0, "丁": 2, "土": 2, "金": 1, "壬": 2, "癸": 0, "局": "无"}}, {"name": "丁戊多、全无水", "state": {"比": 1, "丙": 1, "丁": 3, "土": 3, "金": 0, "壬": 0, "癸": 0, "局": "无"}}, {"name": "木多专用庚", "state": {"比": 3, "丙": 0, "丁": 1, "土": 1, "金": 2, "壬": 1, "癸": 0, "局": "无"}}]}, {"zhi": "亥", "name": "十月", "jieqi": "立冬—大雪", "season": "冬", "climate": "初冬，壬水当令", "image": "初冬，水开始旺，树根浸在冷水里。要庚金修剪、丁火取暖，戊土挡住壬水。", "xi": [{"g": "庚", "role": "首选", "why": "「庚丁为要」"}, {"g": "丁", "role": "首选", "why": "「庚丁为要」"}, {"g": "丙", "role": "次选", "why": "暖局"}, {"g": "戊", "role": "辅助", "why": "制壬水，去浊留清"}], "ji": [{"g": "壬", "why": "「忌壬水泛身」"}], "quote": "十月甲木，庚丁为要，丙火次之。忌壬水泛身，须戊土制之。", "include": ["三冬"], "rules": [{"when": ["金>=2", "丁>=2", "土>=2"], "tag": "常法成立", "say": "庚丁两透，再加戊土透出制水，叫「去浊留清」，十月最好的配置。", "level": "原文", "cites": [{"quote": "若庚丁两透，又加戊出干，名曰去浊留清，富贵之极，即乏丁火，亦稍有富贵。"}]}, {"when": ["金>=2", "土>=2", "丁==0"], "tag": "提示", "say": "庚戊透而缺丁，仍稍有富贵。", "level": "原文", "cites": [{"quote": "即乏丁火，亦稍有富贵。"}]}, {"when": ["壬>=3", "土==0"], "tag": "失衡", "say": "壬水泛滥而无戊土制，水多木漂。", "level": "原文", "cites": [{"quote": "忌壬水泛身，须戊土制之。"}]}, {"when": ["壬>=3", "土>=2"], "tag": "救应", "say": "壬水虽多，有戊土制住。", "level": "原文", "cites": [{"quote": "须戊土制之。"}]}, {"when": ["比>=3", "金==1"], "tag": "用神受伤", "say": "甲木多，把戊土克住，庚金又没根，平常。", "level": "原文", "cites": [{"quote": "或甲多制戊，庚金无根，平常人也。"}]}, {"when": ["比>=3", "金==2", "丁==0"], "tag": "转用", "say": "比劫多而只有一庚透出、坐禄逢生，舍丁专用庚。", "level": "原文", "cites": [{"quote": "或多比劫，只一庚出干，坐禄逢生乃为舍丁从庚，略富贵。"}]}], "cases": [], "presets": [{"name": "常法：去浊留清", "state": {"比": 1, "丙": 1, "丁": 2, "土": 2, "金": 2, "壬": 1, "癸": 0, "局": "无"}}, {"name": "壬水泛身", "state": {"比": 1, "丙": 0, "丁": 1, "土": 0, "金": 1, "壬": 3, "癸": 1, "局": "水"}}, {"name": "丙火很多（冬天不忌）", "state": {"比": 1, "丙": 3, "丁": 1, "土": 1, "金": 1, "壬": 1, "癸": 0, "局": "无"}}]}, {"zhi": "子", "name": "十一月", "jieqi": "大雪—小寒", "season": "冬", "climate": "仲冬，癸水司权，木性生寒", "image": "隆冬，树是寒枝。先要丁火取暖、庚金修剪，丙火辅助；当令的癸水反而是病。", "xi": [{"g": "丁", "role": "首选", "why": "「丁先庚后」"}, {"g": "庚", "role": "次选", "why": "「耑取庚丁」"}, {"g": "丙", "role": "辅助", "why": "解寒"}], "ji": [{"g": "癸", "why": "「癸水司权，为火金之病」"}, {"g": "壬", "why": "重出而无丁丙"}], "quote": "十一月甲木，木性生寒，丁先庚后，丙火佐之。癸水司权，为火金之病。", "include": ["三冬"], "rules": [{"when": ["金>=2", "丁>=2", "癸<=1"], "tag": "常法成立", "say": "庚丁两透，正合常法；地支再见巳、寅（火有根）更好。", "level": "原文", "cites": [{"quote": "庚丁两透，支见巳寅，科甲有准，风水不及，选拔有之。"}]}, {"when": ["癸>=2", "丁>=1", "土==0"], "tag": "用神受伤", "say": "癸水透出伤丁，又没有戊己来救，用神受损，健康也要留意。", "level": "原文", "cites": [{"quote": "若癸透伤丁。无戊己辅救，残疾之人。"}]}, {"when": ["癸>=2", "丁>=1", "土>=2"], "tag": "救应", "say": "癸水伤丁，有戊己透出制癸，丁火得救。", "level": "原文", "cites": [{"quote": "若癸透伤丁。无戊己辅救，残疾之人。"}]}, {"when": ["壬>=3", "丁==0", "丙==0"], "tag": "失衡", "say": "壬水重出、丁火全无，寒上加寒；有丙火才有转机。", "level": "原文", "cites": [{"quote": "或壬水重出，丁火全无者，庸人也，得丙方妙。"}]}, {"when": ["局=水", "壬>=2"], "tag": "失衡", "say": "地支水局、天干透壬，成「水泛木浮」。", "level": "原文", "cites": [{"quote": "或支成水局，加以壬透，名为水泛木浮，死无棺木。"}]}, {"when": ["壬>=2", "丙==0"], "tag": "提示", "say": "壬透而无丙，多走文书、技术或武职路线。", "level": "原文", "cites": [{"quote": "透壬无丙，不过刀笔异途，武职有验。"}]}], "cases": [], "presets": [{"name": "常法：庚丁两透", "state": {"比": 1, "丙": 1, "丁": 2, "土": 1, "金": 2, "壬": 0, "癸": 1, "局": "无"}}, {"name": "癸透伤丁、无戊", "state": {"比": 1, "丙": 0, "丁": 2, "土": 0, "金": 1, "壬": 0, "癸": 2, "局": "无"}}, {"name": "水局透壬", "state": {"比": 1, "丙": 0, "丁": 0, "土": 0, "金": 1, "壬": 3, "癸": 2, "局": "水"}}]}, {"zhi": "丑", "name": "十二月", "jieqi": "小寒—立春", "season": "冬", "climate": "天寒气冻，木性极寒", "image": "腊月，树冻僵了，没有生发之象。先用庚金把木劈开，才能引燃丁火，木火通明。", "xi": [{"g": "庚", "role": "首选", "why": "「先用庚噼甲」"}, {"g": "丁", "role": "次选", "why": "「丁不可少」"}, {"g": "甲乙", "role": "辅助", "why": "丁多时需比肩发焰"}], "ji": [{"g": "壬癸", "why": "「支多见水，即有比肩，亦属平常」"}], "quote": "十二月甲木，天寒气冻，木性极寒，无生发之象，先用庚噼甲，方引丁火始得木火有通明之象，故丁次之。", "include": ["三冬"], "rules": [{"when": ["金>=2", "丁>=2"], "tag": "常法成立", "say": "庚丁两透，劈木引火，木火通明。", "level": "原文", "cites": [{"quote": "庚丁两透，科甲恩封。"}]}, {"when": ["金>=2", "丁==1"], "tag": "提示", "say": "庚透丁藏，小贵。", "level": "原文", "cites": [{"quote": "庚透丁藏，小贵。"}]}, {"when": ["丁>=2", "金==1"], "tag": "提示", "say": "丁透庚藏，小富贵。", "level": "原文", "cites": [{"quote": "丁透庚藏，小富贵。"}]}, {"when": ["金==0"], "tag": "用神受伤", "say": "没有庚金。本节原文有两种说法：一说「无庚者，贫贱」，一说「乏庚略可」。", "level": "原文", "cites": [{"quote": "无庚者，贫贱。"}, {"quote": "总之腊月甲木，虽有庚金，丁不可少。乏庚略可，乏丁无用。"}]}, {"when": ["金==0"], "tag": "提示", "say": "两说如何调和：本节以「乏庚略可，乏丁无用」作总结，应以此为准。即缺庚尚可借丁直接取暖，缺丁才是真缺。前一句「无庚者贫贱」应理解为庚丁都无的情形。", "level": "推论·待审", "cites": [{"quote": "乏庚略可，乏丁无用。"}]}, {"when": ["丁==0"], "tag": "失衡", "say": "没有丁火，腊月寒木无法回暖，书中认为这是真正的缺陷。", "level": "原文", "cites": [{"quote": "无丁者，寒儒。"}, {"quote": "乏庚略可，乏丁无用。"}]}, {"when": ["丁>=3", "比>=1"], "tag": "常法成立", "say": "丁火重重，又有比肩助燃，有德业才能。", "level": "原文", "cites": [{"quote": "或有丁透重重，亦是富贵中人，但须比肩，能发丁之燄，自有德业才能。"}]}, {"when": ["丁>=3", "比==0"], "tag": "用神受伤", "say": "丁多但没有比肩助燃，火发不旺，平常。", "level": "原文", "cites": [{"quote": "如无比肩，寻常之士，稍有衣食而已。"}]}, {"any": ["局=水", "癸>=3"], "tag": "失衡", "say": "地支多水，即使有比肩也平常。", "level": "原文", "cites": [{"quote": "或支多见水，即有比肩，亦属平常。"}]}], "cases": [], "presets": [{"name": "常法：庚丁两透", "state": {"比": 1, "丙": 0, "丁": 2, "土": 1, "金": 2, "壬": 0, "癸": 1, "局": "无"}}, {"name": "有丁无庚", "state": {"比": 2, "丙": 1, "丁": 2, "土": 1, "金": 0, "壬": 0, "癸": 0, "局": "无"}}, {"name": "有庚无丁", "state": {"比": 1, "丙": 0, "丁": 0, "土": 1, "金": 2, "壬": 1, "癸": 1, "局": "无"}}]}], "collation": [{"where": "全文", "note": "「耑」即「专」，「噼」即「劈」，「才」常作「财」，「燄」即「焰」，「隹」即「佳」。"}, {"where": "九月甲木", "note": "底本「九月甲木」出现两段，前段「独爱丁火，壬癸滋扶」，后段「耑用丁癸，见戊透必贵」，取用大致一致，两段并录。"}, {"where": "十二月甲木", "note": "同节先说「无庚者，贫贱」，后总结「乏庚略可，乏丁无用」，两说有张力，见推演器中的推论。"}, {"where": "正月甲木例", "note": "「庚申、戊寅、甲寅、丙寅」按年月日时排列。"}]};
+
+const EL = { "甲":"木","乙":"木","丙":"火","丁":"火","戊":"土","己":"土","庚":"金","辛":"金","壬":"水","癸":"水",
+  "寅":"木","卯":"木","辰":"土","巳":"火","午":"火","未":"土","申":"金","酉":"金","戌":"土","亥":"水","子":"水","丑":"土" };
+const KEY_EL = { "比":"木","丙":"火","丁":"火","土":"土","金":"金","壬":"水","癸":"水" };
+const TAG_ORDER = ["变格","失衡","喜神太过","用神受伤","转用","救应","常法成立","提示"];
+const GLOSS = [
+  ["日主","日柱天干，代表命主自己。本页讲甲日出生的人。"],
+  ["月令","出生月的地支，按节气划分，决定当时的寒暖燥湿。"],
+  ["调候","调节命局的寒暖燥湿，使气候适中。"],
+  ["用神","命局最需要、能解决主要矛盾的五行。"],
+  ["喜神 · 忌神","有利于用神的为喜，破坏用神或加重病的为忌。"],
+  ["病药","命局的偏差是病，能纠正它的五行是药。"],
+  ["透干","某天干出现在四柱天干上，力量显露。"],
+  ["藏支","某天干只藏在地支里，力量含蓄。"],
+  ["成局","地支三合或三会成一方，如申子辰水局。"],
+  ["比劫","与日主同五行的干，对甲木来说是甲、乙。"],
+  ["从格","日主极弱而无助，顺从旺势取用，喜忌与常法相反。"],
+  ["阳刃驾杀","卯月甲木阳刃，用庚金七杀来制，刚中见用。"],
+  ["木火通明","木生火而火显其光，主聪明秀发。"],
+  ["伤官伤尽","满盘火（甲木的伤官、食神）而不见金，反成清格。"],
+  ["去浊留清","用戊土制去浊水，保留庚丁的清用。"],
+  ["水泛木浮","水多而无火无土，树被大水冲走。"],
+  ["寒木向阳","初春甲木得丙火透出，寒中见暖。"],
+  ["钝斧无钢","丙火多透而庚金只藏，斧头被熔软。"]
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;" }[c]));
+const colorG = s => esc(s).replace(/[甲乙丙丁戊己庚辛壬癸]/g, ch => `<span class="g e-${EL[ch]}">${ch}</span>`);
+const termRe = new RegExp(GLOSS.flatMap(([t]) => t.split(" · ")).sort((a,b) => b.length - a.length).join("|"), "g");
+const termMap = Object.fromEntries(GLOSS.flatMap(([t, d]) => t.split(" · ").map(k => [k, d])));
+const withTerms = s => esc(s).replace(termRe, t => `<abbr title="${esc(termMap[t])}">${t}</abbr>`);
+
+const states = DATA.inputs.states;
+const keys = DATA.inputs.keys;
+let monthIdx = 0;
+let state = {};
+
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+function evalCond(c, st) {
+  let m = c.match(/^(比|丙|丁|土|金|壬|癸)(>=|<=|==)(\d)$/);
+  if (m) {
+    const v = st[m[1]], n = +m[3];
+    return m[2] === ">=" ? v >= n : m[2] === "<=" ? v <= n : v === n;
+  }
+  m = c.match(/^局(!=|=)(.+)$/);
+  if (m) return m[1] === "=" ? st["局"] === m[2] : st["局"] !== m[2];
+  console.warn("无法解析条件", c);
+  return false;
+}
+function matches(r, st) {
+  const all = (r.when || []).every(c => evalCond(c, st));
+  const any = !r.any || r.any.some(c => evalCond(c, st));
+  return all && any;
+}
+function rulesFor(m) {
+  const out = [];
+  (m.include || []).forEach(g => DATA.shared[g].forEach(r => out.push({ ...r, group: g })));
+  m.rules.forEach(r => out.push({ ...r, group: null }));
+  return out;
+}
+function xiState(g, st) {
+  const map = { "甲乙":["比"], "丙":["丙"], "丁":["丁"], "丙丁":["丙","丁"], "戊":["土"], "戊己":["土"], "庚":["金"], "庚辛":["金"], "壬":["壬"], "癸":["癸"], "壬癸":["壬","癸"] };
+  const ks = map[g];
+  return ks ? Math.max(...ks.map(k => st[k])) : null;
+}
+
+function levelBadge(l) { return `<span class="lvl l-${l}">${l}</span>`; }
+
+function ruleCard(r, m) {
+  const cites = (r.cites || []).map(c => `<div class="q">${esc(c.quote)} <small>（${esc(c.ref || (m ? m.name + "甲木" : ""))}）</small></div>`).join("");
+  return `<div class="rule t-${r.tag}${r.level === "推论·待审" ? " pending" : ""}">
+    <div class="rule-top"><span class="tag">${r.tag}</span>${levelBadge(r.level)}${r.group ? `<span class="from">通则 · ${r.group}</span>` : ""}</div>
+    <p>${withTerms(r.say)}</p>
+    ${cites ? `<details><summary>原文</summary>${cites}</details>` : ""}
+  </div>`;
+}
+
+function renderStatic() {
+  document.getElementById("jq").innerHTML = DATA.months.map(m =>
+    `<div class="jq s-${m.season}"><b>${m.zhi}</b><span>${m.name}</span><span>${m.jieqi}</span></div>`).join("");
+  document.getElementById("levels").innerHTML = "<strong>出处级别</strong>" + Object.entries(DATA.levels).map(([k, v]) =>
+    `<div>${levelBadge(k)}<span>${esc(v)}</span></div>`).join("");
+  document.getElementById("yearRows").innerHTML = DATA.months.map((m, i) => `
+    <tr data-i="${i}" tabindex="0">
+      <td class="m"><b>${m.name} · ${m.zhi}</b><span>${m.jieqi}</span></td>
+      <td>${esc(m.climate)}</td>
+      <td><div class="xi-list">${m.xi.map(x => `<span>${colorG(x.g)} <span class="role">${x.role}</span></span>`).join("")}</div></td>
+      <td><div class="xi-list">${m.ji.map(x => `<span>${colorG(x.g)}</span>`).join("")}</div></td>
+      <td><span class="go">推演 →</span></td>
+    </tr>`).join("");
+  document.querySelectorAll("#yearRows tr").forEach(tr => {
+    const go = () => { setMonth(+tr.dataset.i, true); document.getElementById("tuiyan").scrollIntoView({ behavior: "smooth" }); };
+    tr.addEventListener("click", go);
+    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  document.getElementById("months").innerHTML = DATA.months.map((m, i) =>
+    `<button type="button" data-i="${i}" aria-pressed="false"><b>${m.zhi}</b><span>${m.name}</span></button>`).join("");
+  document.querySelectorAll("#months button").forEach(b => b.addEventListener("click", () => setMonth(+b.dataset.i, true)));
+
+  const inputs = document.getElementById("inputs");
+  inputs.innerHTML = keys.map(k => `
+    <div class="inrow"><span class="g e-${KEY_EL[k]}">${DATA.inputs.labels[k]}</span>
+      <div class="seg" role="radiogroup" aria-label="${DATA.inputs.labels[k]}">
+        ${states.map((s, v) => `<input type="radio" name="in-${k}" id="in-${k}-${v}" value="${v}"><label for="in-${k}-${v}">${s}</label>`).join("")}
+      </div></div>`).join("") + `
+    <div class="inrow"><span class="g">地支</span>
+      <div class="seg six" role="radiogroup" aria-label="地支成局">
+        ${DATA.inputs.ju.map((j, v) => `<input type="radio" name="in-ju" id="in-ju-${v}" value="${j}"><label for="in-ju-${v}">${j === "无" ? "无局" : j + "局"}</label>`).join("")}
+      </div></div>`;
+  inputs.addEventListener("change", e => {
+    const t = e.target;
+    if (t.name === "in-ju") state["局"] = t.value; else state[t.name.slice(3)] = +t.value;
+    renderDiag();
+  });
+  document.getElementById("inNote").textContent = DATA.inputs.state_note;
+
+  // 待审清单
+  const pend = [];
+  Object.entries(DATA.shared).forEach(([g, rs]) => rs.forEach(r => { if (r.level === "推论·待审") pend.push([g, r, null]); }));
+  DATA.months.forEach(m => m.rules.forEach(r => { if (r.level === "推论·待审") pend.push([m.name + " · " + m.zhi, r, m]); }));
+  document.getElementById("review").innerHTML = pend.map(([where, r, m]) => {
+    const card = ruleCard(r, m);
+    return card.replace('<div class="rule-top">', `<div class="mo">${esc(where)}</div><div><div class="rule-top">`).replace(/<\/div>\s*$/, "</div></div>");
+  }).join("") || `<p class="empty">没有待审条目。</p>`;
+
+  document.getElementById("gloss").innerHTML = GLOSS.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("");
+  document.getElementById("collation").innerHTML = DATA.collation.map(c => `<li><strong>${esc(c.where)}</strong>：${esc(c.note)}</li>`).join("");
+  document.getElementById("srcLine").textContent = DATA.source;
+}
+
+function setInputs() {
+  keys.forEach(k => { const el = document.getElementById(`in-${k}-${state[k]}`); if (el) el.checked = true; });
+  const ji = DATA.inputs.ju.indexOf(state["局"]);
+  const el = document.getElementById(`in-ju-${ji}`); if (el) el.checked = true;
+}
+
+function applyPreset(st) { state = { ...st }; setInputs(); renderDiag(); }
+
+function setMonth(i, resetState) {
+  monthIdx = i;
+  store("tiaohou-jia-month", String(i));
+  const m = DATA.months[i];
+  document.querySelectorAll("#months button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
+  document.getElementById("mTitle").innerHTML = `${m.name}甲木 <small>${m.zhi}月 · ${m.jieqi} · ${esc(m.climate)}</small>`;
+  document.getElementById("mImage").textContent = m.image;
+  document.getElementById("mXiji").innerHTML =
+    `<dt>喜</dt><dd>${m.xi.map(x => `<div class="row">${colorG(x.g)}<span class="role">${x.role}</span><span class="why">${esc(x.why)}</span></div>`).join("")}</dd>` +
+    `<dt>忌</dt><dd>${m.ji.map(x => `<div class="row">${colorG(x.g)}<span class="why">${esc(x.why)}</span></div>`).join("")}</dd>`;
+  document.getElementById("mQuote").textContent = m.quote;
+  const pre = document.getElementById("presets");
+  pre.innerHTML = m.presets.map((p, j) => `<button type="button" data-p="${j}">${esc(p.name)}</button>`).join("") +
+    m.cases.map((c, j) => `<button type="button" class="case" data-c="${j}">书中例 ${j + 1}</button>`).join("");
+  pre.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.p !== undefined) applyPreset(m.presets[+b.dataset.p].state);
+    else applyPreset(m.cases[+b.dataset.c].preset);
+  }));
+  document.getElementById("cases").innerHTML = m.cases.map((c, j) => `
+    <div class="case-row"><span>书中例 ${j + 1}（${c.order}）：<span class="pillars">${c.pillars.map(p => `<span>${colorG(p[0])}<br>${p[1]}</span>`).join("")}</span></span>
+    <span class="why">${esc(c.note)}原局状态为示意。</span></div>`).join("");
+  if (resetState) applyPreset(m.presets[0].state); else { setInputs(); renderDiag(); }
+}
+
+function renderDiag() {
+  const m = DATA.months[monthIdx];
+  document.getElementById("dSub").textContent = `${m.name}甲木 · 当前原局`;
+  document.getElementById("check").innerHTML = m.xi.map(x => {
+    const v = xiState(x.g, state);
+    if (v === null) return "";
+    return `<span class="chk${v === 0 ? " miss" : ""}">${colorG(x.g)}<span class="st">${x.role} · ${states[v]}</span></span>`;
+  }).join("");
+  const hits = rulesFor(m).filter(r => matches(r, state))
+    .sort((a, b) => TAG_ORDER.indexOf(a.tag) - TAG_ORDER.indexOf(b.tag));
+  const counts = {};
+  hits.forEach(h => counts[h.tag] = (counts[h.tag] || 0) + 1);
+  document.getElementById("summary").innerHTML = TAG_ORDER.filter(t => counts[t])
+    .map(t => `<span class="tag t-${t}" title="${esc(DATA.tags[t])}">${t} ${counts[t]}</span>`).join("");
+  document.getElementById("diag").innerHTML = hits.length ? hits.map(r => ruleCard(r, m)).join("") :
+    `<p class="empty">书中对这种组合没有专门的说法。按常法看：先查上面的喜神在不在，缺的就是要从大运里找的。</p>`;
+}
+
+renderStatic();
+const saved = parseInt(load("tiaohou-jia-month"), 10);
+setMonth(Number.isInteger(saved) && saved >= 0 && saved < DATA.months.length ? saved : 0, true);
+</script>
