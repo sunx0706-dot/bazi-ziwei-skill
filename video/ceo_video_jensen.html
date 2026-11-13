@@ -255,6 +255,24 @@ body.showcursor{cursor:default}
 @keyframes pop2{from{transform:scale(2);opacity:0}}
 .yun.yr{box-shadow:0 0 0 3px #2ec5ff inset,0 0 26px #2ec5ff55}
 .yun.yr .t{color:#2ec5ff}
+
+/* ---------- 命盘页手动点击 ---------- */
+#s2.on{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 22 22'%3E%3Cpath d='M2 1 L2 18 L6.5 14 L9.5 21 L12.5 19.6 L9.6 13 L15.5 13 Z' fill='%23fff' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2,pointer}
+#s2 .gong,#s2 .pl .gz span,#s2 .yun,#s2 .ychip{cursor:inherit}
+#s2 .gong:hover,#s2 .yun:hover{border-color:#ffffff55}
+#s2 .pl .gz span:hover{filter:brightness(1.3)}
+.ystrip{display:flex;gap:6px;margin-top:14px;opacity:0;transition:.6s}
+.ystrip.on{opacity:1}
+.ychip{flex:1;text-align:center;font-size:13px;color:var(--dim);padding:4px 0;border:2px solid #ffffff1c;background:#ffffff08;transition:.2s}
+.ychip b{display:block;font-family:"Noto Serif SC",serif;font-size:17px;color:var(--ink);font-weight:900}
+.ychip:hover{border-color:#2ec5ff88}
+.ychip.on{border-color:#2ec5ff;background:#2ec5ff33;color:#fff;box-shadow:0 0 18px #2ec5ff55}
+.verdict{margin-top:26px}
+.vert .ystrip{margin-top:10px}
+.vert .ychip{font-size:11px}
+.vert .ychip b{font-size:15px}
+.vert .verdict{margin-top:20px;font-size:18px}
+
 </style>
 </head>
 <body>
@@ -296,8 +314,8 @@ body.showcursor{cursor:default}
     <div id="hlname"></div>
     <div id="yearpill"></div>
     <div class="hd"><span class="nm" id="s2nm"></span><span class="meta" id="s2meta"></span><span class="warn" id="s2warn"></span></div>
-    <div class="box" id="bazi"><h3>八字四柱<em>日主 = 本人</em></h3><div class="pillars" id="pillars"></div><div class="five" id="five"></div></div>
-    <div class="box" id="dayun"><h3>大运<em>每步十年</em></h3><div class="dy" id="dy"></div><div class="verdict" id="verdict"></div></div>
+    <div class="box" id="bazi"><h3>八字四柱<em>日主 = 本人</em></h3><div class="pillars" id="pillars"></div><div class="five" id="five"></div><div class="verdict" id="verdict"></div></div>
+    <div class="box" id="dayun"><h3>大运<em>每步十年</em></h3><div class="dy" id="dy"></div><div class="ystrip" id="ystrip"></div></div>
     <div class="box" id="ziwei"><div class="zw" id="zw"></div></div>
   </section>
 
@@ -1346,7 +1364,7 @@ async function playProfile(){
 }
 async function playChart(){
   const id=++runId; show(3); $('#fake').style.display='none';
-  document.querySelectorAll('#s2 .pl,#s2 .yun,#s2 .gong,#s2 .center,#five,#verdict').forEach(e=>e.classList.remove('on','hot'));
+  document.querySelectorAll('#s2 .pl,#s2 .yun,#s2 .gong,#s2 .center,#five,#verdict,#ystrip').forEach(e=>e.classList.remove('on','hot'));chartReady=false;
   document.querySelectorAll('#five i').forEach(i=>i.style.width=0);
   await wait(700);
   for(const p of document.querySelectorAll('#s2 .pl')){if(id!==runId)return;p.classList.add('on');await wait(380);}
@@ -1359,12 +1377,12 @@ async function playChart(){
   for(let n=0;n<12;n++){if(id!==runId)return;gs[clockwise[(startAt+n)%12]].classList.add('on');await wait(140);}
   if(id!==runId)return; $('#s2 .center').classList.add('on'); await wait(600);
   for(const y of document.querySelectorAll('#s2 .yun')){if(id!==runId)return;y.classList.add('on');await wait(150);}
-  if(id!==runId)return; $('#verdict').classList.add('on'); await wait(800);
+  if(id!==runId)return; $('#ystrip').classList.add('on'); $('#verdict').classList.add('on'); chartReady=true; await wait(800);
   gs.forEach(g=>{if(g.dataset.hot==="1")g.classList.add('hot')});
 }
 // 命盘页直接跳入时，元素全部立即显示（方便讲解中途切回）
 function chartInstant(){
-  document.querySelectorAll('#s2 .pl,#s2 .yun,#s2 .gong,#s2 .center,#five,#verdict').forEach(e=>e.classList.add('on'));
+  document.querySelectorAll('#s2 .pl,#s2 .yun,#s2 .gong,#s2 .center,#five,#verdict,#ystrip').forEach(e=>e.classList.add('on'));
   document.querySelectorAll('#five i').forEach(i=>i.style.width=i.dataset.w*1.6+'%');
 }
 async function playEnd(){
@@ -1415,7 +1433,7 @@ function setYear(i){
   document.querySelectorAll('#s2 .gong').forEach(g=>{g.classList.remove('yming');g.querySelector('.flags')?.remove();g.querySelector('.yb')?.remove()});
   document.querySelectorAll('#s2 .yun').forEach(y=>{y.classList.remove('yr');const t=y.querySelector('.t');if(t&&t.dataset.o!==undefined){t.textContent=t.dataset.o}});
   const pill=$('#yearpill'); pill.classList.remove('on');
-  if(i===null||!ep.years||!ep.years[i])return;
+  if(i===null||!ep.years||!ep.years[i]){syncChips();return;}
   const Y=ep.years[i];
   const flag=(b,cls,txt)=>{const g=gongEl(b);if(!g)return;let f=g.querySelector('.flags');if(!f){f=document.createElement('div');f.className='flags';g.appendChild(f)}f.insertAdjacentHTML('beforeend',`<span class="${cls}">${txt}</span>`)};
   if(Y.ming){gongEl(Y.ming)?.classList.add('yming');flag(Y.ming,'fm','流年命宫')}
@@ -1424,6 +1442,7 @@ function setYear(i){
   const ys=[...document.querySelectorAll('#s2 .yun')];
   let k=-1;ep.dayun.forEach((d,j)=>{if(d[1]<=Y.y)k=j});
   if(k>=0){ys[k].classList.add('yr');const t=ys[k].querySelector('.t');if(t.dataset.o===undefined)t.dataset.o=t.textContent;t.textContent=`流年 ${Y.y}`}
+  syncChips();
   pill.innerHTML=`<b>${Y.y} ${Y.gz}</b><i>${Y.ss}</i><span>${Y.st||''}</span>`;pill.classList.add('on');
 }
 function stepYear(d){
@@ -1471,6 +1490,30 @@ async function makeCover(w,h){
 async function exportCovers(){
   for(const [w,h] of [[1280,720],[1080,1440]]){const url=await makeCover(w,h);const a=document.createElement('a');a.href=url;a.download=`cover_${ep.id||'ep'}_${w}x${h}.png`;document.body.appendChild(a);a.click();a.remove();}
 }
+
+
+/* ================= 命盘页手动点击 ================= */
+$('#ystrip').innerHTML=(ep.years||[]).map((Y,i)=>`<div class="ychip" data-i="${i}">${Y.y}<b>${Y.gz}</b></div>`).join('');
+function syncChips(){document.querySelectorAll('.ychip').forEach(c=>c.classList.toggle('on',+c.dataset.i===yearIdx))}
+let chartReady=false;
+function ensureChart(){if(!chartReady){clearAll();chartInstant();chartReady=true}}
+function stageXY(e){const st=$('#stage').getBoundingClientRect(),k=st.width/W();return{x:(e.clientX-st.left)/k,y:(e.clientY-st.top)/k}}
+$('#s2').addEventListener('click',e=>{
+  if(scene!==3)return;
+  const p=stageXY(e);ripple(p.x,p.y);
+  const chip=e.target.closest('.ychip');
+  if(chip){ensureChart();const i=+chip.dataset.i;setYear(yearIdx===i?null:i);return;}
+  const el=e.target.closest('.gong,.yun,.pl .gz span');
+  if(el){
+    ensureChart(); curHL=null;
+    el.classList.toggle('lit');
+    const any=document.querySelector('#s2 .lit');
+    $('#s2').classList.toggle('focus',!!any);
+    $('#hlname').textContent=any?'自选高亮':'';
+    return;
+  }
+  if(!e.target.closest('#yearpill')) clearHL();
+});
 
 /* ================= 控制 ================= */
 const PLAY=[playHook,playSelect,playProfile,playChart,playEnd];
