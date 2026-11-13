@@ -12,7 +12,10 @@
 html,body{height:100%;background:#000;overflow:hidden}
 body{color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;cursor:none}
 body.showcursor{cursor:default}
-#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:#07060f}
+#sizeinfo{position:fixed;left:10px;top:10px;z-index:200;font:13px/1.6 'Noto Sans SC',sans-serif;color:#000;background:#ffd23f;padding:6px 10px;display:none;cursor:default}
+.showsize #sizeinfo{display:block}
+.showsize #stage{outline:3px dashed #ffd23f;outline-offset:-3px}
 #stage{width:1920px;height:1080px;position:relative;overflow:hidden;transform-origin:center;
   background:radial-gradient(1400px 600px at 50% -10%,#3a1d7a66,transparent 70%),radial-gradient(800px 500px at 0% 100%,#ff3b5c22,transparent 70%),radial-gradient(800px 500px at 100% 100%,#2ec5ff22,transparent 70%),var(--bg)}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 5px)}
@@ -276,6 +279,7 @@ body.showcursor{cursor:default}
 </style>
 </head>
 <body>
+<div id="sizeinfo"></div>
 <div id="wrap"><div id="stage">
 
   <!-- 开场钩子 -->
@@ -321,7 +325,7 @@ body.showcursor{cursor:default}
 
   <svg id="fake" viewBox="0 0 22 22"><path d="M2 1 L2 18 L6.5 14 L9.5 21 L12.5 19.6 L9.6 13 L15.5 13 Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
   <div class="flash" id="flash"></div>
-  <div id="hint"><kbd>Space</kbd>下一段 <kbd>←</kbd>上一段 <kbd>1</kbd>–<kbd>9</kbd>高亮 <kbd>0</kbd>取消 <kbd>[</kbd><kbd>]</kbd>流年 <kbd>P</kbd>导出封面 <kbd>R</kbd>从头 <kbd>H</kbd>隐藏提示 <kbd>V</kbd>横竖屏 · <span id="res">1920×1080</span></div>
+  <div id="hint"><kbd>Space</kbd>下一段 <kbd>←</kbd>上一段 <kbd>1</kbd>–<kbd>9</kbd>高亮 <kbd>0</kbd>取消 <kbd>[</kbd><kbd>]</kbd>流年 <kbd>P</kbd>导出封面 <kbd>R</kbd>从头 <kbd>H</kbd>隐藏提示 <kbd>V</kbd>横竖屏 <kbd>F</kbd>全屏 <kbd>I</kbd>尺寸信息 · <span id="res">1920×1080</span></div>
 </div></div>
 
 <script>
@@ -525,12 +529,21 @@ $('#zw').innerHTML=zwHTML;
 const Q=new URLSearchParams(location.search);
 let VERT=Q.get('v')==='1';
 const W=()=>VERT?1080:1920, H=()=>VERT?1920:1080;
+let FIT=Q.get('fit')||'contain'; // contain 完整显示（可能有边） / cover 铺满窗口（边缘会裁掉一点）
 function fit(){
   document.body.classList.toggle('vert',VERT);
   $('#res').textContent=`${W()}×${H()}`;
-  const s=Math.min(innerWidth/W(),innerHeight/H());$('#stage').style.transform=`scale(${s})`;
+  const sx=innerWidth/W(), sy=innerHeight/H();
+  const s=FIT==='cover'?Math.max(sx,sy):Math.min(sx,sy);
+  $('#stage').style.transform=`scale(${s})`;
+  const dpr=devicePixelRatio||1, pw=Math.round(W()*s*dpr), ph=Math.round(H()*s*dpr);
+  const full=!!document.fullscreenElement;
+  const tip=Math.abs(innerWidth/innerHeight-W()/H())<.01?'窗口比例正好，无黑边':
+    (FIT==='cover'?'铺满模式：边缘有裁切':`窗口比例不是 ${VERT?'9:16':'16:9'}，${sx>sy?'左右':'上下'}会有边`);
+  $('#sizeinfo').innerHTML=`画面 ${W()}×${H()} · 窗口 ${innerWidth}×${innerHeight}${full?'（全屏）':''} · 缩放 ${Math.round(s*100)}%<br>实际录到 ${pw}×${ph} 像素 · ${tip}<br>F 全屏　G 切换铺满/完整　I 隐藏本提示`;
 }
-addEventListener('resize',fit);fit();
+addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);fit();
+if(Q.get('size')!=='0')document.body.classList.add('showsize');
 function relPos(el){ // 元素中心在舞台坐标系中的位置
   const st=$('#stage').getBoundingClientRect(), r=el.getBoundingClientRect(), k=st.width/W();
   return{x:(r.left-st.left+r.width/2)/k,y:(r.top-st.top+r.height/2)/k};
@@ -772,6 +785,9 @@ addEventListener('keydown',e=>{
   else if(k==='\\'){setYear(null);}
   else if(k==='p'||k==='P'){exportCovers();}
   else if(k==='r'||k==='R'){go(0);}
+  else if(k==='f'||k==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}
+  else if(k==='g'||k==='G'){FIT=FIT==='cover'?'contain':'cover';fit();}
+  else if(k==='i'||k==='I'){document.body.classList.toggle('showsize');}
   else if(k==='h'||k==='H'){document.body.classList.toggle('hidehint');}
   else if(k==='l'||k==='L'){document.body.classList.toggle('showhl');}
   else if(k==='c'||k==='C'){document.body.classList.toggle('showcursor');}
