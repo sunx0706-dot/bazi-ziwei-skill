@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>命盘大乱斗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07060f;--ink:#f4f1ff;--dim:#9a93c4;--p1:#ff3b5c;--gold:#ffd23f;--line:#2a2350;--good:#5dff9b;--bad:#ff5b6e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;cursor:none}
+body.showcursor{cursor:default}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1920px;height:1080px;position:relative;overflow:hidden;transform-origin:center;
+  background:radial-gradient(1400px 600px at 50% -10%,#3a1d7a66,transparent 70%),radial-gradient(800px 500px at 0% 100%,#ff3b5c22,transparent 70%),radial-gradient(800px 500px at 100% 100%,#2ec5ff22,transparent 70%),var(--bg)}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 5px)}
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s}
+.scene.on{opacity:1;pointer-events:auto}
+.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.pixel{font-family:"Press Start 2P",monospace}
+
+/* ---------- 场景 0：选人 ---------- */
+#s0 .title{position:absolute;left:80px;top:56px;font-family:"Noto Serif SC",serif;font-weight:900;font-size:84px;line-height:1;
+  background:linear-gradient(180deg,#fff,var(--gold) 55%,#ff7a18);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(5px 5px 0 #6a0f2a);transform:skewX(-8deg)}
+#s0 .sub{position:absolute;left:84px;top:156px;font-size:16px;letter-spacing:6px;color:var(--dim)}
+#s0 .ep{position:absolute;right:80px;top:70px;text-align:right}
+#s0 .ep b{display:block;font-size:22px;color:var(--gold)}
+#s0 .ep span{font-size:12px;color:var(--dim)}
+#grid{position:absolute;left:70px;top:220px;width:1130px;display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.cell{position:relative;height:146px;border:3px solid #ffffff1a;overflow:hidden;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);transition:transform .15s,filter .15s}
+.cell canvas{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:120px;height:120px}
+.cell .n{position:absolute;left:0;right:0;bottom:0;height:24px;line-height:24px;font-size:13px;font-weight:700;text-align:center;background:#000b}
+.cell .x{position:absolute;top:6px;right:9%;font-size:12px;background:var(--p1);padding:1px 6px;font-weight:700}
+.cell.hover{transform:scale(1.06);outline:5px solid var(--p1);outline-offset:-5px;z-index:2;filter:brightness(1.15)}
+.cell.picked{animation:pick .6s}
+@keyframes pick{0%,100%{filter:none}25%{filter:brightness(3)}50%{filter:brightness(1)}75%{filter:brightness(2.5)}}
+.cell .c1{position:absolute;top:4px;left:9%;background:var(--p1);color:#000;font-size:11px;padding:3px 6px;display:none}
+.cell.hover .c1{display:block}
+#preview{position:absolute;right:80px;top:230px;width:600px;height:770px;border:4px solid var(--p1);background:linear-gradient(180deg,#1a1338f0,#0b0820f0);padding:28px;box-shadow:0 0 40px #ff3b5c44 inset;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+#preview .tag{display:inline-block;background:var(--p1);color:#000;font-size:14px;padding:6px 10px}
+#preview .big{margin:22px auto;width:320px;height:320px;position:relative;display:grid;place-items:center;border:4px solid #fff2;overflow:hidden}
+#preview .big canvas{width:288px;height:288px;position:relative}
+#preview .big .ring{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,#fff3 80%,transparent 90%);animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+#preview .nm{font-size:40px;font-weight:900}
+#preview .en{font-size:13px;color:var(--dim);margin:10px 0}
+#preview .co{font-size:20px;color:var(--gold)}
+#preview .st{font-size:16px;color:var(--dim);margin-top:14px;line-height:1.7}
+#preview .ready{position:absolute;right:28px;top:30px;font-size:14px;color:var(--gold);opacity:0}
+#preview .ready.on{opacity:1;animation:blink .5s steps(2) 4}
+@keyframes blink{50%{opacity:.15}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:80}
+.flash.go{animation:fl .5s}
+@keyframes fl{0%{opacity:0}20%{opacity:.9}100%{opacity:0}}
+
+/* 假鼠标 */
+#fake{display:none;position:absolute;left:0;top:0;width:44px;height:44px;z-index:85;pointer-events:none;filter:drop-shadow(3px 4px 0 #0008)}
+.ripple{position:absolute;width:20px;height:20px;border:4px solid var(--gold);border-radius:50%;transform:translate(-50%,-50%);z-index:84;pointer-events:none;animation:rp .6s ease-out forwards}
+@keyframes rp{to{width:140px;height:140px;opacity:0}}
+
+/* ---------- 场景 1：人物履历 ---------- */
+#s1 .portrait{position:absolute;left:110px;top:150px;width:640px;height:780px;border:6px solid var(--gold);overflow:hidden;
+  background:linear-gradient(160deg,#76b900,#1b3a00);clip-path:polygon(0 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%);
+  transform:translateX(-120%);transition:transform .8s cubic-bezier(.2,.9,.2,1)}
+#s1.on .portrait{transform:none}
+#s1 .portrait canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:640px;height:640px}
+#s1 .portrait .grid-bg{position:absolute;inset:0;background-image:linear-gradient(#ffffff10 2px,transparent 2px),linear-gradient(90deg,#ffffff10 2px,transparent 2px);background-size:40px 40px}
+#s1 .portrait .badge{position:absolute;left:24px;top:24px;font-size:16px;background:#000c;padding:8px 12px;color:var(--gold)}
+#s1 .info{position:absolute;left:830px;top:140px;right:110px}
+#s1 .nm{font-family:"Noto Serif SC",serif;font-size:96px;font-weight:900;line-height:1;opacity:0;transform:translateY(30px);transition:.6s .4s}
+#s1 .en{font-size:20px;color:var(--dim);margin-top:18px;opacity:0;transition:.6s .6s}
+#s1 .co{font-size:28px;color:var(--gold);margin-top:14px;opacity:0;transition:.6s .7s}
+#s1.on .nm,#s1.on .en,#s1.on .co{opacity:1;transform:none}
+#s1 .tl{margin-top:44px;position:relative;padding-left:40px}
+#s1 .tl::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:4px;background:linear-gradient(var(--gold),#ff7a18)}
+#s1 .item{position:relative;display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:baseline;margin-bottom:22px;opacity:0;transform:translateX(40px);transition:.5s}
+#s1 .item.on{opacity:1;transform:none}
+#s1 .item::before{content:"";position:absolute;left:-37px;top:10px;width:18px;height:18px;background:var(--gold);transform:rotate(45deg)}
+#s1 .item.hot::before{background:var(--bad)}
+#s1 .yr{font-size:22px;color:var(--gold)}
+#s1 .item.hot .yr{color:var(--bad)}
+#s1 .ev{font-size:28px;font-weight:700}
+#s1 .ev small{display:block;font-size:17px;font-weight:400;color:var(--dim);margin-top:4px}
+#s1 .birth{position:absolute;left:830px;right:110px;bottom:70px;display:flex;gap:16px;opacity:0;transition:.6s}
+#s1 .birth.on{opacity:1}
+#s1 .birth div{flex:1;border:2px solid var(--line);background:#ffffff08;padding:14px 18px}
+#s1 .birth i{display:block;font-style:normal;font-size:14px;color:var(--dim)}
+#s1 .birth b{font-size:24px}
+#s1 .birth .warn b{color:var(--gold)}
+
+/* ---------- 场景 2：命盘 ---------- */
+#s2 .hd{position:absolute;left:70px;top:44px;right:70px;display:flex;align-items:center;gap:22px}
+#s2 .hd .nm{font-family:"Noto Serif SC",serif;font-size:52px;font-weight:900}
+#s2 .hd .meta{font-size:20px;color:var(--dim)}
+#s2 .hd .warn{margin-left:auto;font-size:18px;color:#000;background:var(--gold);padding:8px 14px;font-weight:700}
+.box{position:absolute;border:3px solid var(--line);background:linear-gradient(180deg,#1a1338e6,#0b0820e6);padding:22px}
+.box h3{font-size:22px;color:var(--gold);margin-bottom:16px;letter-spacing:2px}
+.box h3 em{font-style:normal;font-size:14px;color:var(--dim);margin-left:10px;letter-spacing:0}
+#bazi{left:70px;top:140px;width:780px;height:560px}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pl{text-align:center;opacity:0;transform:translateY(40px) scale(.9);transition:.5s cubic-bezier(.2,.9,.3,1.3)}
+.pl.on{opacity:1;transform:none}
+.pl .lb{font-size:17px;color:var(--dim);margin-bottom:6px}
+.pl .ss{font-size:17px;color:var(--dim);height:24px}
+.pl .gz{font-family:"Noto Serif SC",serif;font-size:96px;font-weight:900;line-height:1.08}
+.pl.day .gz{color:var(--gold);text-shadow:0 0 30px #ffd23f66}
+.pl .cg{font-size:15px;color:var(--dim);margin-top:8px;line-height:1.5;min-height:46px}
+.wood{color:#5dff9b}.fire{color:#ff6b5b}.earth{color:#e8b25a}.metal{color:#f2f2f2}.water{color:#5bb6ff}
+.pl.day .gz .metal{color:var(--gold)}
+.five{display:flex;gap:10px;margin-top:20px;opacity:0;transition:.6s}
+.five.on{opacity:1}
+.five div{flex:1;text-align:center}
+.five .bar{height:14px;background:#ffffff12;margin:6px 0;position:relative}
+.five .bar i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.five span{font-size:15px}
+#dayun{left:70px;top:724px;width:780px;height:300px}
+.dy{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.yun{text-align:center;padding:10px 0;border:2px solid #ffffff14;opacity:0;transform:translateY(20px);transition:.4s}
+.yun.on{opacity:1;transform:none}
+.yun .gz{font-family:"Noto Serif SC",serif;font-size:34px;font-weight:900}
+.yun .y{font-size:13px;color:var(--dim)}
+.yun .a{font-size:12px;color:var(--dim)}
+.yun.cur{border-color:var(--bad);background:#ff5b6e18}
+.yun.next{border-color:var(--gold);background:#ffd23f12}
+.yun .t{font-size:12px;margin-top:4px;height:16px}
+.yun.cur .t{color:var(--bad)} .yun.next .t{color:var(--gold)}
+.verdict{margin-top:18px;font-size:19px;line-height:1.7;opacity:0;transition:.6s}
+.verdict.on{opacity:1}
+.verdict b{color:var(--gold)}
+#ziwei{left:880px;top:140px;width:970px;height:884px;padding:18px}
+.zw{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:6px;height:100%}
+.gong{border:2px solid #ffffff1c;background:#ffffff06;padding:10px 12px;position:relative;opacity:0;transition:opacity .35s,transform .35s;transform:scale(.92)}
+.gong.on{opacity:1;transform:none}
+.gong .gn{position:absolute;right:10px;bottom:8px;font-size:18px;font-weight:900;color:var(--ink)}
+.gong .gz{position:absolute;left:12px;bottom:8px;font-size:14px;color:var(--dim)}
+.gong .dx{position:absolute;right:10px;top:8px;font-size:12px;color:var(--dim)}
+.gong .ms{font-size:22px;font-weight:900;line-height:1.35;color:#ffb3c1}
+.gong .ms em{font-style:normal;font-size:13px;color:var(--dim);font-weight:400}
+.gong .hua{display:inline-block;font-size:13px;color:#000;padding:0 4px;margin-left:3px;font-weight:700;vertical-align:3px}
+.hua.lu{background:#5dff9b}.hua.quan{background:#ffd23f}.hua.ke{background:#5bb6ff}.hua.ji{background:#ff5b6e}
+.gong .as{font-size:14px;color:#bfb8ea;margin-top:4px;line-height:1.5}
+.gong .as .sha{color:#ff8f9c}
+.gong.ming{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset,0 0 40px #ffd23f33}
+.gong.shen .gn::after{content:"·身";color:var(--gold);font-size:14px}
+.gong.hot{animation:hot 1.6s ease-in-out 3}
+@keyframes hot{50%{box-shadow:0 0 0 4px var(--bad) inset,0 0 50px #ff5b6e66}}
+.center{grid-column:2/4;grid-row:2/4;border:2px solid #ffffff14;background:radial-gradient(circle at 50% 40%,#3a1d7a55,transparent 70%);padding:26px;display:flex;flex-direction:column;justify-content:center;gap:12px;opacity:0;transition:.6s}
+.center.on{opacity:1}
+.center .t1{font-family:"Noto Serif SC",serif;font-size:38px;font-weight:900}
+.center .row{font-size:19px;color:#d9d4ff}
+.center .row b{color:var(--gold);font-weight:700}
+.center .sihua{display:flex;gap:10px;margin-top:6px}
+.center .sihua span{font-size:17px;padding:4px 10px;color:#000;font-weight:700}
+
+/* 提示 */
+#hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;color:#ffffff66;z-index:95;transition:opacity .3s;white-space:nowrap}
+#hint kbd{font-family:"Press Start 2P",monospace;font-size:11px;border:1px solid #ffffff44;padding:2px 6px;margin:0 2px}
+.hidehint #hint{opacity:0}
+#foot{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:14px;color:#ffffff55;z-index:2}
+
+/* ---------- 开场钩子 ---------- */
+#sh{background:#000;display:grid;place-items:center}
+#sh .hk{font-family:"Noto Serif SC",serif;font-weight:900;font-size:110px;line-height:1.3;text-align:center;padding:0 80px;color:#fff;letter-spacing:4px}
+#sh .hk .cur{display:inline-block;width:.08em;height:.9em;background:var(--gold);vertical-align:-.08em;margin-left:6px;animation:blink .6s steps(2) infinite}
+#sh .hk em{font-style:normal;color:var(--bad);text-shadow:0 0 40px #ff5b6e88}
+#sh.glitch .hk{animation:gl .35s steps(3) 2}
+@keyframes gl{0%{transform:translate(0)}33%{transform:translate(-8px,4px);text-shadow:6px 0 #2ec5ff,-6px 0 #ff3b5c}66%{transform:translate(6px,-3px);text-shadow:-6px 0 #2ec5ff,6px 0 #ff3b5c}}
+#sh .sm{position:absolute;bottom:120px;left:0;right:0;text-align:center;font-size:22px;color:#ffffff55;letter-spacing:8px}
+
+/* ---------- 片尾预告 ---------- */
+#endcap{position:absolute;right:80px;width:600px;top:690px;text-align:center;opacity:0;transition:opacity .6s;z-index:5;pointer-events:none}
+#endcap.on{opacity:1}
+#endcap b{display:inline-block;font-family:"Noto Serif SC",serif;font-size:64px;font-weight:900;color:#000;background:var(--gold);padding:10px 34px;transform:skewX(-8deg);box-shadow:8px 8px 0 #a3002a}
+#endcap span{display:block;margin-top:18px;font-size:22px;color:#fff;letter-spacing:4px}
+.endmode #foot{opacity:0}
+.endmode #preview .big::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-family:"Press Start 2P",monospace;font-size:120px;color:#fff;background:#000a;text-shadow:6px 6px 0 #a3002a}
+.endmode #preview .nm,.endmode #preview .en,.endmode #preview .co,.endmode #preview .st{filter:blur(10px)}
+
+/* ---------- 讲解高亮 ---------- */
+#s2 [data-hl]{transition:opacity .35s,filter .35s,box-shadow .35s,transform .35s}
+#s2.focus [data-hl]{opacity:.18;filter:saturate(.3)}
+#s2.focus [data-hl].lit{opacity:1;filter:none}
+#s2.focus .gong.lit{box-shadow:0 0 0 4px var(--gold) inset,0 0 60px #ffd23f66;transform:scale(1.03);z-index:3}
+#s2.focus .yun.lit{box-shadow:0 0 0 3px var(--gold) inset,0 0 30px #ffd23f55}
+#s2.focus span.lit{text-shadow:0 0 30px currentColor,0 0 60px currentColor}
+#s2.focus .center,#s2.focus .pl .lb,#s2.focus .pl .ss,#s2.focus .pl .cg,#s2.focus .verdict{opacity:.25}
+#s2.focus .pl.day .gz{text-shadow:none}
+#hlname{position:absolute;right:70px;top:110px;font-size:16px;color:var(--dim);opacity:0;transition:.3s;z-index:4}
+.showhl #hlname{opacity:1}
+
+/* ================= 竖屏 9:16 ================= */
+.vert #stage{width:1080px;height:1920px}
+.vert #s0 .title{left:60px;top:70px;font-size:96px}
+.vert #s0 .sub{left:64px;top:182px}
+.vert #s0 .ep{right:60px;top:90px}
+.vert #grid{left:50px;top:250px;width:980px;grid-template-columns:repeat(5,1fr);gap:8px}
+.vert .cell{height:130px}
+.vert .cell canvas{width:108px;height:108px}
+.vert #preview{left:50px;right:50px;top:1380px;width:auto;height:450px;display:grid;grid-template-columns:330px 1fr;grid-template-rows:auto 1fr;column-gap:32px;padding:26px}
+.vert #preview .tag{grid-column:1/-1;justify-self:start}
+.vert #preview .big{grid-row:2;margin:14px 0 0;width:330px;height:330px}
+.vert #preview .info2{grid-row:2;align-self:center}
+.vert #foot{bottom:40px}
+.vert #endcap{right:50px;width:560px;top:1560px}
+.vert #endcap b{font-size:56px}
+.vert #sh .hk{font-size:96px;padding:0 70px}
+
+.vert #s1 .portrait{left:240px;top:110px;width:600px;height:600px}
+.vert #s1 .portrait canvas{width:560px;height:560px}
+.vert #s1 .info{left:90px;right:70px;top:760px;text-align:left}
+.vert #s1 .nm{font-size:100px}
+.vert #s1 .tl{margin-top:34px}
+.vert #s1 .item{grid-template-columns:140px 1fr;margin-bottom:16px}
+.vert #s1 .ev{font-size:28px}
+.vert #s1 .ev small{font-size:18px}
+.vert #s1 .birth{left:70px;right:70px;bottom:70px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.vert #s2 .hd{left:50px;right:50px;top:40px;flex-wrap:wrap;row-gap:6px}
+.vert #s2 .hd .nm{font-size:56px}
+.vert #s2 .hd .meta{font-size:19px;order:3;width:100%}
+.vert #s2 .hd .warn{font-size:17px}
+.vert #bazi{left:50px;top:200px;width:980px;height:540px}
+.vert #ziwei{left:50px;top:760px;width:980px;height:820px;padding:14px}
+.vert #dayun{left:50px;top:1600px;width:980px;height:280px}
+.vert .gong .ms{font-size:21px}
+.vert .gong .as{font-size:13px}
+.vert .center{padding:18px}
+.vert .center .t1{font-size:32px}
+.vert .center .row{font-size:17px}
+.vert .center .sihua span{font-size:15px;padding:3px 7px}
+.vert #hlname{top:160px;right:50px}
+
+/* ---------- 已批印章 ---------- */
+.cell .stamp{position:absolute;right:7%;top:26%;width:64px;height:64px;border:4px solid #ff2a3a;border-radius:50%;color:#ff2a3a;font-family:"Noto Serif SC",serif;font-weight:900;font-size:21px;display:grid;place-items:center;transform:rotate(-18deg);background:#1a000855;box-shadow:0 0 0 2px #ff2a3a66 inset,0 0 12px #000;z-index:3;letter-spacing:1px}
+.cell .stamp.in{animation:stampin .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampin{from{transform:rotate(-18deg) scale(3.2);opacity:0}}
+.vert .cell .stamp{width:54px;height:54px;font-size:17px}
+
+/* ---------- 流年切换 ---------- */
+#yearpill{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:none;align-items:center;gap:14px;border:3px solid #2ec5ff;background:#06243acc;padding:8px 18px;font-size:20px;z-index:5;white-space:nowrap}
+#yearpill.on{display:flex}
+#yearpill b{font-family:"Noto Serif SC",serif;font-size:30px;color:#fff}
+#yearpill i{font-style:normal;color:#2ec5ff;font-weight:700}
+#yearpill span{color:#cfe9ff}
+.vert #yearpill{left:auto;right:50px;top:142px;transform:none;font-size:16px;padding:5px 12px}
+.vert #yearpill b{font-size:24px}
+.gong.yming{box-shadow:0 0 0 3px #2ec5ff inset,0 0 44px #2ec5ff55}
+.gong .flags{position:absolute;left:50%;top:-2px;transform:translateX(-50%);display:flex;gap:4px;z-index:2}
+.gong .flags span{font-size:13px;font-weight:700;color:#000;padding:1px 7px;white-space:nowrap}
+.gong .flags .fm{background:#2ec5ff}.gong .flags .fd{background:var(--gold)}
+.gong .yb{position:absolute;left:10px;right:10px;bottom:30px;display:flex;flex-wrap:wrap;gap:4px}
+.gong .yb span{font-size:13px;font-weight:700;padding:1px 6px;color:#000;animation:pop2 .35s both}
+@keyframes pop2{from{transform:scale(2);opacity:0}}
+.yun.yr{box-shadow:0 0 0 3px #2ec5ff inset,0 0 26px #2ec5ff55}
+.yun.yr .t{color:#2ec5ff}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+  <!-- 开场钩子 -->
+  <section class="scene" id="sh"><div class="hk" id="hk"></div><div class="sm">命 盘 大 乱 斗</div></section>
+
+  <!-- 场景 0：选人 / 片尾预告共用 -->
+  <section class="scene" id="s0">
+    <div class="title">命盘大乱斗</div>
+    <div class="sub pixel">CEO DESTINY FIGHTERS</div>
+    <div class="ep"><b class="pixel" id="eptag">EP.01</b><span id="epsub">本期命主 · 请选择</span></div>
+    <div id="grid"></div>
+    <div id="preview">
+      <span class="tag pixel">1P</span><span class="ready pixel" id="ready">READY!</span>
+      <div class="big" id="pvbig"><div class="ring"></div><canvas class="px" width="40" height="40" id="pvcan"></canvas></div>
+      <div class="info2"><div class="nm" id="pvnm"></div><div class="en pixel" id="pven"></div><div class="co" id="pvco"></div>
+      <div class="st" id="pvst"></div></div>
+    </div>
+    <div id="endcap"><b id="endtxt">下期讲谁？</b><span>评论区告诉我</span></div>
+    <div id="foot">像素头像为示意插画，非本人照片 · 传统文化解读，不构成任何建议</div>
+  </section>
+
+  <!-- 场景 1 -->
+  <section class="scene" id="s1">
+    <div class="portrait"><div class="grid-bg"></div><span class="badge pixel">PLAYER 01</span><canvas class="px" width="40" height="40" id="bigcan"></canvas></div>
+    <div class="info">
+      <div class="nm" id="s1nm"></div>
+      <div class="en pixel" id="s1en"></div>
+      <div class="co" id="s1co"></div>
+      <div class="tl" id="tl"></div>
+    </div>
+    <div class="birth" id="birth"></div>
+  </section>
+
+  <!-- 场景 2 -->
+  <section class="scene" id="s2">
+    <div id="hlname"></div>
+    <div id="yearpill"></div>
+    <div class="hd"><span class="nm" id="s2nm"></span><span class="meta" id="s2meta"></span><span class="warn" id="s2warn"></span></div>
+    <div class="box" id="bazi"><h3>八字四柱<em>日主 = 本人</em></h3><div class="pillars" id="pillars"></div><div class="five" id="five"></div></div>
+    <div class="box" id="dayun"><h3>大运<em>每步十年</em></h3><div class="dy" id="dy"></div><div class="verdict" id="verdict"></div></div>
+    <div class="box" id="ziwei"><div class="zw" id="zw"></div></div>
+  </section>
+
+  <svg id="fake" viewBox="0 0 22 22"><path d="M2 1 L2 18 L6.5 14 L9.5 21 L12.5 19.6 L9.6 13 L15.5 13 Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div class="flash" id="flash"></div>
+  <div id="hint"><kbd>Space</kbd>下一段 <kbd>←</kbd>上一段 <kbd>1</kbd>–<kbd>9</kbd>高亮 <kbd>0</kbd>取消 <kbd>[</kbd><kbd>]</kbd>流年 <kbd>P</kbd>导出封面 <kbd>R</kbd>从头 <kbd>H</kbd>隐藏提示 <kbd>V</kbd>横竖屏 · <span id="res">1920×1080</span></div>
+</div></div>
+
+<script>
+/* ================= 本期数据：由 export_episode.py 自动写入，不要手改 ================= */
+/*EPISODE_START*/
+const EPISODE = {
+ "id": "jensen",
+ "epTag": "EP.01",
+ "done": [],
+ "hook": "他的命盘里<br>早就写着 <em>2026</em> 年？",
+ "cover": [
+  "黄仁勋的命盘里",
+  "早就写着 <em>2026</em>？"
+ ],
+ "next": "苏姿丰",
+ "nextTag": "NEXT · EP.02",
+ "name": "黄仁勋",
+ "en": "JENSEN HUANG",
+ "co": "NVIDIA 联合创始人 · 前 CEO",
+ "timeline": [
+  [
+   "1963",
+   "生于台湾台南",
+   ""
+  ],
+  [
+   "1972",
+   "9 岁被送往美国",
+   "在肯塔基州的寄宿学校就读"
+  ],
+  [
+   "1984",
+   "俄勒冈州立大学 电机工程学士",
+   "其后任职 AMD、LSI Logic"
+  ],
+  [
+   "1993",
+   "30 岁联合创立 NVIDIA",
+   "出任 CEO，长达 33 年"
+  ],
+  [
+   "1999",
+   "NVIDIA 上市",
+   "同年推出 GeForce 256"
+  ],
+  [
+   "2023",
+   "市值突破 1 万亿美元",
+   "AI 算力需求爆发"
+  ],
+  [
+   "2025",
+   "市值突破 4 万亿美元",
+   "一度成为全球市值最高的公司"
+  ],
+  [
+   "2026.11",
+   "辞去 CEO 与董事职务",
+   "公司公告未说明原因",
+   true
+  ]
+ ],
+ "birth": [
+  [
+   "公历",
+   "1963 年 2 月 17 日"
+  ],
+  [
+   "农历",
+   "癸卯年 正月廿四"
+  ],
+  [
+   "出生地",
+   "台湾台南"
+  ],
+  [
+   "时辰",
+   "巳时（推定）",
+   true
+  ]
+ ],
+ "meta": "男 · 1963-02-17 · 台南 · 真太阳时校正",
+ "warn": "时辰未公开 · 本盘按巳时推定",
+ "verdict": "辛金生于寅月、财星极旺 → <b>财多身弱</b>。四家古法一致：<b>用土、金</b>。",
+ "highlights": {
+  "1": [
+   "日主 辛金",
+   [
+    "ps2"
+   ]
+  ],
+  "2": [
+   "财星成势",
+   [
+    "ps1",
+    "pb0",
+    "pb1",
+    "pb2"
+   ]
+  ],
+  "3": [
+   "唯一的根：时支巳",
+   [
+    "pb3"
+   ]
+  ],
+  "4": [
+   "寅巳相刑",
+   [
+    "pb1",
+    "pb3"
+   ]
+  ],
+  "5": [
+   "戊申运 → 丁未运",
+   [
+    "y5",
+    "y6"
+   ]
+  ],
+  "6": [
+   "命身遇紫府",
+   [
+    "g酉",
+    "g未"
+   ]
+  ],
+  "7": [
+   "廉贞化忌入官禄，冲夫妻",
+   [
+    "g丑",
+    "g未"
+   ]
+  ],
+  "8": [
+   "财帛：武曲破军",
+   [
+    "g巳"
+   ]
+  ],
+  "9": [
+   "父母宫：2027 巨门忌",
+   [
+    "g戌"
+   ]
+  ]
+ },
+ "pillars": [
+  [
+   "年柱",
+   "食神",
+   "癸",
+   "卯",
+   "乙"
+  ],
+  [
+   "月柱",
+   "正财",
+   "甲",
+   "寅",
+   "甲 丙 戊"
+  ],
+  [
+   "日柱",
+   "日主",
+   "辛",
+   "卯",
+   "乙"
+  ],
+  [
+   "时柱",
+   "食神",
+   "癸",
+   "巳",
+   "丙 庚 戊"
+  ]
+ ],
+ "five": [
+  [
+   "木",
+   54
+  ],
+  [
+   "火",
+   19
+  ],
+  [
+   "土",
+   7
+  ],
+  [
+   "金",
+   4
+  ],
+  [
+   "水",
+   16
+  ]
+ ],
+ "dayun": [
+  [
+   "癸丑",
+   1967,
+   5
+  ],
+  [
+   "壬子",
+   1977,
+   15
+  ],
+  [
+   "辛亥",
+   1987,
+   25
+  ],
+  [
+   "庚戌",
+   1997,
+   35
+  ],
+  [
+   "己酉",
+   2007,
+   45
+  ],
+  [
+   "戊申",
+   2017,
+   55,
+   "cur"
+  ],
+  [
+   "丁未",
+   2027,
+   65,
+   "next"
+  ],
+  [
+   "丙午",
+   2037,
+   75
+  ]
+ ],
+ "ziwei": {
+  "center": {
+   "rows": [
+    "木三局 · 命主 <b>文曲</b> · 身主 <b>天同</b>",
+    "命宫 <b>辛酉</b> · 身宫 <b>己未（夫妻）</b>",
+    "当前大限 <b>63–72 迁移</b>"
+   ],
+   "year": "癸"
+  },
+  "g": {
+   "寅": {
+    "n": "交友",
+    "gz": "甲寅",
+    "ms": [],
+    "as": "<span class=sha>火星</span> 阴煞 天伤",
+    "dx": "73–82"
+   },
+   "卯": {
+    "n": "迁移",
+    "gz": "乙卯",
+    "ms": [],
+    "as": "天魁 <span class=sha>铃星</span> 三台",
+    "dx": "63–72"
+   },
+   "辰": {
+    "n": "疾厄",
+    "gz": "丙辰",
+    "ms": [
+     [
+      "天同",
+      "平"
+     ]
+    ],
+    "as": "左辅 <span class=sha>地劫</span> 天空",
+    "dx": "53–62"
+   },
+   "巳": {
+    "n": "财帛",
+    "gz": "丁巳",
+    "ms": [
+     [
+      "武曲",
+      "平"
+     ],
+     [
+      "破军",
+      "平",
+      "lu"
+     ]
+    ],
+    "as": "文昌 天钺 天马",
+    "dx": "43–52"
+   },
+   "午": {
+    "n": "子女",
+    "gz": "戊午",
+    "ms": [
+     [
+      "太阳",
+      "旺"
+     ]
+    ],
+    "as": "<span class=sha>地空</span> 天喜 天官",
+    "dx": "33–42"
+   },
+   "未": {
+    "n": "夫妻",
+    "gz": "己未",
+    "ms": [
+     [
+      "天府",
+      "庙"
+     ]
+    ],
+    "as": "天贵 龙池 凤阁",
+    "dx": "23–32",
+    "shen": 1
+   },
+   "申": {
+    "n": "兄弟",
+    "gz": "庚申",
+    "ms": [
+     [
+      "天机",
+      "得"
+     ],
+     [
+      "太阴",
+      "利",
+      "ke"
+     ]
+    ],
+    "as": "解神 月德",
+    "dx": "13–22"
+   },
+   "酉": {
+    "n": "命宫",
+    "gz": "辛酉",
+    "ms": [
+     [
+      "紫微",
+      "旺"
+     ],
+     [
+      "贪狼",
+      "利",
+      "ji"
+     ]
+    ],
+    "as": "文曲 天刑 天虚",
+    "dx": "3–12",
+    "ming": 1
+   },
+   "戌": {
+    "n": "父母",
+    "gz": "壬戌",
+    "ms": [
+     [
+      "巨门",
+      "陷",
+      "quan"
+     ]
+    ],
+    "as": "右弼 天寿 天月",
+    "dx": "113–122"
+   },
+   "亥": {
+    "n": "福德",
+    "gz": "癸亥",
+    "ms": [
+     [
+      "天相",
+      "得"
+     ]
+    ],
+    "as": "<span class=sha>陀罗</span> 八座 台辅",
+    "dx": "103–112"
+   },
+   "子": {
+    "n": "田宅",
+    "gz": "甲子",
+    "ms": [
+     [
+      "天梁",
+      "庙"
+     ]
+    ],
+    "as": "禄存 红鸾 咸池",
+    "dx": "93–102"
+   },
+   "丑": {
+    "n": "官禄",
+    "gz": "乙丑",
+    "ms": [
+     [
+      "廉贞",
+      "利"
+     ],
+     [
+      "七杀",
+      "庙"
+     ]
+    ],
+    "as": "<span class=sha>擎羊</span> 天姚 空亡",
+    "dx": "83–92",
+    "hot": 1
+   }
+  },
+  "sihua": [
+   [
+    "破军",
+    "禄",
+    "lu"
+   ],
+   [
+    "巨门",
+    "权",
+    "quan"
+   ],
+   [
+    "太阴",
+    "科",
+    "ke"
+   ],
+   [
+    "贪狼",
+    "忌",
+    "ji"
+   ]
+  ]
+ },
+ "years": [
+  {
+   "y": 2026,
+   "gz": "丙午",
+   "yun": "戊申",
+   "ss": "正官",
+   "st": "寅巳申三刑 · 卯午破 · 寅午半合 · 辛丙合",
+   "ming": "午",
+   "dx": "卯",
+   "hua": [
+    [
+     "天同",
+     "lu"
+    ],
+    [
+     "天机",
+     "quan"
+    ],
+    [
+     "文昌",
+     "ke"
+    ],
+    [
+     "廉贞",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2027,
+   "gz": "丁未",
+   "yun": "丁未",
+   "ss": "七杀",
+   "st": "岁运并临 · 癸丁冲 · 卯未半合",
+   "ming": "未",
+   "dx": "卯",
+   "hua": [
+    [
+     "太阴",
+     "lu"
+    ],
+    [
+     "天同",
+     "quan"
+    ],
+    [
+     "天机",
+     "ke"
+    ],
+    [
+     "巨门",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2028,
+   "gz": "戊申",
+   "yun": "丁未",
+   "ss": "正印",
+   "st": "寅申冲 · 寅巳申三刑 · 癸戊合 · 卯申暗合",
+   "ming": "申",
+   "dx": "卯",
+   "hua": [
+    [
+     "贪狼",
+     "lu"
+    ],
+    [
+     "太阴",
+     "quan"
+    ],
+    [
+     "右弼",
+     "ke"
+    ],
+    [
+     "天机",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2029,
+   "gz": "己酉",
+   "yun": "丁未",
+   "ss": "偏印",
+   "st": "卯酉冲 · 甲己合 · 巳酉半合",
+   "ming": "酉",
+   "dx": "卯",
+   "hua": [
+    [
+     "武曲",
+     "lu"
+    ],
+    [
+     "贪狼",
+     "quan"
+    ],
+    [
+     "天梁",
+     "ke"
+    ],
+    [
+     "文曲",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2030,
+   "gz": "庚戌",
+   "yun": "丁未",
+   "ss": "劫财",
+   "st": "甲庚冲 · 卯戌合 · 寅戌拱合 · 未戌破",
+   "ming": "戌",
+   "dx": "卯",
+   "hua": [
+    [
+     "太阳",
+     "lu"
+    ],
+    [
+     "武曲",
+     "quan"
+    ],
+    [
+     "太阴",
+     "ke"
+    ],
+    [
+     "天同",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2031,
+   "gz": "辛亥",
+   "yun": "丁未",
+   "ss": "比肩",
+   "st": "巳亥冲 · 亥卯未三合 · 卯亥半合 · 寅亥合",
+   "ming": "亥",
+   "dx": "卯",
+   "hua": [
+    [
+     "巨门",
+     "lu"
+    ],
+    [
+     "太阳",
+     "quan"
+    ],
+    [
+     "文曲",
+     "ke"
+    ],
+    [
+     "文昌",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2032,
+   "gz": "壬子",
+   "yun": "丁未",
+   "ss": "伤官",
+   "st": "卯子刑 · 丁壬合 · 未子害",
+   "ming": "子",
+   "dx": "卯",
+   "hua": [
+    [
+     "天梁",
+     "lu"
+    ],
+    [
+     "紫微",
+     "quan"
+    ],
+    [
+     "左辅",
+     "ke"
+    ],
+    [
+     "武曲",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2033,
+   "gz": "癸丑",
+   "yun": "丁未",
+   "ss": "食神",
+   "st": "丁癸冲 · 未丑冲 · 寅丑暗合 · 巳丑拱合",
+   "ming": "丑",
+   "dx": "卯",
+   "hua": [
+    [
+     "破军",
+     "lu"
+    ],
+    [
+     "巨门",
+     "quan"
+    ],
+    [
+     "太阴",
+     "ke"
+    ],
+    [
+     "贪狼",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2034,
+   "gz": "甲寅",
+   "yun": "丁未",
+   "ss": "正财",
+   "st": "巳寅害",
+   "ming": "寅",
+   "dx": "卯",
+   "hua": [
+    [
+     "廉贞",
+     "lu"
+    ],
+    [
+     "破军",
+     "quan"
+    ],
+    [
+     "武曲",
+     "ke"
+    ],
+    [
+     "太阳",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2035,
+   "gz": "乙卯",
+   "yun": "丁未",
+   "ss": "偏财",
+   "st": "辛乙冲 · 未卯半合",
+   "ming": "卯",
+   "dx": "寅",
+   "hua": [
+    [
+     "天机",
+     "lu"
+    ],
+    [
+     "天梁",
+     "quan"
+    ],
+    [
+     "紫微",
+     "ke"
+    ],
+    [
+     "太阴",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2036,
+   "gz": "丙辰",
+   "yun": "丁未",
+   "ss": "正官",
+   "st": "寅卯辰三会 · 卯辰害 · 辛丙合",
+   "ming": "辰",
+   "dx": "寅",
+   "hua": [
+    [
+     "天同",
+     "lu"
+    ],
+    [
+     "天机",
+     "quan"
+    ],
+    [
+     "文昌",
+     "ke"
+    ],
+    [
+     "廉贞",
+     "ji"
+    ]
+   ]
+  },
+  {
+   "y": 2037,
+   "gz": "丁巳",
+   "yun": "丙午",
+   "ss": "七杀",
+   "st": "癸丁冲 · 寅巳害",
+   "ming": "巳",
+   "dx": "寅",
+   "hua": [
+    [
+     "太阴",
+     "lu"
+    ],
+    [
+     "天同",
+     "quan"
+    ],
+    [
+     "天机",
+     "ke"
+    ],
+    [
+     "巨门",
+     "ji"
+    ]
+   ]
+  }
+ ],
+ "birthYear": 1963,
+ "now": 2026
+};
+/*EPISODE_END*/
+
+/* ================= 角色名单（像素头像参数） =================
+ a 参数：
+  skin 肤色 · hair 发色 · hs 发型(slick背头 short短发 part分头 side侧分 buzz寸头 bald光头 receding后退 curly卷发 wild爆炸卷 wavy中长 spiky刺头 bob短发女 long长发女 pixie超短女)
+  face 脸型(round圆 oval默认 long长 wide宽) · gl 眼镜(0无 rect方框 round圆框 thin细框 thick粗框)
+  beard 胡子(0 stubble胡茬 full络腮 goatee山羊) · bc 胡色 · smile 微笑 · fem 女性
+  fit 服装(leather皮衣 suit西装领带 shirt衬衫 tee T恤 turtle高领 hoodie卫衣 vest马甲 blazer女西装)
+  col 主色 · tie 领带色 · inner 内搭色
+*/
+const ROSTER=[
+  {id:"jensen",name:"黄仁勋",en:"JENSEN HUANG",co:"NVIDIA",x:"离任",c:["#76b900","#1b3a00"],st:"皮衣流 · 加速计算",a:{skin:"#e9bc94",hair:"#cfd0d6",hs:"slick",face:"oval",smile:1,fit:"leather"}},
+  {name:"萨提亚·纳德拉",en:"SATYA NADELLA",co:"Microsoft",c:["#00a4ef","#0b2a4a"],a:{skin:"#a86f48",hair:"#4a4a4a",hs:"bald",gl:"thin",beard:"stubble",bc:"#5a5a5a",fit:"shirt",col:"#2b3a55"}},
+  {name:"桑达尔·皮查伊",en:"SUNDAR PICHAI",co:"Alphabet",c:["#4285f4","#0d2b5e"],a:{skin:"#a5704a",hair:"#3a3a3a",hs:"short",smile:1,fit:"vest",col:"#6b7280",inner:"#dbe7ff"}},
+  {name:"安迪·贾西",en:"ANDY JASSY",co:"Amazon",c:["#ff9900","#3d2400"],a:{skin:"#f0c6a2",hair:"#8a7d70",hs:"bald",face:"long",fit:"shirt",col:"#5d7fb5"}},
+  {name:"马克·扎克伯格",en:"MARK ZUCKERBERG",co:"Meta",c:["#0866ff","#071a40"],a:{skin:"#f3cba8",hair:"#6b4a2e",hs:"wavy",face:"round",fit:"tee",col:"#6b7078"}},
+  {name:"埃隆·马斯克",en:"ELON MUSK",co:"Tesla / SpaceX",c:["#e31937","#2a0008"],a:{skin:"#f0c4a0",hair:"#5c4230",hs:"receding",face:"wide",fit:"tee",col:"#141414"}},
+  {name:"苏姿丰",en:"LISA SU",co:"AMD",c:["#ed1c24","#3a0606"],a:{skin:"#efc6a2",hair:"#1c1c1c",hs:"bob",fem:1,smile:1,fit:"blazer",col:"#1f2433",inner:"#c8102e"}},
+  {name:"魏哲家",en:"C.C. WEI",co:"TSMC",c:["#c8102e","#2b0510"],a:{skin:"#e8bb92",hair:"#9d9d9d",hs:"part",gl:"rect",face:"long",fit:"suit",col:"#2b3140",tie:"#b8202c"}},
+  {name:"山姆·奥特曼",en:"SAM ALTMAN",co:"OpenAI",c:["#10a37f","#032b22"],a:{skin:"#f2c8a4",hair:"#7a5a3e",hs:"spiky",face:"oval",fit:"hoodie",col:"#3c4a5c"}},
+  {name:"达里奥·阿莫代",en:"DARIO AMODEI",co:"Anthropic",c:["#d97757","#3a1a0e"],a:{skin:"#eebf98",hair:"#2a2220",hs:"curly",gl:"round",fit:"tee",col:"#2d2d35"}},
+  {name:"蒂姆·库克",en:"TIM COOK",co:"Apple",c:["#a2aaad","#1d1d1f"],a:{skin:"#f0c8a8",hair:"#c4c4c4",hs:"buzz",gl:"thin",smile:1,fit:"turtle",col:"#1b1b1f"}},
+  {name:"陈福阳",en:"HOCK TAN",co:"Broadcom",c:["#cc092f","#2a0009"],a:{skin:"#e2b48a",hair:"#a8a8a8",hs:"receding",gl:"rect",face:"wide",fit:"suit",col:"#1f2633",tie:"#3a5ba0"}},
+  {name:"杰米·戴蒙",en:"JAMIE DIMON",co:"JPMorgan",c:["#5b4a3a","#14100c"],a:{skin:"#f0c4a6",hair:"#f2f2f2",hs:"slick",face:"long",fit:"suit",col:"#1d2335",tie:"#4a78c2"}},
+  {name:"格雷格·阿贝尔",en:"GREG ABEL",co:"Berkshire",c:["#2f4f8f","#0b1428"],a:{skin:"#f0c8a8",hair:"#8a7a68",hs:"receding",smile:1,fit:"suit",col:"#28324a",tie:"#8a1c2b"}},
+  {name:"雷军",en:"LEI JUN",co:"小米",c:["#ff6900","#3a1800"],a:{skin:"#ecbd94",hair:"#1b1b1b",hs:"short",face:"round",smile:1,fit:"tee",col:"#22314d"}},
+  {name:"马化腾",en:"PONY MA",co:"腾讯",c:["#1d9bf0","#06223a"],a:{skin:"#efc39b",hair:"#1b1b1b",hs:"part",gl:"thin",fit:"suit",col:"#2a2f3a",tie:"#2c6ed5"}},
+  {name:"吴泳铭",en:"EDDIE WU",co:"阿里巴巴",c:["#ff6a00","#3a1600"],a:{skin:"#ecbd94",hair:"#1b1b1b",hs:"buzz",gl:"rect",face:"round",fit:"tee",col:"#2b2b2b"}},
+  {name:"梁汝波",en:"LIANG RUBO",co:"字节跳动",c:["#fe2c55","#1a4c4c"],a:{skin:"#ecbd94",hair:"#1b1b1b",hs:"side",gl:"round",face:"long",fit:"shirt",col:"#e8eef5"}},
+  {name:"王传福",en:"WANG CHUANFU",co:"比亚迪",c:["#c00000","#2a0000"],a:{skin:"#dfae84",hair:"#1b1b1b",hs:"side",face:"wide",smile:1,fit:"suit",col:"#1e2430",tie:"#c00000"}},
+  {name:"曾毓群",en:"ROBIN ZENG",co:"宁德时代",c:["#0f8f6f","#022a20"],a:{skin:"#e8b98f",hair:"#2a2a2a",hs:"receding",gl:"thick",fit:"suit",col:"#26303a",tie:"#0f8f6f"}},
+  {name:"陈立武",en:"LIP-BU TAN",co:"Intel",c:["#0071c5","#00213d"],a:{skin:"#e4b48c",hair:"#b0b0b0",hs:"receding",gl:"rect",face:"long",fit:"shirt",col:"#d9e3ef"}},
+  {name:"克里斯蒂亚诺·阿蒙",en:"CRISTIANO AMON",co:"Qualcomm",c:["#3253dc","#0b1640"],a:{skin:"#d9a67c",hair:"#3a3a3a",hs:"bald",smile:1,fit:"suit",col:"#20283a",tie:"#3253dc"}},
+  {name:"马克·贝尼奥夫",en:"MARC BENIOFF",co:"Salesforce",c:["#00a1e0","#03314a"],a:{skin:"#f0c4a0",hair:"#d8d8d8",hs:"short",face:"wide",smile:1,fit:"shirt",col:"#2f6db3"}},
+  {name:"亚历克斯·卡普",en:"ALEX KARP",co:"Palantir",c:["#3a3a3a","#0b0b0b"],a:{skin:"#f0c8a8",hair:"#b9b9b9",hs:"wild",face:"long",fit:"vest",col:"#2b2b30",inner:"#1f1f24"}},
+  {name:"迈克尔·戴尔",en:"MICHAEL DELL",co:"Dell",c:["#007db8","#00263a"],a:{skin:"#f2c9a6",hair:"#8b8478",hs:"part",smile:1,fit:"shirt",col:"#f0f0f0"}},
+  {name:"布莱恩·切斯基",en:"BRIAN CHESKY",co:"Airbnb",c:["#ff5a5f","#40121a"],a:{skin:"#f0c6a2",hair:"#3b2a20",hs:"short",face:"wide",fit:"tee",col:"#111"}},
+  {name:"达拉·科斯罗萨西",en:"DARA KHOSROWSHAHI",co:"Uber",c:["#222","#000"],a:{skin:"#e2b089",hair:"#8e8e8e",hs:"wavy",beard:"stubble",bc:"#8a8a8a",fit:"shirt",col:"#d8dde6"}},
+  {name:"玛丽·博拉",en:"MARY BARRA",co:"GM",c:["#0b5cab","#03213f"],a:{skin:"#f2cbad",hair:"#a77b4e",hs:"pixie",fem:1,smile:1,fit:"blazer",col:"#1c2a44",inner:"#f2f2f2"}},
+  {name:"简·弗雷泽",en:"JANE FRASER",co:"Citi",c:["#056dae","#022742"],a:{skin:"#f3cdb0",hair:"#c8a06a",hs:"bob",fem:1,fit:"blazer",col:"#2a2a33",inner:"#8fb3d9"}},
+  {name:"拉里·芬克",en:"LARRY FINK",co:"BlackRock",c:["#444","#111"],a:{skin:"#f0c4a6",hair:"#b8b8b8",hs:"bald",gl:"rect",face:"round",fit:"suit",col:"#1e2230",tie:"#5c6b8a"}},
+  {name:"孙正义",en:"MASAYOSHI SON",co:"SoftBank",c:["#b3b3b3","#2b2b2b"],a:{skin:"#ecc099",hair:"#3a3a3a",hs:"bald",face:"round",smile:1,fit:"suit",col:"#22262e",tie:"#a0a0a0"}},
+  {name:"李彦宏",en:"ROBIN LI",co:"百度",c:["#2932e1","#0a0d40"],a:{skin:"#efc39b",hair:"#1b1b1b",hs:"side",face:"long",smile:1,fit:"shirt",col:"#ffffff"}},
+  {name:"丁磊",en:"DING LEI",co:"网易",c:["#d0021b","#3a0007"],a:{skin:"#ecbd94",hair:"#1b1b1b",hs:"spiky",face:"round",fit:"tee",col:"#3a3a3a"}},
+  {name:"王兴",en:"WANG XING",co:"美团",c:["#ffd100","#4a3c00"],a:{skin:"#ecbd94",hair:"#1b1b1b",hs:"short",gl:"rect",face:"long",fit:"shirt",col:"#b9c7d8"}},
+  {name:"梁文锋",en:"LIANG WENFENG",co:"DeepSeek",c:["#4d6bfe","#101a4a"],a:{skin:"#efc39b",hair:"#1b1b1b",hs:"short",gl:"thin",face:"oval",fit:"tee",col:"#1d1d26"}},
+  {name:"何小鹏",en:"HE XIAOPENG",co:"小鹏汽车",c:["#00c17c","#003b25"],a:{skin:"#ecbd94",hair:"#1b1b1b",hs:"part",gl:"rect",face:"round",smile:1,fit:"tee",col:"#1f2a2a"}},
+  {name:"李想",en:"LI XIANG",co:"理想汽车",c:["#00a2ff","#00243a"],a:{skin:"#efc39b",hair:"#1b1b1b",hs:"buzz",gl:"thick",face:"long",fit:"tee",col:"#121212"}},
+  {name:"李斌",en:"WILLIAM LI",co:"蔚来",c:["#00b5b8","#00393a"],a:{skin:"#ecbd94",hair:"#1b1b1b",hs:"side",gl:"round",face:"wide",smile:1,fit:"shirt",col:"#25344d"}},
+  {name:"董明珠",en:"DONG MINGZHU",co:"格力电器",c:["#e60012","#3a0004"],a:{skin:"#f0c6a0",hair:"#1b1b1b",hs:"pixie",fem:1,fit:"blazer",col:"#7a1020",inner:"#f5f5f5"}},
+  {name:"杨元庆",en:"YANG YUANQING",co:"联想",c:["#e2231a","#3a0805"],a:{skin:"#e8b98f",hair:"#3a3a3a",hs:"part",face:"oval",smile:1,fit:"suit",col:"#20283a",tie:"#e2231a"}}
+];
+
+/* ================= 像素头像（40×40） ================= */
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(r)},${f(g)},${f(b)})`}
+function drawAvatar(cv,a){
+  const S=40,x=cv.getContext('2d');x.clearRect(0,0,S,S);
+  const P=(c,l,t,w=1,h=1)=>{x.fillStyle=c;x.fillRect(l,t,w,h)};
+  const OL="#120a0e", skin=a.skin, sk2=shade(skin,.84), sk3=shade(skin,.68), skL=shade(skin,1.07);
+  const hair=a.hair||"#1b1b1b", h2=shade(hair,.72), hL=shade(hair,1.25);
+  // 头部椭圆参数
+  const cx=19.5, cy={round:19.5,oval:19,long:19.5,wide:19.5}[a.face||'oval'], rx={round:9.6,oval:9,long:8.4,wide:10.2}[a.face||'oval'], ry={round:10.2,oval:10.8,long:11.6,wide:10.4}[a.face||'oval'];
+  const inHead=(px,py,dx=0,dy=0)=>{const u=(px+.5-cx)/(rx+dx),v=(py+.5-cy)/(ry+dy);return u*u+v*v<=1};
+  const hairCol=(px,py)=> (px+py)%5===0?h2:((px*3+py)%11===0?hL:hair);
+
+  /* ---- 长发（在身体后面） ---- */
+  if(a.hs==="long"){for(let py=12;py<38;py++)for(let px=6;px<34;px++){if(Math.abs(px+.5-cx)<12-(py>30?(py-30)*.3:0)&&!inHead(px,py,-.5,-.5))P(hairCol(px,py),px,py)}}
+
+  /* ---- 身体 ---- */
+  const col=a.col||"#222", c2=shade(col,.72), cL=shade(col,1.25);
+  for(let py=31;py<S;py++){const half=Math.min(17,9+(py-31)*1.6);for(let px=Math.floor(cx-half);px<Math.ceil(cx+half);px++){P(OL,px,py)}}
+  for(let py=32;py<S;py++){const half=Math.min(16,8+(py-32)*1.6);for(let px=Math.floor(cx-half);px<Math.ceil(cx+half);px++){P(col,px,py)}}
+  const fit=a.fit||"tee";
+  // 脖子
+  if(fit!=="turtle"){P(OL,15,26,10,6);P(sk2,16,26,8,6);P(sk3,16,26,8,2);}
+  if(fit==="tee"){P(sk2,16,31,8,2);P(sk2,17,33,6,1);P(c2,15,31,1,2);P(c2,24,31,1,2);P(c2,16,33,1,1);P(c2,23,33,1,1);P(cL,8,35,2,1);P(cL,30,35,2,1);}
+  if(fit==="hoodie"){P(c2,12,30,16,3);P(sk2,16,31,8,2);P(cL,13,29,3,2);P(cL,24,29,3,2);P("#eee",17,34,1,4);P("#eee",22,34,1,4);P(c2,14,37,12,1);}
+  if(fit==="turtle"){P(OL,14,25,12,8);P(col,15,26,10,7);P(c2,15,28,10,1);P(c2,15,30,10,1);P(cL,16,26,2,6);}
+  if(fit==="shirt"){P(sk2,17,31,6,3);P(shade(col,.85),15,31,2,4);P(shade(col,.85),23,31,2,4);P(OL,17,34,1,1);P(OL,22,34,1,1);P(c2,19,35,1,5);P(c2,20,36,1,1);P(c2,20,38,1,1);}
+  if(fit==="vest"){const inner=a.inner||"#dfe7f5";P(inner,13,31,14,9);P(sk2,17,31,6,2);P(shade(inner,.8),15,31,2,3);P(shade(inner,.8),23,31,2,3);for(let py=33;py<S;py++){const w=Math.min(9,2+(py-33));P(col,4+(9-w),py,w+3,1);P(col,24,py,w+3+ (py>36?2:0),1);}P(cL,11,34,1,5);P(cL,27,34,1,5);}
+  if(fit==="suit"||fit==="blazer"||fit==="leather"){
+    const inner=fit==="suit"?"#f3f3f3":fit==="blazer"?(a.inner||"#eee"):"#1e1e22";
+    for(let py=31;py<S;py++){const w=Math.max(0,4-Math.floor((py-31)/2));P(inner,20-w-1,py,(w+1)*2,1)}
+    if(fit==="suit"){const tie=a.tie||"#b8202c";P(tie,19,32,2,1);P(shade(tie,.8),19,33,2,1);P(tie,18,34,4,4);P(shade(tie,.75),19,38,2,2);P(shade(tie,1.3),19,34,1,3);}
+    if(fit==="blazer"){P(sk2,18,31,4,2);}
+    if(fit==="leather"){P("#16161a",4,32,32,8);for(let py=31;py<S;py++){const w=Math.max(0,4-Math.floor((py-31)/2));P("#26262c",20-w-1,py,(w+1)*2,1)}
+      P("#3d3d46",8,34,1,5);P("#3d3d46",31,34,1,5);P("#5b5b66",9,33,2,1);P("#5b5b66",29,33,2,1);P("#0b0b0d",14,31,2,9);P("#0b0b0d",24,31,2,9);P("#8a8a96",13,36,1,2);P("#2e2e35",16,32,1,6);P("#2e2e35",23,32,1,6);}
+    else{P(c2,14,31,2,9);P(c2,24,31,2,9);P(cL,13,32,1,3);P(cL,26,32,1,3);P(c2,9,35,1,5);P(c2,30,35,1,5);}
+  }
+
+  /* ---- 耳朵 ---- */
+  P(OL,8,17,2,7);P(OL,30,17,2,7);P(skin,9,18,2,5);P(skin,29,18,2,5);P(sk3,9,19,1,3);P(sk3,30,19,1,3);
+
+  /* ---- 头 ---- */
+  for(let py=6;py<33;py++)for(let px=6;px<34;px++){if(inHead(px,py,.9,.9)&&!inHead(px,py))P(OL,px,py)}
+  for(let py=6;py<33;py++)for(let px=6;px<34;px++){if(inHead(px,py)){let c=skin;if(px+.5>cx+rx*.55)c=sk2;if(py+.5>cy+ry*.62)c=sk2;if(px+.5<cx-rx*.35&&py<cy-2)c=skL;P(c,px,py)}}
+
+  /* ---- 胡子 ---- */
+  const bc=a.bc||shade(hair,.9);
+  if(a.beard==="stubble"){for(let py=Math.round(cy+3);py<cy+ry;py++)for(let px=6;px<34;px++){if(inHead(px,py)&&(px+py)%2===0&&Math.abs(px+.5-cx)>(py<cy+6?4:0))P(shade(bc,1),px,py)}}
+  if(a.beard==="full"){for(let py=Math.round(cy+2);py<cy+ry+1;py++)for(let px=6;px<34;px++){if(inHead(px,py,.4,.6)&&Math.abs(px+.5-cx)>(py<cy+5?5:-1))P((px+py)%3?bc:shade(bc,.8),px,py)}}
+  if(a.beard==="goatee"){P(bc,17,27,6,3);P(bc,16,24,8,1);}
+
+  /* ---- 头发 ---- */
+  const hs=a.hs||"short", top=Math.round(cy-ry);
+  const cap=(line,dx,dy)=>{for(let py=top-4;py<line;py++)for(let px=5;px<35;px++){if(inHead(px,py,dx,dy)&&py<line)P(hairCol(px,py),px,py)}};
+  const sides=(y0,y1,w=2)=>{for(let py=y0;py<y1;py++){for(let k=0;k<w;k++){const l=Math.ceil(cx-rx)+k, r=Math.floor(cx+rx)-1-k;P(hairCol(l,py),l,py);P(hairCol(r,py),r,py)}}};
+  const outline=(line,dx,dy)=>{for(let py=top-5;py<line;py++)for(let px=4;px<36;px++){if(inHead(px,py,dx+.9,dy+.9)&&!inHead(px,py,dx,dy)&&py<line-1)P(OL,px,py)}};
+  if(hs==="slick"){outline(15,1.6,2.4);cap(14,1.6,2.4);sides(13,19);for(let k=0;k<4;k++)P(hL,13+k*3,top-1+(k%2),2,1);P(h2,10,13,20,1);}
+  if(hs==="short"){outline(14,.9,1.2);cap(13,.9,1.2);sides(12,17);P(h2,12,12,16,1);}
+  if(hs==="part"){outline(14,1,1.4);cap(13,1,1.4);sides(12,18);for(let py=top;py<top+4;py++)P(h2,14,py);for(let px=15;px<27;px++)P(hair,px,13);P(h2,15,14,9,1);P(hL,17,top,5,1);}
+  if(hs==="side"){outline(14,1,1.3);cap(13,1,1.3);sides(12,18);for(let px=11;px<22;px++)P(hair,px,13);P(hair,11,14,6,1);P(hL,22,top,6,1);}
+  if(hs==="buzz"){cap(12,.2,.2);for(let py=top;py<12;py++)for(let px=8;px<32;px++)if(inHead(px,py,.2,.2)&&(px+py)%2)P(h2,px,py);sides(11,15,1);}
+  if(hs==="bald"){sides(15,21,2);for(let py=15;py<21;py++){P(OL,Math.ceil(cx-rx)-1,py);}P(skL,15,top+2,8,2);P(skL,17,top+1,4,1);}
+  if(hs==="receding"){outline(14,.8,1);cap(12,.8,1);for(let py=top;py<12;py++)for(let px=15;px<25;px++)if(inHead(px,py)&&py>top+1+Math.abs(px-19.5)*.25)P(px<cx-rx*.35?skL:skin,px,py);sides(11,18);}
+  if(hs==="curly"||hs==="wild"){const e=hs==="wild"?3.2:1.8;outline(16,e,e+.8);cap(15,e,e+.8);for(let py=top-5;py<15;py++)for(let px=4;px<36;px++){if(inHead(px,py,e,e+.8)&&py<15&&(px*7+py*3)%4===0)P(h2,px,py);if(inHead(px,py,e,e+.8)&&py<15&&(px*5+py*2)%9===0)P(hL,px,py)}sides(13,hs==="wild"?22:19,hs==="wild"?3:2);}
+  if(hs==="wavy"){outline(15,1.4,1.6);cap(14,1.4,1.6);sides(13,21,2);for(let px=11;px<28;px+=4){P(hair,px,14,2,1);P(h2,px+2,14,1,1)}}
+  if(hs==="spiky"){outline(14,1,1.2);cap(13,1,1.2);for(let k=0;k<6;k++){const px=11+k*3,yy=top-3+(k===0||k===5?2:k===1||k===4?1:0);P(OL,px,yy-1,2,1);P(OL,px-1,yy,1,2);P(OL,px+2,yy,1,2);P(hair,px,yy,2,4);P(hL,px,yy,1,1)}sides(12,17);}
+  if(hs==="bob"||hs==="pixie"){const lowY=hs==="bob"?29:21;outline(14,1.6,1.8);cap(14,1.6,1.8);for(let py=12;py<lowY;py++){for(let k=0;k<(hs==="bob"?4:3);k++){const l=Math.floor(cx-rx)-1+k,r=Math.ceil(cx+rx)-k;P(hairCol(l,py),l,py);P(hairCol(r,py),r,py)}P(OL,Math.floor(cx-rx)-2,py);P(OL,Math.ceil(cx+rx)+1,py);}
+    for(let px=10;px<26;px++)P(hair,px,14-(px>17?1:0));P(h2,10,15,6,1);}
+  if(hs==="long"){outline(14,1.6,1.8);cap(14,1.6,1.8);for(let px=11;px<24;px++)P(hair,px,14);}
+
+  /* ---- 五官 ---- */
+  const eyeY=Math.round(cy)-1, br=shade(hair==="#f2f2f2"||hair==="#cfd0d6"?"#8a8a8a":hair,.75);
+  P(br,13,eyeY-3,4,1);P(br,23,eyeY-3,4,1);P(br,12,eyeY-2,1,1);P(br,27,eyeY-2,1,1);
+  P("#fff",13,eyeY,4,2);P("#fff",23,eyeY,4,2);P(OL,15,eyeY,2,2);P(OL,23,eyeY,2,2);P(sk3,13,eyeY-1,4,1);P(sk3,23,eyeY-1,4,1);
+  if(a.fem){P(OL,12,eyeY-1,1,1);P(OL,27,eyeY-1,1,1);P(OL,13,eyeY-1,4,1);P(OL,23,eyeY-1,4,1);}
+  // 鼻
+  P(sk2,19,eyeY+2,2,3);P(sk3,18,eyeY+4,1,1);P(sk3,21,eyeY+4,1,1);P(skL,19,eyeY+2,1,2);
+  // 嘴
+  const my=eyeY+7, lip=a.fem?"#c0485a":shade(skin,.55);
+  if(a.smile){P(lip,17,my,6,1);P(lip,16,my-1,1,1);P(lip,23,my-1,1,1);if(a.fem)P("#e07080",18,my+1,4,1);}
+  else{P(lip,17,my,6,1);if(a.fem)P("#d8687a",18,my+1,4,1);}
+  // 腮红
+  if(a.fem||a.smile){P(shade(skin,.92),12,eyeY+4,2,1);P(shade(skin,.92),26,eyeY+4,2,1);}
+  // 眼镜
+  if(a.gl){const g=a.gl, fc=g==="thin"?"#6b6b70":OL, gy=eyeY-1;
+    if(g==="round"){for(const ox of [12,22]){P(fc,ox+1,gy,4,1);P(fc,ox+1,gy+4,4,1);P(fc,ox,gy+1,1,3);P(fc,ox+5,gy+1,1,3)}}
+    else{const t=g==="thick"?2:1;for(const ox of [12,22]){P(fc,ox,gy,6,t);P(fc,ox,gy+3,6,1);P(fc,ox,gy,1,4);P(fc,ox+5,gy,1,4)}}
+    P(fc,18,gy+1,4,1);P(fc,10,gy+1,2,1);P(fc,28,gy+1,2,1);
+    P("#ffffff55",13,gy+1,1,1);P("#ffffff55",23,gy+1,1,1);
+  }
+}
+
+/* ================= 构建 ================= */
+const $=s=>document.querySelector(s);
+const grid=$('#grid');
+const isMe=r=>r.name===EPISODE.name||(r.id&&r.id===EPISODE.id);
+ROSTER.forEach((r,i)=>{
+  const d=document.createElement('div');d.className='cell';d.dataset.i=i;
+  d.style.background=`linear-gradient(150deg,${r.c[0]},${r.c[1]})`;
+  d.innerHTML=`<span class="c1 pixel">1P</span>${r.x?`<span class="x">${r.x}</span>`:''}<canvas class="px" width="40" height="40"></canvas><span class="n">${r.name}</span>`;
+  drawAvatar(d.querySelector('canvas'),r.a);
+  d.addEventListener('mouseenter',()=>{if(manual)hover(i)});
+  d.addEventListener('click',()=>{if(manual&&isMe(r)){hover(i);clickPick(i)}});
+  grid.appendChild(d);
+});
+function hover(i){
+  document.querySelectorAll('.cell').forEach((c,k)=>c.classList.toggle('hover',k===i));
+  const r=ROSTER[i];
+  $('#pvbig').style.background=`linear-gradient(150deg,${r.c[0]},${r.c[1]})`;
+  drawAvatar($('#pvcan'),r.a);
+  $('#pvnm').textContent=r.name;$('#pven').textContent=r.en;$('#pvco').textContent=r.co;
+  $('#pvst').textContent=isMe(r)?(r.st?`流派：${r.st}`:'本期命主'):'敬请期待';
+}
+// 场景 1
+const ep=EPISODE, me=ROSTER.find(isMe)||ROSTER[0];
+drawAvatar($('#bigcan'),me.a);
+$('.portrait').style.background=`linear-gradient(160deg,${me.c[0]},${me.c[1]})`;
+$('#s1nm').textContent=ep.name;$('#s1en').textContent=ep.en;$('#s1co').textContent=ep.co;
+$('#tl').innerHTML=ep.timeline.map(t=>`<div class="item ${t[3]?'hot':''}"><span class="yr pixel">${t[0]}</span><span class="ev">${t[1]}${t[2]?`<small>${t[2]}</small>`:''}</span></div>`).join('');
+$('#birth').innerHTML=ep.birth.map(b=>`<div class="${b[2]?'warn':''}"><i>${b[0]}</i><b>${b[1]}</b></div>`).join('');
+// 场景 2
+const WX={甲:"wood",乙:"wood",丙:"fire",丁:"fire",戊:"earth",己:"earth",庚:"metal",辛:"metal",壬:"water",癸:"water",寅:"wood",卯:"wood",巳:"fire",午:"fire",辰:"earth",戌:"earth",丑:"earth",未:"earth",申:"metal",酉:"metal",亥:"water",子:"water"};
+const col=ch=>`<span class="${WX[ch]||''}">${ch}</span>`;
+$('#s2nm').textContent=ep.name;$('#s2meta').textContent=ep.meta;$('#s2warn').textContent=ep.warn;
+const colh=(ch,id)=>`<span class="${WX[ch]||''}" data-hl="${id}">${ch}</span>`;
+$('#pillars').innerHTML=ep.pillars.map((p,k)=>`<div class="pl ${k===2?'day':''}"><div class="lb">${p[0]}</div><div class="ss">${p[1]}</div><div class="gz">${colh(p[2],'ps'+k)}<br>${colh(p[3],'pb'+k)}</div><div class="cg">藏 ${p[4].split(' ').map(col).join(' ')}</div></div>`).join('');
+const WC={木:"#5dff9b",火:"#ff6b5b",土:"#e8b25a",金:"#f2f2f2",水:"#5bb6ff"};
+$('#five').innerHTML=ep.five.map(f=>`<div><span style="color:${WC[f[0]]}">${f[0]}</span><div class="bar"><i data-w="${f[1]}" style="background:${WC[f[0]]}"></i></div><span>${f[1]}%</span></div>`).join('');
+$('#five').setAttribute('data-hl','five');
+$('#dy').innerHTML=ep.dayun.map((d,k)=>`<div class="yun ${d[3]||''}" data-hl="y${k}"><div class="gz">${col(d[0][0])}${col(d[0][1])}</div><div class="y">${d[1]}</div><div class="a">${d[2]}岁起</div><div class="t">${d[3]==='cur'?'当前':d[3]==='next'?'下一步':''}</div></div>`).join('');
+$('#verdict').innerHTML=ep.verdict;
+const HUA={lu:"禄",quan:"权",ke:"科",ji:"忌"};
+const ORDER=["巳","午","未","申","辰","C","C","酉","卯","C","C","戌","寅","丑","子","亥"];
+let zwHTML="",centerDone=false;
+ORDER.forEach(b=>{
+  if(b==="C"){if(!centerDone){centerDone=true;const c=ep.ziwei.center;zwHTML+=`<div class="center"><div class="t1">紫微斗数命盘</div>${c.rows.map(r=>`<div class="row">${r}</div>`).join('')}<div class="row">生年四化（${c.year}）</div><div class="sihua">${ep.ziwei.sihua.map(s=>`<span class="hua ${s[2]}">${s[0]} ${s[1]}</span>`).join('')}</div></div>`;}return;}
+  const g=ep.ziwei.g[b];
+  zwHTML+=`<div class="gong ${g.ming?'ming':''} ${g.shen?'shen':''}" data-hot="${g.hot?1:0}" data-hl="g${b}"><span class="dx">${g.dx}</span><div class="ms">${g.ms.length?g.ms.map(m=>`${m[0]}<em>${m[1]}</em>${m[2]?`<span class="hua ${m[2]}">${HUA[m[2]]}</span>`:''}`).join(' '):'<em>空宫</em>'}</div><div class="as">${g.as}</div><span class="gz">${g.gz}</span><span class="gn">${g.n}</span></div>`;
+});
+$('#zw').innerHTML=zwHTML;
+
+/* ================= 横竖屏与缩放 ================= */
+const Q=new URLSearchParams(location.search);
+let VERT=Q.get('v')==='1';
+const W=()=>VERT?1080:1920, H=()=>VERT?1920:1080;
+function fit(){
+  document.body.classList.toggle('vert',VERT);
+  $('#res').textContent=`${W()}×${H()}`;
+  const s=Math.min(innerWidth/W(),innerHeight/H());$('#stage').style.transform=`scale(${s})`;
+}
+addEventListener('resize',fit);fit();
+function relPos(el){ // 元素中心在舞台坐标系中的位置
+  const st=$('#stage').getBoundingClientRect(), r=el.getBoundingClientRect(), k=st.width/W();
+  return{x:(r.left-st.left+r.width/2)/k,y:(r.top-st.top+r.height/2)/k};
+}
+
+/* ================= 场景 ================= */
+// 0 开场钩子 · 1 选人 · 2 履历 · 3 命盘 · 4 片尾预告
+const SEC=['sh','s0','s1','s2','s0'];
+let scene=0, manual=false, timers=[], fakeXY={x:1700,y:1000}, runId=0;
+const AUTO=Q.get('auto')!=='0';
+const wait=(ms)=>new Promise(r=>timers.push(setTimeout(r,ms)));
+function clearAll(){timers.forEach(clearTimeout);timers=[];runId++}
+function show(n){
+  scene=n;
+  document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id===SEC[n]));
+  document.body.classList.toggle('endmode',n===4);
+  $('#endcap').classList.remove('on');
+  $('#eptag').textContent=n===4?ep.nextTag:(ep.epTag||'EP.01');
+  renderStamps(n===4);
+  if(n!==3) setYear(null);
+  $('#epsub').textContent=n===4?'下期命主 · 待定':'本期命主 · 请选择';
+  clearHL();
+}
+function setFake(x,y){fakeXY={x,y};$('#fake').style.transform=`translate(${x}px,${y}px)`}
+function moveFake(x,y,ms,id){
+  return new Promise(res=>{
+    const sx=fakeXY.x,sy=fakeXY.y,t0=performance.now();
+    const cx=(sx+x)/2+120, cy=Math.min(sy,y)-140;
+    const step=t=>{if(id!==runId)return res();const k=Math.min(1,(t-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      setFake((1-e)*(1-e)*sx+2*(1-e)*e*cx+e*e*x,(1-e)*(1-e)*sy+2*(1-e)*e*cy+e*e*y);
+      if(k<1)requestAnimationFrame(step);else res();};
+    requestAnimationFrame(step);
+  });
+}
+const cellPos=i=>{const p=relPos(grid.children[i]);return{x:p.x+20,y:p.y+10}};
+function ripple(x,y){const r=document.createElement('div');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';$('#stage').appendChild(r);setTimeout(()=>r.remove(),700)}
+function flash(){const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+const meIdx=Math.max(0,ROSTER.findIndex(isMe));
+
+async function playHook(){
+  const id=++runId; show(0); $('#fake').style.display='none';
+  const el=$('#hk'), full=ep.hook; el.innerHTML='<span class="cur"></span>';
+  // 逐字打出（保留 <br> 与 <em>）
+  const tokens=full.match(/<[^>]+>|[^<]/g); let out='';
+  await wait(400);
+  for(const t of tokens){if(id!==runId)return; out+=t; el.innerHTML=out+'<span class="cur"></span>'; if(!t.startsWith('<'))await wait(110);}
+  await wait(700); if(id!==runId)return;
+  $('#sh').classList.add('glitch'); await wait(700); $('#sh').classList.remove('glitch');
+  if(id!==runId)return; flash(); await wait(150); if(id!==runId)return;
+  playSelect();
+}
+async function playSelect(){
+  const id=++runId; show(1); $('#fake').style.display='block'; $('#ready').classList.remove('on');
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('picked'));
+  const last=ROSTER.length-1; hover(last); setFake(W()-170,H()-60); await wait(700); if(id!==runId)return;
+  const path=[12,6,14,8,meIdx];
+  for(const i of path){const p=cellPos(i);await moveFake(p.x,p.y,i===meIdx?900:520,id);if(id!==runId)return;hover(i);await wait(i===meIdx?700:260);if(id!==runId)return;}
+  await clickPick(meIdx,id);
+}
+async function clickPick(i,id=runId){
+  const p=cellPos(i); ripple(p.x,p.y);
+  grid.children[i].classList.add('picked'); $('#ready').classList.add('on');
+  await wait(1300); if(id!==runId)return;
+  flash(); await wait(200); if(id!==runId)return;
+  playProfile();
+}
+async function playProfile(){
+  const id=++runId; show(2); $('#fake').style.display='none';
+  document.querySelectorAll('#tl .item').forEach(e=>e.classList.remove('on')); $('#birth').classList.remove('on');
+  await wait(1300);
+  for(const it of document.querySelectorAll('#tl .item')){if(id!==runId)return;it.classList.add('on');await wait(it.classList.contains('hot')?900:650);}
+  if(id!==runId)return; $('#birth').classList.add('on');
+  if(AUTO){await wait(5000); if(id===runId) playChart();}
+}
+async function playChart(){
+  const id=++runId; show(3); $('#fake').style.display='none';
+  document.querySelectorAll('#s2 .pl,#s2 .yun,#s2 .gong,#s2 .center,#five,#verdict').forEach(e=>e.classList.remove('on','hot'));
+  document.querySelectorAll('#five i').forEach(i=>i.style.width=0);
+  await wait(700);
+  for(const p of document.querySelectorAll('#s2 .pl')){if(id!==runId)return;p.classList.add('on');await wait(380);}
+  if(id!==runId)return; $('#five').classList.add('on'); await wait(150);
+  document.querySelectorAll('#five i').forEach(i=>i.style.width=i.dataset.w*1.6+'%');
+  await wait(800);
+  const gs=[...document.querySelectorAll('#s2 .gong')];
+  const clockwise=[0,1,2,3,5,7,11,10,9,8,6,4];
+  const startAt=clockwise.findIndex(k=>gs[k].classList.contains('ming'));
+  for(let n=0;n<12;n++){if(id!==runId)return;gs[clockwise[(startAt+n)%12]].classList.add('on');await wait(140);}
+  if(id!==runId)return; $('#s2 .center').classList.add('on'); await wait(600);
+  for(const y of document.querySelectorAll('#s2 .yun')){if(id!==runId)return;y.classList.add('on');await wait(150);}
+  if(id!==runId)return; $('#verdict').classList.add('on'); await wait(800);
+  gs.forEach(g=>{if(g.dataset.hot==="1")g.classList.add('hot')});
+}
+// 命盘页直接跳入时，元素全部立即显示（方便讲解中途切回）
+function chartInstant(){
+  document.querySelectorAll('#s2 .pl,#s2 .yun,#s2 .gong,#s2 .center,#five,#verdict').forEach(e=>e.classList.add('on'));
+  document.querySelectorAll('#five i').forEach(i=>i.style.width=i.dataset.w*1.6+'%');
+}
+async function playEnd(){
+  const id=++runId; show(4); $('#fake').style.display='block'; $('#ready').classList.remove('on');
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('picked'));
+  const nx=Math.max(0,ROSTER.findIndex(r=>r.name===ep.next));
+  hover(meIdx); setFake(cellPos(meIdx).x,cellPos(meIdx).y); await wait(600); if(id!==runId)return;
+  // 犹豫地晃过几个人，最后停在下一期人选上，但不点击
+  const path=[(nx+3)%ROSTER.length,(nx+7)%ROSTER.length,nx];
+  for(const i of path){const p=cellPos(i);await moveFake(p.x,p.y,i===nx?1000:600,id);if(id!==runId)return;hover(i);await wait(i===nx?400:300);if(id!==runId)return;}
+  $('#endcap').classList.add('on');
+  // 鼠标在目标上轻轻抖动，表示"要点不点"
+  for(let k=0;k<6;k++){const p=cellPos(nx);await moveFake(p.x+(k%2?10:-6),p.y+(k%2?-4:6),260,id);if(id!==runId)return;}
+}
+
+/* ================= 讲解高亮 ================= */
+function clearHL(){$('#s2').classList.remove('focus');document.querySelectorAll('#s2 .lit').forEach(e=>e.classList.remove('lit'));$('#hlname').textContent='';curHL=null}
+let curHL=null;
+function applyHL(key){
+  const h=ep.highlights[key]; if(!h||scene!==3)return;
+  if(curHL===key){clearHL();return;}
+  clearAll(); chartInstant(); // 讲解时先把盘一次性补全
+  clearHL(); curHL=key;
+  const ids=h[1].flatMap(t=>/^p\d$/.test(t)?['ps'+t[1],'pb'+t[1]]:[t]);
+  ids.forEach(t=>document.querySelectorAll(`#s2 [data-hl="${t}"]`).forEach(e=>e.classList.add('lit')));
+  $('#s2').classList.add('focus'); $('#hlname').textContent=`[${key}] ${h[0]}`;
+}
+
+
+/* ================= 已批印章 ================= */
+function renderStamps(withCurrent){
+  document.querySelectorAll('.cell .stamp').forEach(e=>e.remove());
+  const done=new Set(ep.done||[]);
+  ROSTER.forEach((r,i)=>{
+    const cur=withCurrent&&isMe(r);
+    if(done.has(r.name)||cur){grid.children[i].insertAdjacentHTML('beforeend',`<span class="stamp ${cur?'in':''}">已批</span>`)}
+  });
+}
+
+/* ================= 流年切换 ================= */
+let yearIdx=null;
+const gongEl=b=>document.querySelector(`#s2 [data-hl="g${b}"]`);
+const STAR_AT={};
+Object.entries(ep.ziwei.g).forEach(([b,g])=>{g.ms.forEach(m=>STAR_AT[m[0]]=b);g.as.replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).forEach(t=>{if(!STAR_AT[t])STAR_AT[t]=b})});
+const YHUA={lu:"年禄",quan:"年权",ke:"年科",ji:"年忌"};
+function setYear(i){
+  yearIdx=i;
+  document.querySelectorAll('#s2 .gong').forEach(g=>{g.classList.remove('yming');g.querySelector('.flags')?.remove();g.querySelector('.yb')?.remove()});
+  document.querySelectorAll('#s2 .yun').forEach(y=>{y.classList.remove('yr');const t=y.querySelector('.t');if(t&&t.dataset.o!==undefined){t.textContent=t.dataset.o}});
+  const pill=$('#yearpill'); pill.classList.remove('on');
+  if(i===null||!ep.years||!ep.years[i])return;
+  const Y=ep.years[i];
+  const flag=(b,cls,txt)=>{const g=gongEl(b);if(!g)return;let f=g.querySelector('.flags');if(!f){f=document.createElement('div');f.className='flags';g.appendChild(f)}f.insertAdjacentHTML('beforeend',`<span class="${cls}">${txt}</span>`)};
+  if(Y.ming){gongEl(Y.ming)?.classList.add('yming');flag(Y.ming,'fm','流年命宫')}
+  if(Y.dx)flag(Y.dx,'fd','大限');
+  Y.hua.forEach(([star,t])=>{const b=STAR_AT[star];const g=b&&gongEl(b);if(!g)return;let yb=g.querySelector('.yb');if(!yb){yb=document.createElement('div');yb.className='yb';g.appendChild(yb)}yb.insertAdjacentHTML('beforeend',`<span class="hua ${t}">${YHUA[t]} ${star}</span>`)});
+  const ys=[...document.querySelectorAll('#s2 .yun')];
+  let k=-1;ep.dayun.forEach((d,j)=>{if(d[1]<=Y.y)k=j});
+  if(k>=0){ys[k].classList.add('yr');const t=ys[k].querySelector('.t');if(t.dataset.o===undefined)t.dataset.o=t.textContent;t.textContent=`流年 ${Y.y}`}
+  pill.innerHTML=`<b>${Y.y} ${Y.gz}</b><i>${Y.ss}</i><span>${Y.st||''}</span>`;pill.classList.add('on');
+}
+function stepYear(d){
+  if(scene!==3||!ep.years||!ep.years.length)return;
+  clearAll(); chartInstant();
+  if(yearIdx===null){const k=ep.years.findIndex(y=>y.y===ep.now);setYear(k<0?0:k);return;}
+  setYear(Math.max(0,Math.min(ep.years.length-1,yearIdx+d)));
+}
+
+/* ================= 封面导出 ================= */
+async function makeCover(w,h){
+  const lines=ep.cover||[ep.name];
+  await Promise.all([document.fonts.load('900 100px "Noto Serif SC"',lines.join('')+ep.name+'命盘大乱斗'),document.fonts.load('700 30px "Noto Sans SC"',ep.name+ep.co+(ep.warn||'')+'命盘大乱斗推定时辰'),document.fonts.load('20px "Press Start 2P"','EP.0123456789')]);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
+  const land=w>h;
+  let gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,me.c[0]);gr.addColorStop(1,me.c[1]);x.fillStyle=gr;x.fillRect(0,0,w,h);
+  gr=x.createLinearGradient(land?w*.35:0,land?0:h*.15,land?w:0,land?0:h*.55);gr.addColorStop(0,'rgba(7,6,15,0)');gr.addColorStop(1,'rgba(7,6,15,.92)');
+  if(land){x.fillStyle=gr;x.fillRect(0,0,w,h)}else{const g2=x.createLinearGradient(0,0,0,h*.62);g2.addColorStop(0,'rgba(7,6,15,.94)');g2.addColorStop(1,'rgba(7,6,15,0)');x.fillStyle=g2;x.fillRect(0,0,w,h)}
+  x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=2;for(let i=0;i<w;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<h;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}
+  const av=document.createElement('canvas');av.width=av.height=40;drawAvatar(av,me.a);x.imageSmoothingEnabled=false;
+  const size=land?h*.98:w*.7; const ax=land?-size*.04:(w-size)/2, ay=h-size;
+  x.drawImage(av,ax,ay,size,size);
+  // 文案
+  const L=land?w*.47:70, R=w-(land?56:70), maxW=R-L;
+  const tag=`命盘大乱斗 · ${ep.epTag||'EP.01'}`;
+  x.font='700 '+(land?30:40)+'px "Noto Sans SC"';const tw=x.measureText(tag).width;
+  const ty=land?92:120;x.fillStyle='#ffd23f';x.fillRect(L,ty-(land?38:50),tw+28,land?52:68);x.fillStyle='#000';x.fillText(tag,L+14,ty);
+  let fs=land?92:118; const plain=t=>t.replace(/<\/?em>/g,'');
+  x.font=`900 ${fs}px "Noto Serif SC"`;while(Math.max(...lines.map(t=>x.measureText(plain(t)).width))>maxW&&fs>40){fs-=4;x.font=`900 ${fs}px "Noto Serif SC"`}
+  let y=ty+(land?60:90)+fs;
+  lines.forEach(t=>{
+    let cx=L; const parts=t.split(/(<em>.*?<\/em>)/).filter(Boolean);
+    parts.forEach(pt=>{const em=pt.startsWith('<em>');const tx=plain(pt);
+      x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='#120a0e';x.strokeText(tx,cx,y);
+      x.fillStyle='#6a0f2a';x.fillText(tx,cx+fs*.05,y+fs*.05);
+      if(em){x.fillStyle='#ff4a5e'}else{const g3=x.createLinearGradient(0,y-fs,0,y);g3.addColorStop(0,'#ffffff');g3.addColorStop(.55,'#ffd23f');g3.addColorStop(1,'#ff9a1f');x.fillStyle=g3}
+      x.fillText(tx,cx,y);cx+=x.measureText(tx).width;});
+    y+=fs*1.22;
+  });
+  x.font='700 '+(land?30:38)+'px "Noto Sans SC"';x.fillStyle='#fff';x.fillText(`${ep.name} · ${(ep.co||'').split(' · ')[0]}`,L,y+(land?10:20));
+  if(ep.warn){x.font='700 '+(land?20:26)+'px "Noto Sans SC"';const t='时辰推定';const ww=x.measureText(t).width+20;x.fillStyle='rgba(0,0,0,.6)';x.fillRect(R-ww,h-(land?46:60),ww,land?32:40);x.fillStyle='#ffd23f';x.fillText(t,R-ww+10,h-(land?23:31))}
+  for(let j=0;j<h;j+=4){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,j,w,1)}
+  return cv.toDataURL('image/png');
+}
+async function exportCovers(){
+  for(const [w,h] of [[1280,720],[1080,1440]]){const url=await makeCover(w,h);const a=document.createElement('a');a.href=url;a.download=`cover_${ep.id||'ep'}_${w}x${h}.png`;document.body.appendChild(a);a.click();a.remove();}
+}
+
+/* ================= 控制 ================= */
+const PLAY=[playHook,playSelect,playProfile,playChart,playEnd];
+function go(n){clearAll();PLAY[n]();}
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k===' '||k==='ArrowRight'||k==='PageDown'){e.preventDefault();go(Math.min(4,scene+1));}
+  else if(k==='ArrowLeft'||k==='PageUp'){const n=Math.max(0,scene-1);clearAll();PLAY[n]();if(n===3){clearAll();show(3);chartInstant();}}
+  else if(/^[1-9]$/.test(k)){applyHL(k);}
+  else if(k==='0'||k==='Escape'){clearHL();}
+  else if(k===']'){stepYear(1);}
+  else if(k==='['){stepYear(-1);}
+  else if(k==='\\'){setYear(null);}
+  else if(k==='p'||k==='P'){exportCovers();}
+  else if(k==='r'||k==='R'){go(0);}
+  else if(k==='h'||k==='H'){document.body.classList.toggle('hidehint');}
+  else if(k==='l'||k==='L'){document.body.classList.toggle('showhl');}
+  else if(k==='c'||k==='C'){document.body.classList.toggle('showcursor');}
+  else if(k==='v'||k==='V'){VERT=!VERT;fit();go(scene);}
+  else if(k==='m'||k==='M'){manual=!manual;clearAll();show(1);$('#fake').style.display=manual?'none':'block';}
+});
+document.fonts.ready.then(()=>{const s=parseInt(Q.get('s')||'0',10);if(s===3){show(3);chartInstant();}else go(Math.min(4,Math.max(0,s)));});
+</script>
+</body>
+</html>
