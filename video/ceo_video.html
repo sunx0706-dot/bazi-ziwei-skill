@@ -41,7 +41,7 @@ body.showcursor{cursor:default}
 @keyframes pick{0%,100%{filter:none}25%{filter:brightness(3)}50%{filter:brightness(1)}75%{filter:brightness(2.5)}}
 .cell .c1{position:absolute;top:4px;left:9%;background:var(--p1);color:#000;font-size:11px;padding:3px 6px;display:none}
 .cell.hover .c1{display:block}
-#preview{position:absolute;right:80px;top:230px;width:600px;height:770px;border:4px solid var(--p1);background:linear-gradient(180deg,#1a1338f0,#0b0820f0);padding:28px;box-shadow:0 0 40px #ff3b5c44 inset;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+#preview{position:absolute;right:80px;top:230px;width:600px;height:770px;border:4px solid var(--p1);background:linear-gradient(180deg,#1a1338f0,#0b0820f0);padding:28px;box-shadow:0 0 40px #ff3b5c44 inset;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%);contain:paint;isolation:isolate;transform:translateZ(0)}
 #preview .tag{display:inline-block;background:var(--p1);color:#000;font-size:14px;padding:6px 10px}
 #preview .big{margin:22px auto;width:320px;height:320px;position:relative;display:grid;place-items:center;border:4px solid #fff2;overflow:hidden}
 #preview .big canvas{width:288px;height:288px;position:relative}
@@ -64,33 +64,33 @@ body.showcursor{cursor:default}
 @keyframes rp{to{width:140px;height:140px;opacity:0}}
 
 /* ---------- 场景 1：人物履历 ---------- */
-#s1 .portrait{position:absolute;left:110px;top:150px;width:640px;height:780px;border:6px solid var(--gold);overflow:hidden;
+#s1 .portrait{position:absolute;left:110px;top:100px;width:640px;height:660px;border:6px solid var(--gold);overflow:hidden;
   background:linear-gradient(160deg,#76b900,#1b3a00);clip-path:polygon(0 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%);
   transform:translateX(-120%);transition:transform .8s cubic-bezier(.2,.9,.2,1)}
 #s1.on .portrait{transform:none}
 #s1 .portrait canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:640px;height:640px}
 #s1 .portrait .grid-bg{position:absolute;inset:0;background-image:linear-gradient(#ffffff10 2px,transparent 2px),linear-gradient(90deg,#ffffff10 2px,transparent 2px);background-size:40px 40px}
 #s1 .portrait .badge{position:absolute;left:24px;top:24px;font-size:16px;background:#000c;padding:8px 12px;color:var(--gold)}
-#s1 .info{position:absolute;left:830px;top:140px;right:110px}
+#s1 .info{position:absolute;left:830px;top:96px;right:110px}
 #s1 .nm{font-family:"Noto Serif SC",serif;font-size:96px;font-weight:900;line-height:1;opacity:0;transform:translateY(30px);transition:.6s .4s}
 #s1 .en{font-size:20px;color:var(--dim);margin-top:18px;opacity:0;transition:.6s .6s}
 #s1 .co{font-size:28px;color:var(--gold);margin-top:14px;opacity:0;transition:.6s .7s}
 #s1.on .nm,#s1.on .en,#s1.on .co{opacity:1;transform:none}
-#s1 .tl{margin-top:44px;position:relative;padding-left:40px}
+#s1 .tl{margin-top:34px;position:relative;padding-left:40px}
 #s1 .tl::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:4px;background:linear-gradient(var(--gold),#ff7a18)}
-#s1 .item{position:relative;display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:baseline;margin-bottom:22px;opacity:0;transform:translateX(40px);transition:.5s}
+#s1 .item{position:relative;display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:baseline;margin-bottom:14px;opacity:0;transform:translateX(40px);transition:.5s}
 #s1 .item.on{opacity:1;transform:none}
 #s1 .item::before{content:"";position:absolute;left:-37px;top:10px;width:18px;height:18px;background:var(--gold);transform:rotate(45deg)}
 #s1 .item.hot::before{background:var(--bad)}
 #s1 .yr{font-size:22px;color:var(--gold)}
 #s1 .item.hot .yr{color:var(--bad)}
-#s1 .ev{font-size:28px;font-weight:700}
-#s1 .ev small{display:block;font-size:17px;font-weight:400;color:var(--dim);margin-top:4px}
-#s1 .birth{position:absolute;left:830px;right:110px;bottom:70px;display:flex;gap:16px;opacity:0;transition:.6s}
+#s1 .ev{font-size:26px;font-weight:700}
+#s1 .ev small{display:block;font-size:16px;font-weight:400;color:var(--dim);margin-top:4px}
+#s1 .birth{position:absolute;left:110px;width:640px;bottom:60px;display:grid;grid-template-columns:1fr 1fr;gap:12px;opacity:0;transition:.6s}
 #s1 .birth.on{opacity:1}
-#s1 .birth div{flex:1;border:2px solid var(--line);background:#ffffff08;padding:14px 18px}
+#s1 .birth div{border:2px solid var(--line);background:#ffffff08;padding:10px 16px;min-width:0}
 #s1 .birth i{display:block;font-style:normal;font-size:14px;color:var(--dim)}
-#s1 .birth b{font-size:24px}
+#s1 .birth b{font-size:22px;white-space:nowrap}
 #s1 .birth .warn b{color:var(--gold)}
 
 /* ---------- 场景 2：命盘 ---------- */
@@ -218,7 +218,7 @@ body.showcursor{cursor:default}
 .vert #s1 .item{grid-template-columns:140px 1fr;margin-bottom:16px}
 .vert #s1 .ev{font-size:28px}
 .vert #s1 .ev small{font-size:18px}
-.vert #s1 .birth{left:70px;right:70px;bottom:70px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vert #s1 .birth{left:70px;right:70px;width:auto;bottom:60px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
 .vert #s2 .hd{left:50px;right:50px;top:40px;flex-wrap:wrap;row-gap:6px}
 .vert #s2 .hd .nm{font-size:56px}
@@ -494,8 +494,9 @@ function hover(i){
   const r=ROSTER[i];
   $('#pvbig').style.background=`linear-gradient(150deg,${r.c[0]},${r.c[1]})`;
   drawAvatar($('#pvcan'),r.a);
-  $('#pvnm').textContent=r.name;$('#pven').textContent=r.en;$('#pvco').textContent=r.co;
-  $('#pvst').textContent=isMe(r)?(r.st?`流派：${r.st}`:'本期命主'):'敬请期待';
+  // 整块重建文字，避免缩放后旧文字残影
+  const st=isMe(r)?(r.st?`流派：${r.st}`:'本期命主'):'敬请期待';
+  $('#preview .info2').innerHTML=`<div class="nm" id="pvnm">${r.name}</div><div class="en pixel" id="pven">${r.en}</div><div class="co" id="pvco">${r.co}</div><div class="st" id="pvst">${st}</div>`;
 }
 // 场景 1
 const ep=EPISODE, me=ROSTER.find(isMe)||ROSTER[0];
