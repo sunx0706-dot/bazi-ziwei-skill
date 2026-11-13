@@ -731,7 +731,7 @@ function stepYear(d){
 /* ================= 封面导出 ================= */
 async function makeCover(w,h){
   const lines=ep.cover||[ep.name];
-  await Promise.all([document.fonts.load('900 100px "Noto Serif SC"',lines.join('')+ep.name+'命盘大乱斗'),document.fonts.load('700 30px "Noto Sans SC"',ep.name+ep.co+(ep.warn||'')+'命盘大乱斗推定时辰'),document.fonts.load('20px "Press Start 2P"','EP.0123456789')]);
+  await Promise.all([document.fonts.load('900 100px "Noto Serif SC"',lines.join('')+ep.name+'命盘大乱斗'),document.fonts.load('700 30px "Noto Sans SC"',ep.name+ep.co+(ep.warn||'')+'命盘大乱斗推定时辰'+((ep.coverPhoto||{}).credit||'')),document.fonts.load('20px "Press Start 2P"','EP.0123456789')]);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
   const land=w>h;
   let gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,me.c[0]);gr.addColorStop(1,me.c[1]);x.fillStyle=gr;x.fillRect(0,0,w,h);
@@ -740,7 +740,26 @@ async function makeCover(w,h){
   x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=2;for(let i=0;i<w;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<h;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}
   const av=document.createElement('canvas');av.width=av.height=40;drawAvatar(av,me.a);x.imageSmoothingEnabled=false;
   const size=land?h*.98:w*.7; const ax=land?-size*.04:(w-size)/2, ay=h-size;
-  x.drawImage(av,ax,ay,size,size);
+  const ph=ep.coverPhoto&&ep.coverPhoto.data;
+  if(ph){
+    // 真实照片：按比例铺进照片区，边缘渐隐到背景
+    const img=new Image();img.src=ph;await img.decode();
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    let dx,dy,dw,dh;
+    if(land){dh=h;dw=img.width*dh/img.height;dx=w*.24-dw/2;dy=0}
+    else{dw=w;dh=img.height*dw/img.width;dx=0;dy=Math.min(h*.625-dh*.40,h-dh*.78)} // 眼睛大约落在画面 62% 高度，标题不压脸
+    x.drawImage(img,dx,dy,dw,dh);
+    if(land){const f=x.createLinearGradient(dx+dw*.62,0,dx+dw,0);f.addColorStop(0,'rgba(7,6,15,0)');f.addColorStop(1,'rgba(7,6,15,1)');x.fillStyle=f;x.fillRect(dx+dw*.62,0,dw*.38+2,h);x.fillStyle='rgba(7,6,15,1)';x.fillRect(dx+dw,0,w-dx-dw,h);
+      const f2=x.createLinearGradient(0,0,dx+dw*.25,0);f2.addColorStop(0,'rgba(7,6,15,.75)');f2.addColorStop(1,'rgba(7,6,15,0)');x.fillStyle=f2;x.fillRect(0,0,dx+dw*.25,h);}
+    else{const f=x.createLinearGradient(0,dy,0,dy+dh*.30);f.addColorStop(0,'rgba(7,6,15,1)');f.addColorStop(.55,'rgba(7,6,15,.55)');f.addColorStop(1,'rgba(7,6,15,0)');x.fillStyle=f;x.fillRect(0,dy,w,dh*.30+2);x.fillStyle='rgba(7,6,15,1)';x.fillRect(0,0,w,Math.max(0,dy));}
+    // 主题色描边光 + 角落像素头像（系列标识）
+    x.fillStyle=me.c[0];x.fillRect(0,h-(land?8:10),w,land?8:10);
+    x.imageSmoothingEnabled=false;const bs=land?120:150;
+    x.fillStyle='rgba(0,0,0,.55)';x.fillRect(land?24:w-bs-34,land?h-bs-44:h-bs-70,bs+10,bs+10);
+    x.drawImage(av,land?29:w-bs-29,land?h-bs-39:h-bs-65,bs,bs);
+  } else {
+    x.drawImage(av,ax,ay,size,size);
+  }
   // 文案
   const L=land?w*.47:70, R=w-(land?56:70), maxW=R-L;
   const tag=`命盘大乱斗 · ${ep.epTag||'EP.01'}`;
@@ -759,6 +778,7 @@ async function makeCover(w,h){
     y+=fs*1.22;
   });
   x.font='700 '+(land?30:38)+'px "Noto Sans SC"';x.fillStyle='#fff';x.fillText(`${ep.name} · ${(ep.co||'').split(' · ')[0]}`,L,y+(land?10:20));
+  if(ph&&ep.coverPhoto.credit){x.font='400 '+(land?15:19)+'px "Noto Sans SC"';x.fillStyle='rgba(255,255,255,.72)';x.fillText(ep.coverPhoto.credit,land?L:70,h-(land?26:34));}
   if(ep.warn){x.font='700 '+(land?20:26)+'px "Noto Sans SC"';const t='时辰推定';const ww=x.measureText(t).width+20;x.fillStyle='rgba(0,0,0,.6)';x.fillRect(R-ww,h-(land?46:60),ww,land?32:40);x.fillStyle='#ffd23f';x.fillText(t,R-ww+10,h-(land?23:31))}
   for(let j=0;j<h;j+=4){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,j,w,1)}
   return cv.toDataURL('image/png');

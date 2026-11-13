@@ -192,6 +192,14 @@ def main():
         auto["ziwei"]["g"][b]["hot"] = 1
     if "centerTitle" in cfg:
         auto["ziwei"]["center"]["title"] = cfg["centerTitle"]
+    cp = cfg.get("coverPhoto")
+    if cp and cp.get("src"):
+        import base64, mimetypes
+        src = Path(a.template).parent / cp["src"]
+        if not src.exists():
+            sys.exit(f"封面照片不存在：{src}")
+        mime = mimetypes.guess_type(str(src))[0] or "image/jpeg"
+        cp["data"] = f"data:{mime};base64," + base64.b64encode(src.read_bytes()).decode()
     ep = {**cfg, **auto}
     js = "const EPISODE = " + json.dumps(ep, ensure_ascii=False, indent=1) + ";"
     if a.json_only:

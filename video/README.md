@@ -6,6 +6,10 @@
 - `episodes/<人物>.json`：每期配置（出生资料 + 手写文案）
 - `ceo_video_<人物>.html`：生成好的本期页面，直接用浏览器打开录制
 
+## 封面照片
+配置里写 `coverPhoto`（`src` 相对 video/ 目录，`credit` 为署名），导出时照片会内嵌进页面，按 P 生成的封面就用真实照片，并自动印上署名；不写则用像素头像。
+照片请用可商用的开放授权（如 Wikimedia Commons 上的 CC BY），来源和授权记在 `photos/CREDITS.md`，视频简介里也要署名一次。
+
 ## 做新的一期
 1. 复制 `episodes/jensen.json`，改 `input`（出生日期、时间、性别、经度）和文案
    （hook、cover、timeline、highlights、hot、verdict 等）；把上一期人物名加进 `done`。
