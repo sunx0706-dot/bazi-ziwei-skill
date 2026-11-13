@@ -276,6 +276,24 @@ body.showcursor{cursor:default}
 .vert .ychip b{font-size:15px}
 .vert .verdict{margin-top:20px;font-size:18px}
 
+
+/* ---------- 飞化连线 ---------- */
+.fhbar{display:flex;gap:10px;margin-top:8px}
+.fhbtn{font-size:16px;padding:5px 14px;border:2px solid #ffffff40;background:#ffffff10;color:var(--ink);font-weight:700;cursor:inherit;font-family:inherit}
+.fhbtn:hover{border-color:#ffffff99}
+.fhbtn.on{background:#ff5b6e;border-color:#ff5b6e;color:#000}
+.chain{font-size:16px;color:#ffd0d6;line-height:1.55;min-height:24px}
+.chain b{color:#fff}
+.chain em{font-style:normal;color:#ff5b6e;font-weight:700}
+#fhsvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
+#fhg path{fill:none;stroke-width:5;stroke-linecap:round}
+#fhsvg text{font:700 18px "Noto Sans SC",sans-serif;paint-order:stroke;stroke:#07060f;stroke-width:6px}
+.gong.fsrc{box-shadow:0 0 0 3px #fff inset,0 0 44px #ffffff55}
+.gong .selfh{position:absolute;right:10px;top:28px;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.gong .selfh span{font-size:12px;font-weight:700;color:#000;padding:0 5px;animation:pop2 .35s both}
+.vert .fhbtn{font-size:14px;padding:3px 10px}
+.vert .chain{font-size:14px}
+.vert #fhsvg text{font-size:15px}
 </style>
 </head>
 <body>
@@ -325,7 +343,7 @@ body.showcursor{cursor:default}
 
   <svg id="fake" viewBox="0 0 22 22"><path d="M2 1 L2 18 L6.5 14 L9.5 21 L12.5 19.6 L9.6 13 L15.5 13 Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
   <div class="flash" id="flash"></div>
-  <div id="hint"><kbd>Space</kbd>下一段 <kbd>←</kbd>上一段 <kbd>1</kbd>–<kbd>9</kbd>高亮 <kbd>0</kbd>取消 <kbd>[</kbd><kbd>]</kbd>流年 <kbd>P</kbd>导出封面 <kbd>R</kbd>从头 <kbd>H</kbd>隐藏提示 <kbd>V</kbd>横竖屏 <kbd>F</kbd>全屏 <kbd>I</kbd>尺寸信息 · <span id="res">1920×1080</span></div>
+  <div id="hint"><kbd>Space</kbd>下一段 <kbd>←</kbd>上一段 <kbd>1</kbd>–<kbd>9</kbd>高亮 <kbd>0</kbd>取消 <kbd>[</kbd><kbd>]</kbd>流年 <kbd>X</kbd>飞化 <kbd>J</kbd>忌追踪 <kbd>P</kbd>导出封面 <kbd>R</kbd>从头 <kbd>H</kbd>隐藏提示 <kbd>V</kbd>横竖屏 <kbd>F</kbd>全屏 <kbd>I</kbd>尺寸信息 · <span id="res">1920×1080</span></div>
 </div></div>
 
 <script>
@@ -520,7 +538,7 @@ const HUA={lu:"禄",quan:"权",ke:"科",ji:"忌"};
 const ORDER=["巳","午","未","申","辰","C","C","酉","卯","C","C","戌","寅","丑","子","亥"];
 let zwHTML="",centerDone=false;
 ORDER.forEach(b=>{
-  if(b==="C"){if(!centerDone){centerDone=true;const c=ep.ziwei.center;zwHTML+=`<div class="center"><div class="t1">紫微斗数命盘</div>${c.rows.map(r=>`<div class="row">${r}</div>`).join('')}<div class="row">生年四化（${c.year}）</div><div class="sihua">${ep.ziwei.sihua.map(s=>`<span class="hua ${s[2]}">${s[0]} ${s[1]}</span>`).join('')}</div></div>`;}return;}
+  if(b==="C"){if(!centerDone){centerDone=true;const c=ep.ziwei.center;zwHTML+=`<div class="center"><div class="t1">紫微斗数命盘</div>${c.rows.map(r=>`<div class="row">${r}</div>`).join('')}<div class="row">生年四化（${c.year}）</div><div class="sihua">${ep.ziwei.sihua.map(s=>`<span class="hua ${s[2]}">${s[0]} ${s[1]}</span>`).join('')}</div><div class="fhbar"><button class="fhbtn" id="fhBtn">飞化</button><button class="fhbtn" id="jiBtn">忌追踪</button></div><div class="chain" id="chain"></div></div>`;}return;}
   const g=ep.ziwei.g[b];
   zwHTML+=`<div class="gong ${g.ming?'ming':''} ${g.shen?'shen':''}" data-hot="${g.hot?1:0}" data-hl="g${b}"><span class="dx">${g.dx}</span><div class="ms">${g.ms.length?g.ms.map(m=>`${m[0]}<em>${m[1]}</em>${m[2]?`<span class="hua ${m[2]}">${HUA[m[2]]}</span>`:''}`).join(' '):'<em>空宫</em>'}</div><div class="as">${g.as}</div><span class="gz">${g.gz}</span><span class="gn">${g.n}</span></div>`;
 });
@@ -564,7 +582,7 @@ function show(n){
   $('#endcap').classList.remove('on');
   $('#eptag').textContent=n===4?ep.nextTag:(ep.epTag||'EP.01');
   renderStamps(n===4);
-  if(n!==3) setYear(null);
+  if(n!==3){setYear(null);if(typeof setFhMode==='function')setFhMode(false);}
   $('#epsub').textContent=n===4?'下期命主 · 待定':'本期命主 · 请选择';
   clearHL();
 }
@@ -749,6 +767,62 @@ async function exportCovers(){
 }
 
 
+
+/* ================= 飞化连线 ================= */
+const SIHUA_TBL={甲:["廉贞","破军","武曲","太阳"],乙:["天机","天梁","紫微","太阴"],丙:["天同","天机","文昌","廉贞"],丁:["太阴","天同","天机","巨门"],戊:["贪狼","太阴","右弼","天机"],己:["武曲","贪狼","天梁","文曲"],庚:["太阳","武曲","太阴","天同"],辛:["巨门","太阳","文曲","文昌"],壬:["天梁","紫微","左辅","武曲"],癸:["破军","巨门","太阴","贪狼"]};
+const HT=["lu","quan","ke","ji"], HN={lu:"禄",quan:"权",ke:"科",ji:"忌"}, HC={lu:"#5dff9b",quan:"#ffd23f",ke:"#5bb6ff",ji:"#ff5b6e"};
+let fhMode=false, fhTimers=[];
+const zwBox=$('#ziwei');
+zwBox.insertAdjacentHTML('beforeend',`<svg id="fhsvg"><defs>${HT.map(t=>`<marker id="ah_${t}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${HC[t]}" stroke="none"/></marker>`).join('')}</defs><g id="fhg"></g></svg>`);
+const flyFrom=b=>{const g=ep.ziwei.g[b];return SIHUA_TBL[g.gz[0]].map((star,i)=>({t:HT[i],star,to:STAR_AT[star]||null}))};
+function boxOf(b){const el=gongEl(b),c=zwBox.getBoundingClientRect(),r=el.getBoundingClientRect(),k=c.width/zwBox.offsetWidth;return{x:(r.left-c.left)/k,y:(r.top-c.top)/k,w:r.width/k,h:r.height/k}}
+function clearFH(){fhTimers.forEach(clearTimeout);fhTimers=[];$('#fhg').innerHTML='';document.querySelectorAll('#s2 .gong').forEach(g=>{g.classList.remove('fsrc');g.querySelector('.selfh')?.remove()});$('#chain').innerHTML=''}
+function arrow(from,to,t,label,bend){
+  const A=boxOf(from),B=boxOf(to);
+  const ax=A.x+A.w/2, ay=A.y+A.h/2, bx=B.x+B.w/2, by=B.y+B.h/2;
+  const dx=bx-ax, dy=by-ay, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
+  const sx=ax+dx/L*28, sy=ay+dy/L*28;                     // 起点稍离中心
+  const shrink=Math.min(B.w,B.h)*0.36, ex=bx-dx/L*shrink, ey=by-dy/L*shrink; // 终点停在宫内
+  const cx=(sx+ex)/2+nx*bend, cy=(sy+ey)/2+ny*bend;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.innerHTML=`<path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" stroke="${HC[t]}" marker-end="url(#ah_${t})"/><text x="${(sx+2*cx+ex)/4}" y="${(sy+2*cy+ey)/4+6}" fill="${HC[t]}" text-anchor="middle">${label}</text>`;
+  $('#fhg').appendChild(g);
+  const path=g.querySelector('path'), len=path.getTotalLength(), tx=g.querySelector('text');
+  path.style.strokeDasharray=len;path.style.strokeDashoffset=len;tx.style.opacity=0;
+  path.getBoundingClientRect();
+  path.style.transition='stroke-dashoffset .7s ease-out';path.style.strokeDashoffset=0;
+  setTimeout(()=>{tx.style.transition='opacity .3s';tx.style.opacity=1},550);
+}
+function selfMark(b,t,star){const g=gongEl(b);let w=g.querySelector('.selfh');if(!w){w=document.createElement('div');w.className='selfh';g.appendChild(w)}w.insertAdjacentHTML('beforeend',`<span class="hua ${t}">自化${HN[t]} ${star}</span>`)}
+function showFly(b){
+  clearFH(); ensureChart(); gongEl(b).classList.add('fsrc');
+  const g=ep.ziwei.g[b]; const list=flyFrom(b);
+  list.forEach((f,i)=>{fhTimers.push(setTimeout(()=>{
+    if(!f.to)return;
+    if(f.to===b)selfMark(b,f.t,f.star);
+    else arrow(b,f.to,f.t,`${HN[f.t]} ${f.star}`,(i-1.5)*46);
+  },i*260))});
+  $('#chain').innerHTML=`<b>${g.n}（${g.gz[0]}干）</b>飞出：`+list.map(f=>`${HN[f.t]}${f.star}→${f.to?(f.to===b?'自化':ep.ziwei.g[f.to].n):'—'}`).join('　');
+}
+function jiChain(start){
+  clearFH(); ensureChart();
+  const b0=start||Object.keys(ep.ziwei.g).find(b=>ep.ziwei.g[b].ming);
+  const seen=[b0], steps=[]; let cur=b0;
+  for(let n=0;n<12;n++){const f=flyFrom(cur)[3];if(!f.to){steps.push({from:cur,star:f.star,to:null});break}
+    steps.push({from:cur,star:f.star,to:f.to});if(f.to===cur||seen.includes(f.to))break;seen.push(f.to);cur=f.to;}
+  gongEl(b0).classList.add('fsrc');
+  const nm=b=>ep.ziwei.g[b].n;
+  let txt=`<b>${nm(b0)}</b>`;$('#chain').innerHTML=txt;
+  steps.forEach((st,i)=>{fhTimers.push(setTimeout(()=>{
+    if(!st.to){txt+=` →<em>${st.star}忌</em>（星不在盘）`;$('#chain').innerHTML=txt;return}
+    if(st.to===st.from){selfMark(st.from,'ji',st.star);txt+=` →<em>自化忌 ${st.star}</em> · 止`;$('#chain').innerHTML=txt;return}
+    arrow(st.from,st.to,'ji',`忌 ${st.star}`,50);
+    const loop=i===steps.length-1&&seen.includes(st.to);
+    txt+=` →<em>${st.star}忌</em>→ <b>${nm(st.to)}</b>${loop?' · <em>闭环</em>':''}`;$('#chain').innerHTML=txt;
+  },i*1000))});
+}
+function setFhMode(on){fhMode=on;$('#fhBtn').classList.toggle('on',on);if(!on)clearFH()}
+
 /* ================= 命盘页手动点击 ================= */
 $('#ystrip').innerHTML=(ep.years||[]).map((Y,i)=>`<div class="ychip" data-i="${i}">${Y.y}<b>${Y.gz}</b></div>`).join('');
 function syncChips(){document.querySelectorAll('.ychip').forEach(c=>c.classList.toggle('on',+c.dataset.i===yearIdx))}
@@ -758,8 +832,11 @@ function stageXY(e){const st=$('#stage').getBoundingClientRect(),k=st.width/W();
 $('#s2').addEventListener('click',e=>{
   if(scene!==3)return;
   const p=stageXY(e);ripple(p.x,p.y);
+  if(e.target.closest('#fhBtn')){ensureChart();setFhMode(!fhMode);return;}
+  if(e.target.closest('#jiBtn')){const src=document.querySelector('#s2 .gong.fsrc');jiChain(src?src.dataset.hl.slice(1):null);$('#jiBtn').classList.add('on');setTimeout(()=>$('#jiBtn').classList.remove('on'),600);return;}
   const chip=e.target.closest('.ychip');
   if(chip){ensureChart();const i=+chip.dataset.i;setYear(yearIdx===i?null:i);return;}
+  if(fhMode){const gg=e.target.closest('.gong');if(gg){showFly(gg.dataset.hl.slice(1));return;}}
   const el=e.target.closest('.gong,.yun,.pl .gz span');
   if(el){
     ensureChart(); curHL=null;
@@ -769,7 +846,7 @@ $('#s2').addEventListener('click',e=>{
     $('#hlname').textContent=any?'自选高亮':'';
     return;
   }
-  if(!e.target.closest('#yearpill')) clearHL();
+  if(!e.target.closest('#yearpill')){clearHL();clearFH();}
 });
 
 /* ================= 控制 ================= */
@@ -785,6 +862,8 @@ addEventListener('keydown',e=>{
   else if(k==='['){stepYear(-1);}
   else if(k==='\\'){setYear(null);}
   else if(k==='p'||k==='P'){exportCovers();}
+  else if((k==='x'||k==='X')&&scene===3){ensureChart();setFhMode(!fhMode);}
+  else if((k==='j'||k==='J')&&scene===3){const src=document.querySelector('#s2 .gong.fsrc');jiChain(src?src.dataset.hl.slice(1):null);}
   else if(k==='r'||k==='R'){go(0);}
   else if(k==='f'||k==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}
   else if(k==='g'||k==='G'){FIT=FIT==='cover'?'contain':'cover';fit();}
