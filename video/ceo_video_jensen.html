@@ -12,11 +12,11 @@
 html,body{height:100%;background:#000;overflow:hidden}
 body{color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;cursor:none}
 body.showcursor{cursor:default}
-#wrap{position:fixed;inset:0;display:grid;place-items:center;background:#07060f}
+#wrap{position:fixed;inset:0;overflow:hidden;background:#07060f}
 #sizeinfo{position:fixed;left:10px;top:10px;z-index:200;font:13px/1.6 'Noto Sans SC',sans-serif;color:#000;background:#ffd23f;padding:6px 10px;display:none;cursor:default}
 .showsize #sizeinfo{display:block}
 .showsize #stage{outline:3px dashed #ffd23f;outline-offset:-3px}
-#stage{width:1920px;height:1080px;position:relative;overflow:hidden;transform-origin:center;
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;overflow:hidden;transform-origin:center;
   background:radial-gradient(1400px 600px at 50% -10%,#3a1d7a66,transparent 70%),radial-gradient(800px 500px at 0% 100%,#ff3b5c22,transparent 70%),radial-gradient(800px 500px at 100% 100%,#2ec5ff22,transparent 70%),var(--bg)}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 5px)}
 .scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -1311,7 +1311,8 @@ function fit(){
   $('#res').textContent=`${W()}×${H()}`;
   const sx=innerWidth/W(), sy=innerHeight/H();
   const s=FIT==='cover'?Math.max(sx,sy):Math.min(sx,sy);
-  $('#stage').style.transform=`scale(${s})`;
+  // 先移到窗口正中再缩放；窗口比画面小时也不会偏到一边
+  $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`;
   const dpr=devicePixelRatio||1, pw=Math.round(W()*s*dpr), ph=Math.round(H()*s*dpr);
   const full=!!document.fullscreenElement;
   const tip=Math.abs(innerWidth/innerHeight-W()/H())<.01?'窗口比例正好，无黑边':
