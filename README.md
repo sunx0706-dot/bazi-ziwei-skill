@@ -31,6 +31,7 @@
 | `scripts/verify.py` | 核对上屏原文是否逐字一致、行号、时长、固定开头与结尾、凶断词 |
 | `references/pose_library.md` | 通用姿势库：13 个姿势、统一规格、Codex 提示词 |
 | `references/characters.md` | 角色设定集（定格动画质感、皮影造型、Q 版）：10 天干角色、12 地支房子、固定风格词、跳帧做法、给 Codex 的生图任务 |
+| `scripts/split_sheet.py` | 把 2×2 姿势拼图切成单张透明 PNG，统一大小、脚底对齐 |
 | `samples/` | 样稿：丙火十二月速查、丙火·月柱辰、丙火·月柱申酉（合并期） |
 
 ## 更新原文库后
