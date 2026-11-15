@@ -144,10 +144,15 @@ Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, log
 不要改动任何角色的脸、发型、服装、道具和颜色。图里不要任何文字。
 ```
 
-**第三步（第二步确认后再做）：单个角色设定图**
+**第三步（第二步确认后再做）：单个角色设定图，一次只要一张**
+
+Codex 一次被要求出多张图时，常常只给一张合影。所以一个角色发一次，共发 10 次，每次把"角色名、文件名、固定描述"换掉：
 
 ```
-参考图：art/characters/11_group_25d.png。
-为 10 个角色各生成一张设定图，存到 art/characters/，文件名 01_jia.png … 10_gui.png，横版 3:2。
-每张提示词 = 【固定风格词】 + "Character reference sheet: the same puppet shown front view, three-quarter view and side view in a row, plus three small expression heads below (happy, worried, determined). Keep the design identical to the reference image." + 【该角色固定描述】 + 【不要的东西】。
+参考图：art/characters/11_group_25d.png。只生成一张图，存为 art/characters/03_bing.png，横版 3:2。
+画的是参考图里的【丙火 · 太阳哥】，造型必须和参考图完全一致。
+提示词 = 【固定风格词】 + "Character reference sheet of ONE character only: the same puppet shown front view, three-quarter view and side view in a row, plus three small expression heads below (happy, worried, determined). Keep the design identical to the reference image." + 【丙火固定描述】 + 【不要的东西】。
+不要画其他角色，不要画合影。
 ```
+
+文件名对照：01_jia 甲、02_yi 乙、03_bing 丙、04_ding 丁、05_wu 戊、06_ji 己、07_geng 庚、08_xin 辛、09_ren 壬、10_gui 癸。建议先只做丙火（主角）这一张，满意了再做其余九张。
