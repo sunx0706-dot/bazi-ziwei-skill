@@ -1,6 +1,6 @@
 # 给 Codex 的提示词（定格动画电影质感 · 皮影造型）
 
-## 第一步：新风格合影（先做这张）
+## 第一步：新风格合影（已完成，存为 art/characters/12_group_stopmotion.png）
 
 上传 `art/characters/11_group_25d.png` 作为造型参考，复制：
 
@@ -18,7 +18,7 @@ Handcrafted stop-motion animated feature film still, a real miniature set photog
 ## 第二步：单人设定图（合影确认后再做，一次一张）
 
 
-用法：每次上传第一步确认的新合影作为参考图，再复制下面**一个**代码块，一次只出一张。共 9 次。
+用法：每次上传 `art/characters/12_group_stopmotion.png`（已确认的定格动画风合影）作为参考图，再复制下面**一个**代码块，一次只出一张。共 9 次。
 丙火也要按新风格重出一张（复制下面任意一段，把角色换成：上排正中间，头顶太阳光环、穿红橙色火焰纹长袍的男孩；描述用 characters.md 里丙火的固定描述）。
 
 ## 甲木 · 大树哥（存为 01_jia.png）
