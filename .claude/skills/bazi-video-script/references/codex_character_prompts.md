@@ -18,8 +18,68 @@ Handcrafted stop-motion animated feature film still, a real miniature set photog
 ## 第二步：单人设定图（合影确认后再做，一次一张）
 
 
-用法：每次上传 `art/characters/12_group_stopmotion.png`（已确认的定格动画风合影）作为参考图，再复制下面**一个**代码块，一次只出一张。共 9 次。
-丙火也要按新风格重出一张（复制下面任意一段，把角色换成：上排正中间，头顶太阳光环、穿红橙色火焰纹长袍的男孩；描述用 characters.md 里丙火的固定描述）。
+用法：每次上传 `art/characters/12_group_stopmotion.png`（已确认的定格动画风合影）作为参考图，再复制下面**一个**代码块，一次只出一张。
+建议顺序：丙火 → 戊土 → 庚金 → 壬水（申酉那期要用），再做其余六个。共 10 次。
+
+## 丙火 · 太阳哥（存为 03_bing.png）
+
+```
+请参考我上传的这张图，只生成一张新图，横版 3:2。只画图中这一个角色：上排正中间：头顶太阳光环、穿红橙色火焰纹长袍的男孩（丙火 · 太阳哥）。不要画其他角色，不要画合影。
+
+内容：角色设定图。同一个角色排成一排，分别是正面、四分之三侧面、侧面三个角度；下方再画三个小的表情头像：开心、担心、坚定。造型必须和参考图完全一致。
+
+角色：Bing: a cheerful chibi boy with a big golden sun halo with radiating cut-out rays behind his head, red-orange robe with flame-swirl cut-outs, wide grin, arms open wide. Colors: vermilion, orange and gold.
+
+风格：
+Handcrafted stop-motion animated feature film still, a real miniature set photographed frame by frame. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. A fully three-dimensional figure standing on its own on a simple miniature turntable stage, with no strings, no wires and no control rods. Warm practical light with cool shadows, soft haze, shallow depth of field, visible handmade textures and tiny imperfections like a real stop-motion puppet.
+
+不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
+```
+
+## 戊土 · 山大叔（存为 05_wu.png）
+
+```
+请参考我上传的这张图，只生成一张新图，横版 3:2。只画图中这一个角色：上排最右：身体像一座山、肩上长着小松树的巨人大叔（戊土 · 山大叔）。不要画其他角色，不要画合影。
+
+内容：角色设定图。同一个角色排成一排，分别是正面、四分之三侧面、侧面三个角度；下方再画三个小的表情头像：开心、担心、坚定。造型必须和参考图完全一致。
+
+角色：Wu: a big gentle chibi giant uncle, his body shaped like a rounded mountain with layered ridge cut-outs, small pine trees on his shoulders, a wide earth-colored cape, kind sleepy eyes. Clearly larger than other characters. Colors: ochre yellow and earth brown.
+
+风格：
+Handcrafted stop-motion animated feature film still, a real miniature set photographed frame by frame. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. A fully three-dimensional figure standing on its own on a simple miniature turntable stage, with no strings, no wires and no control rods. Warm practical light with cool shadows, soft haze, shallow depth of field, visible handmade textures and tiny imperfections like a real stop-motion puppet.
+
+不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
+```
+
+## 庚金 · 斧头将军（存为 07_geng.png）
+
+```
+请参考我上传的这张图，只生成一张新图，横版 3:2。只画图中这一个角色：下排左二：银白铠甲、拿大斧、头盔上有红缨的武将（庚金 · 斧头将军）。不要画其他角色，不要画合影。
+
+内容：角色设定图。同一个角色排成一排，分别是正面、四分之三侧面、侧面三个角度；下方再画三个小的表情头像：开心、担心、坚定。造型必须和参考图完全一致。
+
+角色：Geng: a brave chibi young general in silver-white armor with geometric cut-out patterns, a big round-bladed axe, a red tassel on his helmet, determined eyebrows. Colors: silver white, steel grey, with a red accent.
+
+风格：
+Handcrafted stop-motion animated feature film still, a real miniature set photographed frame by frame. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. A fully three-dimensional figure standing on its own on a simple miniature turntable stage, with no strings, no wires and no control rods. Warm practical light with cool shadows, soft haze, shallow depth of field, visible handmade textures and tiny imperfections like a real stop-motion puppet.
+
+不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
+```
+
+## 壬水 · 江湖侠客（存为 09_ren.png）
+
+```
+请参考我上传的这张图，只生成一张新图，横版 3:2。只画图中这一个角色：下排右二：深蓝长袍、袍角化成浪花、背着斗笠、拿剑的侠客（壬水 · 江湖侠客）。不要画其他角色，不要画合影。
+
+内容：角色设定图。同一个角色排成一排，分别是正面、四分之三侧面、侧面三个角度；下方再画三个小的表情头像：开心、担心、坚定。造型必须和参考图完全一致。
+
+角色：Ren: a dashing chibi young wanderer swordsman in a flowing deep-blue robe, the robe hem turning into big curling wave cut-outs, a bamboo hat on his back, a wave-pattern sword. Colors: deep blue and teal with white wave crests.
+
+风格：
+Handcrafted stop-motion animated feature film still, a real miniature set photographed frame by frame. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. A fully three-dimensional figure standing on its own on a simple miniature turntable stage, with no strings, no wires and no control rods. Warm practical light with cool shadows, soft haze, shallow depth of field, visible handmade textures and tiny imperfections like a real stop-motion puppet.
+
+不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
+```
 
 ## 甲木 · 大树哥（存为 01_jia.png）
 
@@ -66,21 +126,6 @@ Handcrafted stop-motion animated feature film still, a real miniature set photog
 不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
 ```
 
-## 戊土 · 山大叔（存为 05_wu.png）
-
-```
-请参考我上传的这张图，只生成一张新图，横版 3:2。只画图中这一个角色：上排最右：身体像一座山、肩上长着小松树的巨人大叔（戊土 · 山大叔）。不要画其他角色，不要画合影。
-
-内容：角色设定图。同一个角色排成一排，分别是正面、四分之三侧面、侧面三个角度；下方再画三个小的表情头像：开心、担心、坚定。造型必须和参考图完全一致。
-
-角色：Wu: a big gentle chibi giant uncle, his body shaped like a rounded mountain with layered ridge cut-outs, small pine trees on his shoulders, a wide earth-colored cape, kind sleepy eyes. Clearly larger than other characters. Colors: ochre yellow and earth brown.
-
-风格：
-Handcrafted stop-motion animated feature film still, a real miniature set photographed frame by frame. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. A fully three-dimensional figure standing on its own on a simple miniature turntable stage, with no strings, no wires and no control rods. Warm practical light with cool shadows, soft haze, shallow depth of field, visible handmade textures and tiny imperfections like a real stop-motion puppet.
-
-不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
-```
-
 ## 己土 · 田园妹（存为 06_ji.png）
 
 ```
@@ -96,21 +141,6 @@ Handcrafted stop-motion animated feature film still, a real miniature set photog
 不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
 ```
 
-## 庚金 · 斧头将军（存为 07_geng.png）
-
-```
-请参考我上传的这张图，只生成一张新图，横版 3:2。只画图中这一个角色：下排左二：银白铠甲、拿大斧、头盔上有红缨的武将（庚金 · 斧头将军）。不要画其他角色，不要画合影。
-
-内容：角色设定图。同一个角色排成一排，分别是正面、四分之三侧面、侧面三个角度；下方再画三个小的表情头像：开心、担心、坚定。造型必须和参考图完全一致。
-
-角色：Geng: a brave chibi young general in silver-white armor with geometric cut-out patterns, a big round-bladed axe, a red tassel on his helmet, determined eyebrows. Colors: silver white, steel grey, with a red accent.
-
-风格：
-Handcrafted stop-motion animated feature film still, a real miniature set photographed frame by frame. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. A fully three-dimensional figure standing on its own on a simple miniature turntable stage, with no strings, no wires and no control rods. Warm practical light with cool shadows, soft haze, shallow depth of field, visible handmade textures and tiny imperfections like a real stop-motion puppet.
-
-不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
-```
-
 ## 辛金 · 珠宝小姐（存为 08_xin.png）
 
 ```
@@ -119,21 +149,6 @@ Handcrafted stop-motion animated feature film still, a real miniature set photog
 内容：角色设定图。同一个角色排成一排，分别是正面、四分之三侧面、侧面三个角度；下方再画三个小的表情头像：开心、担心、坚定。造型必须和参考图完全一致。
 
 角色：Xin: an elegant chibi young lady with jeweled hairpins and pearl necklace, white-gold dress with fine filigree cut-outs, holding a small mirror, slightly proud smile. Colors: pearl white, pale gold and light lilac.
-
-风格：
-Handcrafted stop-motion animated feature film still, a real miniature set photographed frame by frame. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. A fully three-dimensional figure standing on its own on a simple miniature turntable stage, with no strings, no wires and no control rods. Warm practical light with cool shadows, soft haze, shallow depth of field, visible handmade textures and tiny imperfections like a real stop-motion puppet.
-
-不要：any text, letters, Chinese characters, numbers, labels, watermarks, logos; other characters; strings, wires, control rods, puppeteer hands, flat backlit screen; glossy plastic CG render look; realistic humans.
-```
-
-## 壬水 · 江湖侠客（存为 09_ren.png）
-
-```
-请参考我上传的这张图，只生成一张新图，横版 3:2。只画图中这一个角色：下排右二：深蓝长袍、袍角化成浪花、背着斗笠、拿剑的侠客（壬水 · 江湖侠客）。不要画其他角色，不要画合影。
-
-内容：角色设定图。同一个角色排成一排，分别是正面、四分之三侧面、侧面三个角度；下方再画三个小的表情头像：开心、担心、坚定。造型必须和参考图完全一致。
-
-角色：Ren: a dashing chibi young wanderer swordsman in a flowing deep-blue robe, the robe hem turning into big curling wave cut-outs, a bamboo hat on his back, a wave-pattern sword. Colors: deep blue and teal with white wave crests.
 
 风格：
 Handcrafted stop-motion animated feature film still, a real miniature set photographed frame by frame. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. A fully three-dimensional figure standing on its own on a simple miniature turntable stage, with no strings, no wires and no control rods. Warm practical light with cool shadows, soft haze, shallow depth of field, visible handmade textures and tiny imperfections like a real stop-motion puppet.
