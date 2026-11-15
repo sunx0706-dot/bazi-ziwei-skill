@@ -29,7 +29,7 @@ Handcrafted stop-motion animated feature film still, a real miniature world buil
 **不要的东西（每张都加在最后）：**
 
 ```
-Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, logos; strings, wires, control rods, puppeteer hands, flat backlit shadow-play screen; glossy plastic CG render look; realistic humans; flat image with no depth; scary or violent imagery; blood; cluttered background.
+Avoid: any text, letters, Chinese characters, numbers, symbols that look like writing, captions, watermarks, logos; round display bases or pedestals under characters; strings, wires, control rods, puppeteer hands, flat backlit shadow-play screen; glossy plastic CG render look; realistic humans; flat image with no depth; scary or violent imagery; blood; cluttered background.
 ```
 
 ## 三、十个天干角色
@@ -124,6 +124,7 @@ Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, log
 - 风格从平面皮影升级为 2.5D 分层纸剧场。
 - **再次调整（2026-11-15）：不做真皮影。改成手工定格动画电影的质感，只保留皮影的造型语言（皮革纸片拼接、镂空花纹、分节四肢、铜钉关节）；去掉线和操纵杆，角色是立体人偶，站在有纵深的微缩场景里。** 提示词里不写任何具体电影或工作室的名字，只描述质感。下面 2.5D 合影和丙火设定图只作为"造型"参考，质感以新风格词为准。
 - **定格动画风合影已确认（2026-11-15），存为 `art/characters/12_group_stopmotion.png`，这是以后所有生图的总参考图。** 立体人偶、无线无杆、微缩舞台有纵深，10 个角色造型都保持住了。
+- 单人设定图已确认：丙火 `03_bing.png`、戊土 `05_wu.png`、庚金 `07_geng.png`、壬水 `09_ren.png`。设定图里角色站在圆形木底座上，故事镜头里要去掉底座（已写进"不要"）。庚金披风上有像字的花纹，镜头里注意别画成文字。
 - 丙火单人设定图已确认（2026-11-15），存为 `art/characters/03_bing.png`。其余 9 个角色的提示词见 `codex_character_prompts.md`。
 - 2.5D 合影已确认（2026-11-15），存为 `art/characters/11_group_25d.png`：角色没有走样，有纸厚度、投影和前景虚化。合影是正面平摆，立体感偏弱；分镜里靠构图补：略低机位、舞台地面往后延伸、角色前后错开站位、前景用剪纸花草或道具框住画面。
 
