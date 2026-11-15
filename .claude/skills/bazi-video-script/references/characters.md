@@ -1,4 +1,4 @@
-# 角色设定集（剪纸皮影 · Q 版 · 跳帧）
+# 角色设定集（定格动画电影 · 皮影造型 · Q 版 · 跳帧）
 
 给 Codex 生图用。**每次生图都原样复制"固定风格词"和角色的"固定描述"**，不要改写，这是保证同一角色每张都长得一样的关键。
 
@@ -6,8 +6,8 @@
 
 | 命理概念 | 画面 |
 |---|---|
-| 天干（甲～癸） | 10 个皮影角色 |
-| 地支（子～亥） | 12 座皮影房子 |
+| 天干（甲～癸） | 10 个角色（皮影造型的定格动画人偶） |
+| 地支（子～亥） | 12 座微缩房子 |
 | 藏干 | 住在房子里的角色，从窗口、门缝探出头 |
 | 透干（"上面一排"） | 角色走出房子，站到幕布前台 |
 | 月令 | 季节舞台（背景幕布颜色和道具） |
@@ -21,20 +21,20 @@
 **英文（给 Codex）：**
 
 ```
-2.5D layered paper-cut shadow puppet diorama, stop-motion film still. Chibi proportions (big head, about 2.5 heads tall), cute round faces with simple dot eyes and blush. Characters are translucent colored leather puppets with intricate cut-out lace patterns, visible paper thickness and slightly raised embossed edges, brass pivot rivets at shoulders, elbows and knees, thin dark control rods attached to hands. The scene is built from several separated paper layers at different depths (foreground cut-out plants or props, the puppets in the middle, a backdrop screen behind), each layer casting a soft shadow on the one behind it. Warm lantern backlight glowing through the cut-outs, gentle rim light on puppet edges, light volumetric haze, shallow depth of field with the foreground layer slightly blurred, like a miniature paper theater photographed with a macro lens. Vertical 9:16 composition, main subject in the upper two thirds, lower third kept simple for subtitles.
+Handcrafted stop-motion animated feature film still, a real miniature world built by hand and photographed frame by frame. Chibi characters (big head, about 2.5 heads tall) with cute round faces, simple dot eyes and blush. The character design borrows from Chinese shadow-puppet art: bodies and costumes are built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. The characters are fully three-dimensional figures standing on their own in the set, with no strings, no wires and no control rods. Miniature sets with real depth: handmade props, textured floors, tiny practical lights, layered foreground objects. Cinematic lighting with warm practical light and cool shadows, rich saturated colors, soft volumetric haze, shallow depth of field with a slightly blurred foreground, visible handmade textures and tiny imperfections like a real stop-motion set. Whimsical, slightly mysterious mood but always cute, never scary. Vertical 9:16 composition, main subject in the upper two thirds, lower third kept simple for subtitles.
 ```
 
-**中文（给你看）：** 2.5D 分层剪纸皮影小剧场，定格电影的一帧。Q 版比例（大头，约 2.5 头身），圆脸、豆豆眼、腮红。角色是半透明彩色皮影，有镂空花纹，能看出纸的厚度和微微凸起的压边，肩、肘、膝有铜钉关节，手上连着细操纵杆。整个画面由几层前后分开的纸构成：前景是剪纸花草或道具，中间是角色，后面是背景幕布，每一层都在后一层上投下柔和的影子。暖色灯光从镂空处透出来，角色边缘有一圈轮廓光，空气里有一点薄雾；前景轻微虚化，像用微距镜头拍的微缩纸剧场。竖版 9:16，主体放在画面上方三分之二，下方三分之一留给字幕。
+**中文（给你看）：** 手工定格动画电影的一帧，一个真实搭出来、一格一格拍的微缩世界。Q 版角色（大头，约 2.5 头身），圆脸、豆豆眼、腮红。**只借皮影的造型语言**：身体和衣服由彩色皮革、厚纸片拼成，带镂空花纹，四肢是一节一节的，关节处有装饰性的小铜钉。但角色是立体的人偶，自己站在场景里，**没有线、没有杆子**。场景是有真实纵深的微缩布景：手工道具、有质感的地面、小灯、前景物件。电影感布光，暖色灯光配冷色阴影，色彩饱和，有薄雾和浅景深，能看到手工材质和小瑕疵。氛围奇幻、带一点神秘，但始终可爱，不吓人。竖版 9:16，主体放在画面上方三分之二，下方三分之一留给字幕。
 
 **不要的东西（每张都加在最后）：**
 
 ```
-Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, logos; glossy plastic 3D render look; realistic humans; flat single-layer image with no depth; scary or violent imagery; blood; cluttered background.
+Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, logos; strings, wires, control rods, puppeteer hands, flat backlit shadow-play screen; glossy plastic CG render look; realistic humans; flat image with no depth; scary or violent imagery; blood; cluttered background.
 ```
 
 ## 三、十个天干角色
 
-每个角色一段"固定描述"，后面所有分镜都原样引用。
+每个角色一段"固定描述"（造型以已确认的合影为准），后面所有分镜都原样引用。
 
 ### 甲木 · 大树哥（阳 · 青年男）
 
@@ -121,7 +121,8 @@ Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, log
 ## 六、角色定稿记录
 
 - 第一版角色合影已确认（2026-11-15）：10 个角色的造型、配色、道具都按这一版走。把这张图存为 `art/characters/00_approved_flat.png`，以后每次生图都把它作为参考图喂给 Codex，告诉它"保持角色造型完全一致"。
-- 风格从平面皮影升级为 2.5D 分层纸剧场（见第二节固定风格词）。
+- 风格从平面皮影升级为 2.5D 分层纸剧场。
+- **再次调整（2026-11-15）：不做真皮影。改成手工定格动画电影的质感，只保留皮影的造型语言（皮革纸片拼接、镂空花纹、分节四肢、铜钉关节）；去掉线和操纵杆，角色是立体人偶，站在有纵深的微缩场景里。** 提示词里不写任何具体电影或工作室的名字，只描述质感。下面 2.5D 合影和丙火设定图只作为"造型"参考，质感以新风格词为准。
 - 丙火单人设定图已确认（2026-11-15），存为 `art/characters/03_bing.png`。其余 9 个角色的提示词见 `codex_character_prompts.md`。
 - 2.5D 合影已确认（2026-11-15），存为 `art/characters/11_group_25d.png`：角色没有走样，有纸厚度、投影和前景虚化。合影是正面平摆，立体感偏弱；分镜里靠构图补：略低机位、舞台地面往后延伸、角色前后错开站位、前景用剪纸花草或道具框住画面。
 
@@ -137,24 +138,4 @@ Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, log
 
 ## 八、给 Codex 的任务（直接复制）
 
-**第二步：把已确认的角色升级成 2.5D**
-
-```
-参考图：art/characters/00_approved_flat.png（已确认的 10 个角色，造型、配色、道具必须保持完全一致）。
-按 references/characters.md 第二节的【固定风格词】重新生成同样 10 个角色站成两排的合影，存为 art/characters/11_group_25d.png，横版 3:2。
-只改变质感和空间：角色变成有厚度、有压边的分层皮影，前景加一层剪纸花草（轻微虚化），后面是透光纸幕，层与层之间有投影和轮廓光。
-不要改动任何角色的脸、发型、服装、道具和颜色。图里不要任何文字。
-```
-
-**第三步（第二步确认后再做）：单个角色设定图，一次只要一张**
-
-Codex 一次被要求出多张图时，常常只给一张合影。所以一个角色发一次，共发 10 次，每次把"角色名、文件名、固定描述"换掉：
-
-```
-参考图：art/characters/11_group_25d.png。只生成一张图，存为 art/characters/03_bing.png，横版 3:2。
-画的是参考图里的【丙火 · 太阳哥】，造型必须和参考图完全一致。
-提示词 = 【固定风格词】 + "Character reference sheet of ONE character only: the same puppet shown front view, three-quarter view and side view in a row, plus three small expression heads below (happy, worried, determined). Keep the design identical to the reference image." + 【丙火固定描述】 + 【不要的东西】。
-不要画其他角色，不要画合影。
-```
-
-文件名对照：01_jia 甲、02_yi 乙、03_bing 丙、04_ding 丁、05_wu 戊、06_ji 己、07_geng 庚、08_xin 辛、09_ren 壬、10_gui 癸。建议先只做丙火（主角）这一张，满意了再做其余九张。
+见 `codex_character_prompts.md`：先出新风格的合影，确认后再一个角色一张。
