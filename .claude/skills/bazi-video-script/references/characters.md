@@ -21,15 +21,15 @@
 **英文（给 Codex）：**
 
 ```
-Chinese paper-cut shadow puppet style, stop-motion film still. Chibi proportions (big head, about 2.5 heads tall), cute round faces with simple dot eyes and blush. Characters are flat translucent colored leather puppets with intricate cut-out lace patterns, visible brass pivot rivets at shoulders, elbows and knees, thin dark control rods attached to hands. Backlit by a warm lantern glow through a cream rice-paper screen, soft light bleeding through the cut-outs, slight paper texture and gentle vignette. Flat 2D layered staging like a puppet theater, no perspective depth. Vertical 9:16 composition, main subject in the upper two thirds, lower third kept simple for subtitles.
+2.5D layered paper-cut shadow puppet diorama, stop-motion film still. Chibi proportions (big head, about 2.5 heads tall), cute round faces with simple dot eyes and blush. Characters are translucent colored leather puppets with intricate cut-out lace patterns, visible paper thickness and slightly raised embossed edges, brass pivot rivets at shoulders, elbows and knees, thin dark control rods attached to hands. The scene is built from several separated paper layers at different depths (foreground cut-out plants or props, the puppets in the middle, a backdrop screen behind), each layer casting a soft shadow on the one behind it. Warm lantern backlight glowing through the cut-outs, gentle rim light on puppet edges, light volumetric haze, shallow depth of field with the foreground layer slightly blurred, like a miniature paper theater photographed with a macro lens. Vertical 9:16 composition, main subject in the upper two thirds, lower third kept simple for subtitles.
 ```
 
-**中文（给你看）：** 中国剪纸皮影风，定格电影的一帧。Q 版比例（大头，约 2.5 头身），圆脸、豆豆眼、腮红。角色是半透明彩色皮影，身上有镂空花纹，肩、肘、膝有铜钉关节，手上连着细操纵杆。背后是暖色灯光透过米色纸幕，光从镂空处透出来，带纸张纹理和轻微暗角。平面分层，像皮影戏台。竖版 9:16，主体放在画面上方三分之二，下方三分之一留给字幕。
+**中文（给你看）：** 2.5D 分层剪纸皮影小剧场，定格电影的一帧。Q 版比例（大头，约 2.5 头身），圆脸、豆豆眼、腮红。角色是半透明彩色皮影，有镂空花纹，能看出纸的厚度和微微凸起的压边，肩、肘、膝有铜钉关节，手上连着细操纵杆。整个画面由几层前后分开的纸构成：前景是剪纸花草或道具，中间是角色，后面是背景幕布，每一层都在后一层上投下柔和的影子。暖色灯光从镂空处透出来，角色边缘有一圈轮廓光，空气里有一点薄雾；前景轻微虚化，像用微距镜头拍的微缩纸剧场。竖版 9:16，主体放在画面上方三分之二，下方三分之一留给字幕。
 
 **不要的东西（每张都加在最后）：**
 
 ```
-Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, logos; photorealism; 3D render; realistic humans; scary or violent imagery; blood; cluttered background.
+Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, logos; glossy plastic 3D render look; realistic humans; flat single-layer image with no depth; scary or violent imagery; blood; cluttered background.
 ```
 
 ## 三、十个天干角色
@@ -118,12 +118,36 @@ Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, log
 - **先生成 A，再拿 A 去"编辑"出 B 和 C**（"same image, only change …"），不要三帧分别从零生成，否则角色会变样。
 - 剪映里每帧停 0.15–0.25 秒，循环 2–4 次，再停在 C 帧上配完口播。这样就有一格一格的定格感。
 
-## 六、给 Codex 的第一步任务（直接复制）
+## 六、角色定稿记录
+
+- 第一版角色合影已确认（2026-11-15）：10 个角色的造型、配色、道具都按这一版走。把这张图存为 `art/characters/00_approved_flat.png`，以后每次生图都把它作为参考图喂给 Codex，告诉它"保持角色造型完全一致"。
+- 风格从平面皮影升级为 2.5D 分层纸剧场（见第二节固定风格词）。
+
+## 七、2.5D 视差（可选，剪映里做出景深移动）
+
+想让镜头有"推进去"的立体感，可以把一个镜头拆成三层分别生成，在剪映里各自以不同速度缓慢移动：
+
+1. 背景层：季节舞台或房子，不带角色，完整画面。
+2. 角色层：只有角色，透明背景 PNG（`transparent background`）。
+3. 前景层：剪纸花草、枫叶等，透明背景 PNG。
+
+图量会增加，建议只在开头、反转、结尾这几个重点镜头用。
+
+## 八、给 Codex 的任务（直接复制）
+
+**第二步：把已确认的角色升级成 2.5D**
 
 ```
-请按 references/characters.md 生成 10 张天干角色设定图，存到 art/characters/，文件名 01_jia.png … 10_gui.png。
-每张图的提示词 = 【固定风格词】 + 下面这句 + 【该角色固定描述】 + 【不要的东西】：
-"Character reference sheet on a plain cream backlit paper screen: the same puppet shown front view, three-quarter view and side view in a row, plus three small expression heads below (happy, worried, determined). Consistent design across all views."
-画幅改为横版 3:2（设定图例外，分镜仍是竖版 9:16）。
-生成后再出一张 11_group.png：10 个角色站成一排的合影，用同样的风格，作为后续分镜的总参考。
+参考图：art/characters/00_approved_flat.png（已确认的 10 个角色，造型、配色、道具必须保持完全一致）。
+按 references/characters.md 第二节的【固定风格词】重新生成同样 10 个角色站成两排的合影，存为 art/characters/11_group_25d.png，横版 3:2。
+只改变质感和空间：角色变成有厚度、有压边的分层皮影，前景加一层剪纸花草（轻微虚化），后面是透光纸幕，层与层之间有投影和轮廓光。
+不要改动任何角色的脸、发型、服装、道具和颜色。图里不要任何文字。
+```
+
+**第三步（第二步确认后再做）：单个角色设定图**
+
+```
+参考图：art/characters/11_group_25d.png。
+为 10 个角色各生成一张设定图，存到 art/characters/，文件名 01_jia.png … 10_gui.png，横版 3:2。
+每张提示词 = 【固定风格词】 + "Character reference sheet: the same puppet shown front view, three-quarter view and side view in a row, plus three small expression heads below (happy, worried, determined). Keep the design identical to the reference image." + 【该角色固定描述】 + 【不要的东西】。
 ```
