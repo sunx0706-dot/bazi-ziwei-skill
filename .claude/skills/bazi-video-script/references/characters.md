@@ -112,11 +112,9 @@ Avoid: any text, letters, Chinese characters, numbers, symbols that look like wr
 - 秋：`autumn stage: amber-to-dusk gradient screen, falling maple leaf cut-outs, low sunset glow`
 - 冬：`winter stage: cool blue-grey screen, snowflake cut-outs, dim moonlight`
 
-## 五、跳帧做法
+## 五、动作怎么做
 
-- 每个镜头出 **3 帧**：A 起始动作 → B 中间 → C 结束动作。三帧只改角色的姿势或一个小道具，背景、构图、光线都不动。
-- **先生成 A，再拿 A 去"编辑"出 B 和 C**（"same image, only change …"），不要三帧分别从零生成，否则角色会变样。
-- 剪映里每帧停 0.15–0.25 秒，循环 2–4 次，再停在 C 帧上配完口播。这样就有一格一格的定格感。
+不用视频生成。每个角色做一套固定姿势图（透明背景），场景和道具另外做，在剪映里拼：每 2–3 帧切换一次姿势，就是定格动画的一顿一顿。见 `pose_library.md`，每期的素材清单和剪映拼装表放在 `samples/<稿件名>_拼装.md`。
 
 ## 六、角色定稿记录
 
