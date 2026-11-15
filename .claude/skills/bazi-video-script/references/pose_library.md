@@ -8,7 +8,7 @@
 - 脚底在同一高度（画面下方约 10% 处），所有姿势的角色大小一致。
 - 机位：正前方略偏四分之三，平视。
 - 光：柔和暖光从左上方打来，与场景的暖色灯光一致。
-- **背景：透明（transparent background PNG）**。Codex 不支持透明时，改成纯绿色背景 `solid pure green #00FF00 background`，在剪映里用"抠像 → 色度抠图"去掉绿色。
+- **背景：透明（transparent background PNG）**，一律用透明，不用绿底。
 - 不要底座、不要地面、不要投影。
 - 走路姿势统一朝右。要朝左时，在剪映里水平翻转。
 
@@ -49,7 +49,7 @@
 1. 角色：严格按照我上传的单人设定图画，脸、发型、服装、道具、颜色都不能变。
 2. 风格：Handcrafted stop-motion puppet photographed for an animated feature film. Chibi character, cute round face with simple dot eyes and blush. Character design borrows from Chinese shadow-puppet art: body and costume built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, segmented limbs joined by small decorative brass rivets. Fully three-dimensional figure. Soft warm key light from the upper left, visible handmade textures.
 3. 规格：竖版 2:3；全身居中，头顶和脚下各留约 10% 空白；脚底在画面下方约 10% 处；每张角色大小一致；平视机位。
-4. 背景：transparent background（如果做不到透明，就用 solid pure green #00FF00 background）。不要地面、不要底座、不要投影。
+4. 背景：transparent background，输出带透明通道的 PNG。不要地面、不要底座、不要投影。
 5. 不要：any text, letters, Chinese characters, numbers, symbols that look like writing, watermarks, logos; round display bases or pedestals; strings, wires, control rods; glossy plastic CG look; other characters.
 6. 标"在上一张基础上改"的，场景、大小、位置、光线完全不变，只改我说的部分。
 
@@ -58,7 +58,7 @@
 
 ## 三点五、快速做法：一张图出四个姿势（推荐）
 
-一句一张太慢。改成一张图里画 2×2 四格，每格一个姿势，13 个姿势加专属动作分 4–5 张出完。同一张图里的角色天然长得一样，一致性反而更好。出完后用脚本切开、去绿底、统一大小和脚底高度：
+一句一张太慢。改成一张图里画 2×2 四格，每格一个姿势，13 个姿势加专属动作分 4–5 张出完。同一张图里的角色天然长得一样，一致性反而更好。出完后用脚本切开、统一大小和脚底高度（透明背景直接保留；万一是绿底，脚本也会自动去掉）：
 
 ```bash
 python3 <skill_dir>/scripts/split_sheet.py sheet1.png --grid 2x2 --names 01,02,03,04 --out art/poses/bing
@@ -79,7 +79,7 @@ python3 <skill_dir>/scripts/split_sheet.py sheet1.png --grid 2x2 --names 01,02,0
 拼图提示词模板（开场设定照发一次，然后每张拼图发一句）：
 
 ```
-sheet1：画一张竖版 2:3 的图，分成 2×2 四个同样大小的格子，背景全部是纯绿色 #00FF00，不要画格子线、不要编号。四格里都是同一个丙火，大小完全一致，全身，脚底在每格的同一高度：左上=站立微笑，双手自然垂在两侧；右上=和左上完全一样，只是眼睛开心地闭起来；左下=和左上一样，只是表情担心；右下=和左上一样，只是表情坚定。
+sheet1：画一张竖版 2:3 的图，分成 2×2 四个同样大小的格子，背景完全透明（transparent background），不要画格子线、不要编号。四格里都是同一个丙火，大小完全一致，全身，脚底在每格的同一高度：左上=站立微笑，双手自然垂在两侧；右上=和左上完全一样，只是眼睛开心地闭起来；左下=和左上一样，只是表情担心；右下=和左上一样，只是表情坚定。
 ```
 
 ## 四、丙火 · 太阳哥（逐张做法）（先做这个角色）
