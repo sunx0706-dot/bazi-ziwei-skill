@@ -10,7 +10,7 @@
 
 ## 在 Flow 里怎么做
 
-1. 新建项目，画幅选**竖版 9:16**，模型选 Veo 3.1（想省额度先用 Fast 版试）。
+1. 新建项目，画幅选**横版 16:9**，模型选 Veo 3.1（想省额度先用 Fast 版试）。
 2. 大部分镜头用 **Ingredients to Video（参考图生成视频）**：上传表里列的角色图和场景图，粘贴英文提示词。
 3. 标了"首尾帧"的镜头用 **Frames to Video**：先让 Codex 出首帧和尾帧（角色站在场景里），上传后粘贴提示词。
 4. 每个镜头先生成 2 条，挑一条最好的下载，命名 `s01.mp4` …
@@ -35,7 +35,7 @@ Handcrafted stop-motion animated film shot in a real miniature set. Chibi charac
 结尾：
 
 ```
-Stop-motion animation at 12 frames per second, slightly choppy handmade movement with small pauses, expressive cartoon timing. Locked-off camera with a very slow push-in. Vertical 9:16. No text, no subtitles, no letters, no dialogue, no music; only light playful sound effects.
+Stop-motion animation at 12 frames per second, slightly choppy handmade movement with small pauses, expressive cartoon timing. Locked-off camera with a very slow push-in. Horizontal 16:9 widescreen. No text, no subtitles, no letters, no dialogue, no music; only light playful sound effects.
 ```
 
 ## 镜头表

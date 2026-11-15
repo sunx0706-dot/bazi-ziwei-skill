@@ -21,10 +21,10 @@
 **英文（给 Codex）：**
 
 ```
-Handcrafted stop-motion animated feature film still, a real miniature world built by hand and photographed frame by frame. Chibi characters (big head, about 2.5 heads tall) with cute round faces, simple dot eyes and blush. The character design borrows from Chinese shadow-puppet art: bodies and costumes are built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. The characters are fully three-dimensional figures standing on their own in the set, with no strings, no wires and no control rods. Miniature sets with real depth: handmade props, textured floors, tiny practical lights, layered foreground objects. Cinematic lighting with warm practical light and cool shadows, rich saturated colors, soft volumetric haze, shallow depth of field with a slightly blurred foreground, visible handmade textures and tiny imperfections like a real stop-motion set. Whimsical, slightly mysterious mood but always cute, never scary. Vertical 9:16 composition, main subject in the upper two thirds, lower third kept simple for subtitles.
+Handcrafted stop-motion animated feature film still, a real miniature world built by hand and photographed frame by frame. Chibi characters (big head, about 2.5 heads tall) with cute round faces, simple dot eyes and blush. The character design borrows from Chinese shadow-puppet art: bodies and costumes are built from layered pieces of colored leather and thick paper with intricate cut-out lace patterns, limbs made of separate segments joined by small decorative brass rivets. The characters are fully three-dimensional figures standing on their own in the set, with no strings, no wires and no control rods. Miniature sets with real depth: handmade props, textured floors, tiny practical lights, layered foreground objects. Cinematic lighting with warm practical light and cool shadows, rich saturated colors, soft volumetric haze, shallow depth of field with a slightly blurred foreground, visible handmade textures and tiny imperfections like a real stop-motion set. Whimsical, slightly mysterious mood but always cute, never scary. Horizontal 16:9 widescreen composition, main subject slightly above center, bottom band kept simple for subtitles.
 ```
 
-**中文（给你看）：** 手工定格动画电影的一帧，一个真实搭出来、一格一格拍的微缩世界。Q 版角色（大头，约 2.5 头身），圆脸、豆豆眼、腮红。**只借皮影的造型语言**：身体和衣服由彩色皮革、厚纸片拼成，带镂空花纹，四肢是一节一节的，关节处有装饰性的小铜钉。但角色是立体的人偶，自己站在场景里，**没有线、没有杆子**。场景是有真实纵深的微缩布景：手工道具、有质感的地面、小灯、前景物件。电影感布光，暖色灯光配冷色阴影，色彩饱和，有薄雾和浅景深，能看到手工材质和小瑕疵。氛围奇幻、带一点神秘，但始终可爱，不吓人。竖版 9:16，主体放在画面上方三分之二，下方三分之一留给字幕。
+**中文（给你看）：** 手工定格动画电影的一帧，一个真实搭出来、一格一格拍的微缩世界。Q 版角色（大头，约 2.5 头身），圆脸、豆豆眼、腮红。**只借皮影的造型语言**：身体和衣服由彩色皮革、厚纸片拼成，带镂空花纹，四肢是一节一节的，关节处有装饰性的小铜钉。但角色是立体的人偶，自己站在场景里，**没有线、没有杆子**。场景是有真实纵深的微缩布景：手工道具、有质感的地面、小灯、前景物件。电影感布光，暖色灯光配冷色阴影，色彩饱和，有薄雾和浅景深，能看到手工材质和小瑕疵。氛围奇幻、带一点神秘，但始终可爱，不吓人。横版 16:9，主体略高于画面中央，底部一条留给字幕。
 
 **不要的东西（每张都加在最后）：**
 
@@ -124,6 +124,7 @@ Avoid: any text, letters, Chinese characters, numbers, symbols that look like wr
 - **定格动画风合影已确认（2026-11-15），存为 `art/characters/12_group_stopmotion.png`，这是以后所有生图的总参考图。** 立体人偶、无线无杆、微缩舞台有纵深，10 个角色造型都保持住了。
 - 单人设定图已确认：丙火 `03_bing.png`、戊土 `05_wu.png`、庚金 `07_geng.png`、壬水 `09_ren.png`。设定图里角色站在圆形木底座上，故事镜头里要去掉底座（已写进"不要"）。庚金披风上有像字的花纹，镜头里注意别画成文字。
 - 丙火单人设定图已确认（2026-11-15），存为 `art/characters/03_bing.png`。其余 9 个角色的提示词见 `codex_character_prompts.md`。
+- **画幅改为横版 16:9（2026-11-15）**：视频、场景、分镜一律横版；角色设定图仍是横版 3:2，姿势图仍是竖版 2:3（单个角色用）。
 - 2.5D 合影已确认（2026-11-15），存为 `art/characters/11_group_25d.png`：角色没有走样，有纸厚度、投影和前景虚化。合影是正面平摆，立体感偏弱；分镜里靠构图补：略低机位、舞台地面往后延伸、角色前后错开站位、前景用剪纸花草或道具框住画面。
 
 ## 七、2.5D 视差（可选，剪映里做出景深移动）
