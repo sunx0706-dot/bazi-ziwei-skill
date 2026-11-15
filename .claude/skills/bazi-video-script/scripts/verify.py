@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """检查一期视频稿：原文是否一字不差、口播字数、凶断词、固定开头和结尾。
 
-用法：python3 verify.py <稿件.md>
+用法：python3 verify.py <稿件.md> [--write-table]
 稿件约定（见 SKILL.md）：
-  - 上屏的古籍原文一律用「」括起来，并在「」后写出处，如 「壬甲两透，科甲定宜」（qiongtong_baojian.md:399）
+  - 上屏的古籍原文一律用「」括起来，只写原文，不写文件名
+  - --write-table：自动查出每句原文的 文件:行号，写进 "## 出处核对（内部，不发布）"
   - 口播稿在 "## 口播稿" 一节，每行以 [m:ss] 开头，画面提示写在【】里
 退出码：有错误时为 1。
 """
@@ -27,6 +28,31 @@ def section(text, name):
     return m.group(1) if m else ""
 
 
+def locate(q, raw):
+    """返回原文所在的 文件:行号（按去空白后的连续文本匹配，可跨行）。"""
+    nq = norm(q)
+    for f, lines in raw.items():
+        buf, owner = [], []
+        for i, l in enumerate(lines):
+            t = norm(l)
+            buf.append(t)
+            owner.extend([i] * len(t))
+        k = "".join(buf).find(nq)
+        if k >= 0:
+            return f"{f}:{owner[k] + 1}"
+    return None
+
+
+def write_table(path, text, found):
+    rows = "".join(f"| {q} | {loc} |\n" for q, loc in found)
+    table = "## 出处核对（内部，不发布）\n\n| 原文 | 文件:行号 |\n|---|---|\n" + rows
+    if re.search(r"^## 出处核对", text, re.M):
+        text = re.sub(r"^## 出处核对.*?(?=^## |\Z)", table + "\n", text, flags=re.S | re.M).rstrip() + "\n"
+    else:
+        text = text.rstrip() + "\n\n" + table
+    open(path, "w", encoding="utf-8").write(text)
+
+
 def in_section(text, pos, name):
     heads = [(m.start(), m.group(1)) for m in re.finditer(r"^## (.+)$", text, re.M)]
     cur = None
@@ -39,29 +65,22 @@ def in_section(text, pos, name):
 def main():
     path = sys.argv[1]
     text = open(path, encoding="utf-8").read()
-    corpus = {os.path.basename(f): norm(open(f, encoding="utf-8").read()) for f in glob.glob(os.path.join(REF, "*.md"))}
     raw = {os.path.basename(f): open(f, encoding="utf-8").read().split("\n") for f in glob.glob(os.path.join(REF, "*.md"))}
     err, warn = [], []
 
-    # 1. 原文核对
-    for m in re.finditer(r"「([^」]+)」(?:（([\w_]+\.md):(\d+)）)?", text):
-        q, f, ln = m.group(1), m.group(2), m.group(3)
-        nq = norm(q)
-        hit = [k for k, v in corpus.items() if nq in v]
-        if not hit:
-            err.append(f"原文库里找不到：「{q}」")
+    # 1. 原文核对：每句「」都要在原文库里一字不差；口播稿里不写文件名
+    found = []  # (原文, 文件:行号)
+    for m in re.finditer(r"「([^」]+)」", text):
+        q = m.group(1)
+        if in_section(text, m.start(), "出处核对"):
             continue
-        if f:
-            if f not in hit:
-                err.append(f"「{q}」不在 {f}，实际在 {hit}")
-            else:
-                lines = raw[f]
-                i = int(ln) - 1
-                window = norm("".join(lines[max(0, i - 2): i + 6]))
-                if nq not in window:
-                    warn.append(f"「{q}」在 {f} 里有，但不在第 {ln} 行附近，请核对行号")
-        elif in_section(text, m.start(), "口播稿"):
-            warn.append(f"「{q}」没写出处（口播稿里的上屏原文要写 文件:行号）")
+        loc = locate(q, raw)
+        if not loc:
+            err.append(f"原文库里找不到：「{q}」")
+        elif (q, loc) not in found:
+            found.append((q, loc))
+    if re.search(r"\w+\.md:\d+", section(text, "口播稿")):
+        err.append("口播稿里出现了文件名和行号。上屏只写「原文」，位置由 --write-table 写进'出处核对'")
 
     # 1b. 置顶评论：给观众看的出处，用书名，不用文件名
     pin = section(text, "置顶评论")
@@ -107,6 +126,10 @@ def main():
                 for w in FORBID:
                     if w in q:
                         err.append(f"上屏原文含凶断词，不要上屏：「{q}」")
+
+    if "--write-table" in sys.argv and found:
+        write_table(path, text, found)
+        print(f"已写入出处核对表（{len(found)} 条）")
 
     for w in warn:
         print("提醒：" + w)
