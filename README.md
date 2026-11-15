@@ -29,7 +29,7 @@
 | `scripts/lookup.py` | 取一期要用的原文和行号：`--gan 丙 --overview`、`--gan 丙 --zhi 辰`、`--rizhu 丙辰` |
 | `scripts/retime.py` | 按字数重算时间码、估算时长 |
 | `scripts/verify.py` | 核对上屏原文是否逐字一致、行号、时长、固定开头与结尾、凶断词 |
-| `samples/` | 样稿：丙火十二月速查、丙火·月柱辰 |
+| `samples/` | 样稿：丙火十二月速查、丙火·月柱辰、丙火·月柱申酉（合并期） |
 
 ## 更新原文库后
 

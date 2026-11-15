@@ -27,6 +27,15 @@ def section(text, name):
     return m.group(1) if m else ""
 
 
+def in_section(text, pos, name):
+    heads = [(m.start(), m.group(1)) for m in re.finditer(r"^## (.+)$", text, re.M)]
+    cur = None
+    for start, title in heads:
+        if start <= pos:
+            cur = title
+    return bool(cur and cur.startswith(name))
+
+
 def main():
     path = sys.argv[1]
     text = open(path, encoding="utf-8").read()
@@ -51,8 +60,16 @@ def main():
                 window = norm("".join(lines[max(0, i - 2): i + 6]))
                 if nq not in window:
                     warn.append(f"「{q}」在 {f} 里有，但不在第 {ln} 行附近，请核对行号")
-        elif "## 口播稿" in text[:m.start()] or "## 置顶评论" in text[:m.start()]:
-            warn.append(f"「{q}」没写出处")
+        elif in_section(text, m.start(), "口播稿"):
+            warn.append(f"「{q}」没写出处（口播稿里的上屏原文要写 文件:行号）")
+
+    # 1b. 置顶评论：给观众看的出处，用书名，不用文件名
+    pin = section(text, "置顶评论")
+    if pin.strip():
+        if re.search(r"\w+\.md:\d+", pin):
+            err.append("置顶评论里出现了文件名和行号，改成《书名·篇名》，文件位置放到'出处核对（内部，不发布）'")
+        if "《" not in pin:
+            err.append("置顶评论里没有书名《……》")
 
     # 2. 口播稿
     body = section(text, "口播稿")
