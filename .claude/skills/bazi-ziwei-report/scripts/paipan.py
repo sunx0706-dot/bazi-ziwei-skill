@@ -341,9 +341,11 @@ def main():
                         its = items + ([("运", dy[0], dy[1], 4)] if dy else []) + [("岁", gz_y[0], gz_y[1], 5), ("流月", mgz[0], mgz[1], 6)]
                         st = [r for r in scan(its) if "流月" in r[1]]
                         m = zw.horoscope(dd.isoformat()).monthly
-                        pm = br2pal.get(tr(m.earthly_branch))
+                        # 流月命宫 = 斗君宫位：monthly.index 以寅=0 计；monthly.earthly_branch 是流月月支，不是宫位
+                        mbr = ZHI[(m.index + 2) % 12]
+                        pm = br2pal.get(mbr)
                         P(f"| {'闰' if L.getMonth()<0 else ''}{abs(L.getMonth())} | {dd} | {mgz} | {'；'.join(r[0]+':'+r[1]+r[2] for r in st) or '—'} | "
-                          f"{tr(pm.name) if pm else ''}({tr(m.earthly_branch)}) | {' '.join(tr(x) for x in m.mutagen)} |")
+                          f"{tr(pm.name) if pm else ''}({mbr}) | {' '.join(tr(x) for x in m.mutagen)} |")
                     dd += datetime.timedelta(days=1)
     else:
         P("## 九、紫微斗数：未安装 iztro-py，无法排盘（pip install iztro-py）")
