@@ -122,6 +122,7 @@ Avoid: any text, letters, Chinese characters, numbers, captions, watermarks, log
 
 - 第一版角色合影已确认（2026-11-15）：10 个角色的造型、配色、道具都按这一版走。把这张图存为 `art/characters/00_approved_flat.png`，以后每次生图都把它作为参考图喂给 Codex，告诉它"保持角色造型完全一致"。
 - 风格从平面皮影升级为 2.5D 分层纸剧场（见第二节固定风格词）。
+- 丙火单人设定图已确认（2026-11-15），存为 `art/characters/03_bing.png`。其余 9 个角色的提示词见 `codex_character_prompts.md`。
 - 2.5D 合影已确认（2026-11-15），存为 `art/characters/11_group_25d.png`：角色没有走样，有纸厚度、投影和前景虚化。合影是正面平摆，立体感偏弱；分镜里靠构图补：略低机位、舞台地面往后延伸、角色前后错开站位、前景用剪纸花草或道具框住画面。
 
 ## 七、2.5D 视差（可选，剪映里做出景深移动）
