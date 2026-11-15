@@ -19,6 +19,18 @@
 
 依赖：`pip install lunar_python iztro-py`
 
+## 短视频稿技能（bazi-video-script）
+
+`.claude/skills/bazi-video-script/`：为 2–3 分钟八字知识短视频写稿，观众边看边对照自己的盘。共用上面的原文库。
+
+| 路径 | 说明 |
+|---|---|
+| `SKILL.md` | 三个系列（日主速查 / 月令细讲 / 日柱）、固定开头与结尾、对照式口播、措辞红线、稿件格式 |
+| `scripts/lookup.py` | 取一期要用的原文和行号：`--gan 丙 --overview`、`--gan 丙 --zhi 辰`、`--rizhu 丙辰` |
+| `scripts/retime.py` | 按字数重算时间码、估算时长 |
+| `scripts/verify.py` | 核对上屏原文是否逐字一致、行号、时长、固定开头与结尾、凶断词 |
+| `samples/` | 样稿：丙火十二月速查、丙火·月柱辰 |
+
 ## 更新原文库后
 
 ```bash
