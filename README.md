@@ -19,20 +19,36 @@
 
 依赖：`pip install lunar_python iztro-py`
 
-## 短视频稿技能（bazi-video-script）
+## 三个技能怎么分
 
-`.claude/skills/bazi-video-script/`：为 2–3 分钟八字知识短视频写稿，观众边看边对照自己的盘。共用上面的原文库。
+| 技能 | 用途 | 怎么叫它 |
+|---|---|---|
+| `bazi-ziwei-report` | **私下讲解**：给当事人的完整八字 + 紫微报告 | "排盘 / 批八字 / 看紫微" + 出生资料 |
+| `bazi-nature-video` | **出视频**：把一个人的盘讲成"他的天地"，9 步白话自然解盘 | "做视频 / 视频解盘" + 四柱或出生资料 |
+| `bazi-video-script` | **出视频**：按"日主 × 月份"一期讲一类人，上课式纯讲解 | "出一期 / 下一期 / 讲丙火生在 X 月" |
+
+两个视频技能都只**读取** `bazi-ziwei-report` 的脚本和原文库，不修改它。真人的出生资料和解盘稿不存进仓库。
+
+## 讲解稿技能（bazi-video-script）
 
 | 路径 | 说明 |
 |---|---|
-| `SKILL.md` | 三个系列（日主速查 / 月令细讲 / 日柱）、固定开头与结尾、对照式口播、措辞红线、稿件格式 |
+| `SKILL.md` | 上课式讲解的结构、写法、依据表格式、写稿流程 |
 | `scripts/lookup.py` | 取一期要用的原文和行号：`--gan 丙 --overview`、`--gan 丙 --zhi 辰`、`--rizhu 丙辰` |
-| `scripts/retime.py` | 按字数重算时间码、估算时长 |
-| `scripts/verify.py` | 核对上屏原文是否逐字一致、行号、时长、固定开头与结尾、凶断词 |
-| `references/pose_library.md` | 通用姿势库：13 个姿势、统一规格、Codex 提示词 |
-| `references/characters.md` | 角色设定集（定格动画质感、皮影造型、Q 版）：10 天干角色、12 地支房子、固定风格词、跳帧做法、给 Codex 的生图任务 |
-| `scripts/split_sheet.py` | 把 2×2 姿势拼图切成单张透明 PNG，统一大小、脚底对齐 |
-| `samples/` | 样稿：丙火十二月速查、丙火·月柱辰、丙火·月柱申酉（合并期） |
+| `scripts/check_basis.py` | 逐字核对稿件末尾"依据"表里的古籍原文和行号，并查凶断词（讲解稿、视频解盘稿都能用） |
+| `scripts/verify.py`、`scripts/retime.py` | 旧的 2–3 分钟对照式短视频稿用：核对上屏原文、估算时长 |
+| `samples/讲解_*.md` | 讲解样稿：丙火申月、酉月、戌月、亥月、子月，申酉月合讲、亥子月合讲 |
+| `samples/L*.md` | 旧格式样稿 |
+
+## 视频解盘技能（bazi-nature-video）
+
+`SKILL.md`：固定 9 步（他的天地 → 季节和时辰 → 脚下的地形 → 长出来的风景 → 风景之间的变化 → 冷热和强弱 → 他最需要什么 → 古书里的同类 → 接下来的季节），再加"落到现实"和一句话总结；排盘和古例调用 `bazi-ziwei-report` 的脚本。
+
+## 其他
+
+- `.claude/skills/video-analyze/`：拆解参考视频（切镜头、口播转文字、截图拼图、节奏统计）。
+- `.claude/skills/cangjie-skill/`：把书、长视频、课程蒸馏成技能（MIT，上游 kangarooking/cangjie-skill）。
+- `tools/八字讲课黑板.html`：讲课用的网页黑板，单文件，双击打开。
 
 ## 更新原文库后
 
