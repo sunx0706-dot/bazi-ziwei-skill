@@ -66,6 +66,7 @@ body.rec #stage{top:0;bottom:0;right:0}
 
 <div id="bar">
   <div class="grp"><span class="lab">季节</span><select id="season"></select></div>
+  <div class="grp"><span class="lab">节气<b id="dayl">第15天</b></span><input type="range" id="day" min="0" max="29.9" step="0.1" value="15"><button class="btn" id="dayplay">走节气</button></div>
   <div class="grp"><span class="lab">时辰</span><div class="seg" id="tod"><button data-v="dawn">日出</button><button data-v="noon" class="on">正午</button><button data-v="dusk">黄昏</button><button data-v="night">夜</button></div></div>
   <div class="sep"></div>
   <div class="grp"><span class="lab">天气</span><div class="seg" id="wx"><button data-v="clear" class="on">晴</button><button data-v="rain">雨</button><button data-v="snow">雪</button></div></div>
@@ -100,6 +101,22 @@ const GAN = "甲乙丙丁戊己庚辛壬癸", ZHI = "子丑寅卯辰巳午未申
 const GWX = {甲:"木",乙:"木",丙:"火",丁:"火",戊:"土",己:"土",庚:"金",辛:"金",壬:"水",癸:"水"};
 const ZWX = {子:"水",丑:"土",寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",申:"金",酉:"金",戌:"土",亥:"水"};
 const HIDE = {子:"癸",丑:"己癸辛",寅:"甲丙戊",卯:"乙",辰:"戊乙癸",巳:"丙庚戊",午:"丁己",未:"己丁乙",申:"庚壬戊",酉:"辛",戌:"戊辛丁",亥:"壬甲"};
+// 人元司事：每个月里五行轮流当值（《三命通会》卷二·论人元司事）。[干, 天数, 角色]
+const SILING = {
+  寅:[["戊",5,"余气"],["丙",5,"长生"],["甲",20,"本气"]], 卯:[["甲",7,"余气"],["乙",23,"本气"]],
+  辰:[["乙",7,"余气"],["壬",5,"墓库"],["戊",18,"本气"]], 巳:[["戊",7,"余气"],["庚",5,"长生"],["丙",18,"本气"]],
+  午:[["丙",7,"余气"],["丁",23,"本气"]],               未:[["丁",7,"余气"],["甲",5,"墓库"],["己",18,"本气"]],
+  申:[["戊",5,"余气"],["壬",5,"长生"],["庚",20,"本气"]], 酉:[["庚",7,"余气"],["辛",23,"本气"]],
+  戌:[["辛",7,"余气"],["丙",5,"墓库"],["戊",18,"本气"]], 亥:[["戊",5,"余气"],["甲",5,"长生"],["壬",20,"本气"]],
+  子:[["壬",7,"余气"],["癸",23,"本气"]],               丑:[["癸",7,"余气"],["庚",5,"墓库"],["己",18,"本气"]] };
+const ROLE_TXT = {余气:"上一个季节的气还没退干净", 长生:"下一个季节的气在这里萌芽", 墓库:"刚过去那一季的气被收进库里", 本气:"这个月真正当家"};
+// 第 day 天，各干当值的程度（边界前后约两天平滑交接）
+function silingAt(zhi, day){
+  const out = []; let s0 = 0; const sg = v => 1/(1 + Math.exp(-v));
+  for (const [g, n, role] of SILING[zhi]){ out.push({g, wx: GWX[g], role, a: sg((day - s0)/0.9) * sg((s0 + n - day)/0.9), from: s0 + 1, to: s0 + n}); s0 += n; }
+  const t = out.reduce((a, o) => a + o.a, 0) || 1; out.forEach(o => o.a /= t); return out;
+}
+function silingNow(){ const l = silingAt(env.zhi, env.day); return l.reduce((a, b) => b.a > a.a ? b : a); }
 const SHENG = {木:"火",火:"土",土:"金",金:"水",水:"木"};          // A 生 B
 const KE    = {木:"土",土:"水",水:"火",火:"金",金:"木"};          // A 克 B
 const NAME = {甲:"大树",乙:"花草",丙:"太阳",丁:"灯火",戊:"大山",己:"田地",庚:"岩石",辛:"晶石",壬:"江河",癸:"雨露"};
@@ -147,7 +164,7 @@ function mix(a, b, t){ const pa = parseInt(a.slice(1),16), pb = parseInt(b.slice
 /* =========================================================
    环境：季节、时辰、天气、风
    ========================================================= */
-const env = { zhi:"寅", tod:"noon", wx:"clear", dir:1, speed:0.06, gust:0.25, t:0, burst:null, showRel:true, skel:false };
+const env = { zhi:"寅", day:15, dayPlay:false, tod:"noon", wx:"clear", dir:1, speed:0.06, gust:0.25, t:0, burst:null, showRel:true, skel:false };
 const SKY = {
   春:{noon:["#dff0fb","#f6eef2"], dawn:["#f7d9c9","#fdf0e2"], dusk:["#f2b39a","#f7d7b8"], night:["#1c2340","#2c3557"]},
   夏:{noon:["#cfe8fb","#eef6fb"], dawn:["#f9d8b4","#fdeeda"], dusk:["#f3a77d","#f8cf9f"], night:["#18223c","#283554"]},
@@ -392,17 +409,30 @@ class Branch extends Ent {
   constructor(o){ super(o); this.kind = "zhi"; this.ch = o.ch; this.y = GROUND; this.hw = 14;
     const hs = [...HIDE[this.ch]], wts = hs.length === 1 ? [1] : hs.length === 2 ? [0.7, 0.3] : [0.6, 0.25, 0.15];
     this.items = hs.map((g, i) => ({g, wx: GWX[g], wt: wts[i]}));
-    this.w = {木:0, 火:0, 土:0, 金:0, 水:0}; for (const it of this.items) this.w[it.wx] += it.wt;
+    this.w0 = {木:0, 火:0, 土:0, 金:0, 水:0}; for (const it of this.items) this.w0[it.wx] += it.wt;
+    // 墓库的水沉得更深，长生的水浮得更浅
+    this.aqDepth = SILING[this.ch].some(([g,, r]) => GWX[g] === "水" && r === "墓库") ? 0.7 : SILING[this.ch].some(([g,, r]) => GWX[g] === "水" && r === "长生") ? 0.3 : 0.45;
+    this._wk = null;
     const r = rng(this.seed);
     // 树根：从地面向下、向两侧蔓延
     this.roots = [];
-    if (this.w.木 > 0){ const n = this.w.木 > 0.5 ? 3 : 1;
-      for (let k = 0; k < n; k++){ const grow = (x, y, ang, len, d) => { const x2 = x + Math.cos(ang)*len, y2 = y + Math.sin(ang)*len; this.roots.push({x, y, x2, y2, d}); if (d < 5 && len > 2) for (let j = 0; j < 2; j++) grow(x2, y2, ang + (j ? 0.6 : -0.6) + (r()-0.5)*0.5, len*0.7, d+1); };
+    const woodMax = Math.max(this.w0.木, ...SILING[this.ch].map(([g]) => GWX[g] === "木" ? 0.5 + this.w0.木*0.5 : 0));
+    if (woodMax > 0){ const n = woodMax > 0.5 ? 3 : 1;
+      for (let k = 0; k < n; k++){ const ri = k; const grow = (x, y, ang, len, d) => { const x2 = x + Math.cos(ang)*len, y2 = y + Math.sin(ang)*len; this.roots.push({x, y, x2, y2, d, ri}); if (d < 5 && len > 2) for (let j = 0; j < 2; j++) grow(x2, y2, ang + (j ? 0.6 : -0.6) + (r()-0.5)*0.5, len*0.7, d+1); };
         grow((k - (n-1)/2)*7, 0, Math.PI/2 + (k - (n-1)/2)*0.5 + (r()-0.5)*0.3, 6 + this.w.木*6, 1); } }
     // 地面上的痕迹
     this.marks = []; for (let i = 0; i < 14; i++) this.marks.push({dx: (r()-0.5)*ZW*1.6, v: r()});
   }
   get top(){ return GROUND + 1; } get bottom(){ return H; }
+  // 是月令就随节气变化：一半是它本来藏的东西，一半看今天谁当值
+  get isMonth(){ return this.ch === env.zhi; }
+  get w(){
+    if (!this.isMonth) return this.w0;
+    const key = env.zhi + env.day.toFixed(1); if (this._wk === key) return this._w;
+    const w = {}; for (const k in this.w0) w[k] = this.w0[k]*0.5;
+    for (const o of silingAt(this.ch, env.day)) w[o.wx] += o.a*0.5;
+    this._wk = key; return (this._w = w);
+  }
   hit(x, y){ return Math.abs(x - this.x) < this.hw && y > GROUND && y < H; }
   k(){ return Math.min(1.5, Math.max(0.4, this.vit)); }
   // 地面：地下有什么，地表就显出来
@@ -419,8 +449,9 @@ class Branch extends Ent {
   }
   drawRoots(){
     if (!this.roots.length) return;
-    const ox = this.x, k = this.k();
-    for (const g of this.roots){ const st = Math.ceil(Math.hypot(g.x2-g.x, g.y2-g.y)*k); for (let i = 0; i <= st; i++){ const t = i/st;
+    const ox = this.x, k = this.k(), wd = this.w.木; if (wd < 0.03) return;
+    const nShow = wd > 0.5 ? 3 : wd > 0.25 ? 2 : 1, dMax = 1 + wd*5.5;
+    for (const g of this.roots){ if (g.ri >= nShow || g.d > dMax) continue; const st = Math.ceil(Math.hypot(g.x2-g.x, g.y2-g.y)*k); for (let i = 0; i <= st; i++){ const t = i/st;
       px(ox + (g.x + (g.x2-g.x)*t)*k, GROUND + 2 + (g.y + (g.y2-g.y)*t)*k*1.2, g.d < 3 ? "#9a7a52" : "#b8956a"); } }
   }
   draw(){ this.drawRoots(); }
@@ -429,8 +460,9 @@ class Branch extends Ent {
 // 整片地下：把所有地支的影响叠加，逐像素画出连续的地层
 const UNDER = { veins: null };
 function fieldAt(x){
-  const f = {木:0, 火:0, 土:0, 金:0, 水:0};
-  for (const e of world.ents) if (e.kind === "zhi"){ const g = Math.exp(-Math.pow((x - e.x)/ZW, 2)) * e.k(); for (const w in f) f[w] += e.w[w] * g; }
+  const f = {木:0, 火:0, 土:0, 金:0, 水:0}; let dq = 0, dw = 0;
+  for (const e of world.ents) if (e.kind === "zhi"){ const g = Math.exp(-Math.pow((x - e.x)/ZW, 2)) * e.k(), w = e.w; for (const k in f) f[k] += w[k] * g; dq += e.aqDepth * w.水 * g; dw += w.水 * g; }
+  f.aqd = dw > 0.001 ? dq/dw : 0.45;
   return f;
 }
 function drawUnder(){
@@ -443,7 +475,7 @@ function drawUnder(){
     // 土：地层颜色。土多 → 偏黄的厚土层；金多 → 偏灰的岩层
     const loess = Math.min(1, f.土*0.9), rock = Math.min(1, f.金*0.9);
     const aq = Math.min(1, f.水);                                     // 含水层强度
-    const aqC = top + D*0.42 + Math.sin(x*0.05)*2, aqH = 1 + aq*7;     // 含水层中心与厚度
+    const aqC = top + D*f.aqd + Math.sin(x*0.05)*2, aqH = 1 + aq*7;     // 含水层中心与厚度
     const heat = Math.min(1, f.火);
     for (let y = top; y < H; y++){
       const d = (y - top) / D + Math.sin(x*0.07 + y*0.02)*0.03 + Math.sin(x*0.19)*0.015;
@@ -568,6 +600,11 @@ let placing = null;
 // 季节
 for (const z of "寅卯辰巳午未申酉戌亥子丑"){ const o = document.createElement("option"); o.value = z; o.textContent = `${z}月 · ${MONTH_NAME[z]}`; $("season").appendChild(o); }
 $("season").onchange = () => { env.zhi = $("season").value; };
+function dayLbl(){ const n = silingNow(); $("dayl").textContent = `第${Math.floor(env.day) + 1}天 · ${n.g}${GWX[n.g]}当值`; }
+$("day").oninput = () => { env.day = +$("day").value; dayLbl(); };
+$("dayplay").onclick = () => { env.dayPlay = !env.dayPlay; $("dayplay").classList.toggle("on", env.dayPlay); };
+const MONTHS = "寅卯辰巳午未申酉戌亥子丑";
+function tickDay(dt){ if (!env.dayPlay) return; env.day += dt*2.5; if (env.day >= 30){ env.day -= 30; env.zhi = MONTHS[(MONTHS.indexOf(env.zhi) + 1) % 12]; $("season").value = env.zhi; } $("day").value = env.day; dayLbl(); }
 function seg(id, cb){ const el = $(id); el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; [...el.children].forEach(x => x.classList.toggle("on", x === b)); cb(b.dataset.v); }); }
 function sw(id, cb){ const el = $(id); el.addEventListener("click", () => { el.classList.toggle("on"); cb(el.classList.contains("on")); }); }
 seg("tod", v => env.tod = v); seg("wx", v => env.wx = v); seg("dir", v => env.dir = +v);
@@ -625,14 +662,15 @@ function readChart(){ const v = ["cy","cm","cd","ch"].map(id => $(id).value.trim
 $("load").onclick = readChart;
 $("demo").onclick = () => { [["cy","壬戌"],["cm","戊申"],["cd","丙申"],["ch","壬辰"]].forEach(([id, v]) => $(id).value = v); readChart(); };
 // 存档
-$("save").onclick = () => { $("io").value = JSON.stringify({env: {zhi: env.zhi, tod: env.tod, wx: env.wx}, pillars: world.pillars, ents: world.ents.map(e => ({ch: e.ch, x: Math.round(e.x), y: Math.round(e.y), seed: e.seed, dm: e.dm}))}); $("io").select(); };
-$("loadio").onclick = () => { try { const d = JSON.parse($("io").value); Object.assign(env, d.env); $("season").value = env.zhi; world.pillars = d.pillars; world.ents = d.ents.map(o => make(o.ch, o.x, o.y, {seed: o.seed, dm: o.dm})); } catch(err){ $("sel").textContent = "读档失败：内容不是有效的存档"; } };
+$("save").onclick = () => { $("io").value = JSON.stringify({env: {zhi: env.zhi, day: env.day, tod: env.tod, wx: env.wx}, pillars: world.pillars, ents: world.ents.map(e => ({ch: e.ch, x: Math.round(e.x), y: Math.round(e.y), seed: e.seed, dm: e.dm}))}); $("io").select(); };
+$("loadio").onclick = () => { try { const d = JSON.parse($("io").value); Object.assign(env, d.env); $("season").value = env.zhi; $("day").value = env.day; dayLbl(); world.pillars = d.pillars; world.ents = d.ents.map(o => make(o.ch, o.x, o.y, {seed: o.seed, dm: o.dm})); } catch(err){ $("sel").textContent = "读档失败：内容不是有效的存档"; } };
 // 侧栏信息
 const LEVEL = v => v > 1.45 ? "很旺" : v > 1.15 ? "旺" : v > 0.85 ? "平" : v > 0.55 ? "弱" : "很弱";
 function side(){
   const s = world.selected;
-  $("sel").innerHTML = s ? `<b>${s.ch}</b> ${s.kind === "zhi" ? "地支 · 藏 " + HIDE[s.ch] : NAME[s.ch]} · ${s.wx}<br>力量：${LEVEL(s.vit)}（${s.vit.toFixed(2)}）` : "（点一个元素看详情）";
-  const lines = [];
+  $("sel").innerHTML = s ? `<b>${s.ch}</b> ${s.kind === "zhi" ? "地支 · 藏 " + HIDE[s.ch] + (s.isMonth ? "（月令，随节气变化）" : "") : NAME[s.ch]} · ${s.wx}<br>力量：${LEVEL(s.vit)}（${s.vit.toFixed(2)}）` : "（点一个元素看详情）";
+  const lines = [], n = silingNow();
+  lines.push(`<div class="siling">${env.zhi}月第 ${Math.floor(env.day) + 1} 天：<b>${n.g}${GWX[n.g]}</b>当值（${n.role}：${ROLE_TXT[n.role]}）<br><span style="opacity:.6">轮班：${SILING[env.zhi].map(([g, d, r]) => g + d + "天").join(" → ")}</span></div>`);
   for (const r of world.rels){ if (r.k < 0.25) continue; lines.push(`<div class="${r.t}">${r.a.ch}${NAME[r.a.ch]} ${r.t === "sheng" ? "→ 生 →" : "→ 克 →"} ${r.b.ch}${NAME[r.b.ch]}</div>`); }
   for (const r of pillarRels()) lines.push(`<div class="${r.t}">${r.txt}</div>`);
   $("rels").innerHTML = lines.length ? lines.slice(0, 14).join("") : "（把元素放近一点）";
@@ -643,7 +681,7 @@ function side(){
    ========================================================= */
 let last = performance.now(), acc = 0;
 function frame(now){
-  const dt = Math.min(0.05, (now - last)/1000); last = now; env.t += dt; acc += dt;
+  const dt = Math.min(0.05, (now - last)/1000); last = now; env.t += dt; acc += dt; tickDay(dt);
   if (env.burst){ env.burst.t += dt; if (env.burst.t > 3.6) env.burst = null; }
   react();
   world.ents.forEach(e => e.update(dt));
@@ -660,6 +698,7 @@ function frame(now){
 fit();
 // 默认：一个小生态
 [["丙", 200, 22], ["甲", 70], ["乙", 110], ["壬", 140], ["戊", 230], ["寅", 70], ["亥", 140]].forEach(([c, x, y]) => world.ents.push(make(c, x, y ?? GROUND)));
+dayLbl();
 requestAnimationFrame(frame);
 </script>
 </body>
