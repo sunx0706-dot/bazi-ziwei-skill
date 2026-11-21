@@ -70,6 +70,14 @@ select{background:var(--chrome-2);border:1px solid var(--line);border-radius:6px
 .chart td.rh{width:70px;vertical-align:middle;padding:0;font-size:16px}
 .chart tr.head td{height:34px;vertical-align:middle;padding:0;font-size:17px;color:var(--ink)}
 .relchip{font:500 15px var(--ui)}
+.tierbox{position:absolute;border:2px solid rgba(240,240,230,.55);border-radius:10px;pointer-events:none}
+.tierbox .hd,.tierbox .x{pointer-events:auto}
+.tierbox .hd{position:absolute;left:0;right:0;top:-30px;height:28px;cursor:move;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tierbox .trow{position:absolute;left:0;right:0;display:flex;border-top:2px dashed rgba(240,240,230,.18)}
+.tierbox .trow:first-of-type{border-top:0}
+.tierbox .tlab{width:150px;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--chalk);font-size:46px;line-height:1;border-right:2px solid rgba(240,240,230,.25)}
+.tierbox .x{display:block}
+body.rec .tierbox .hd,body.rec .tierbox .x{visibility:hidden}
 #namebox{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
 #namebox[hidden]{display:none!important}
 .nb-in{background:var(--chrome);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;width:min(320px,100%)}
@@ -215,7 +223,8 @@ function fit(){
   const bw = document.body.classList.contains("rec") ? 0 : (innerWidth < 760 ? 12 : 24);
   scale = Math.max(0.1, Math.min((r.width - pad - bw) / W, (r.height - pad - bw) / H));
   board.style.transform = `scale(${scale})`;
-  frame.style.width = W * scale + "px"; frame.style.height = H * scale + "px";
+  const fb = parseFloat(getComputedStyle(frame).borderLeftWidth) || 0;   // frame is border-box: add its border so the board is not clipped
+  frame.style.width = W * scale + 2 * fb + "px"; frame.style.height = H * scale + 2 * fb + "px";
   const dpr = Math.min(2, (window.devicePixelRatio || 1) * scale);
   cv.width = Math.round(W * Math.max(1, dpr)); cv.height = Math.round(H * Math.max(1, dpr));
   drawShapes();
@@ -291,14 +300,14 @@ const TABS = {
   "五行": () => [..."木火土金水"].map(w => ({kind: "word", ch: w, sub: "五行", col: WXC[w]})),
   "十神": () => SHISHEN.map(s => ({kind: "word", ch: s, sub: "十神", col: "var(--ink)"})),
   "关系箭头": () => REL_ARROWS.map(([n, c]) => ({kind: "arrowtool", ch: n, sub: "点后在黑板拖", col: c})),
-  "排盘模板": () => [{kind: "chart", ch: "四柱", sub: "年月日时", col: "var(--ink)"}],
+  "排盘模板": () => [{kind: "chart", ch: "四柱", sub: "年月日时", col: "var(--ink)"}, {kind: "tier", ch: "排行榜", sub: "夯 → 拉完了", col: "var(--accent)"}],
   "标签": () => TAGS.map(([n, c]) => ({kind: "tag", ch: n, sub: "标签", col: c})),
 };
 const HINTS = {
   "天干": "拖到黑板上。双击天干可设为日主，其他字旁边会自动标出十神。",
   "地支": "拖到黑板上，下面自动展开藏干（大字是本气）。三个字放近了会提示三合、三会。",
   "关系箭头": "点一个，再在黑板上按住拖出箭头，中间会写上关系。",
-  "排盘模板": "拖出一个四柱表，把干支拖进格子会自动对齐，拖表头整体移动。",
+  "排盘模板": "四柱表：把干支拖进格子会自动对齐，拖表头整体移动。排行榜：五行空着，自己把天干、地支、五行、文字拖进哪一行就放在哪一行，拖表头时里面的字一起走。",
 };
 const tabsEl = $("#tabs"), palEl = $("#pal");
 let curTab = "天干";
@@ -333,14 +342,28 @@ function palDrop(it, p){
   snap();
   const P = L().pages[page];
   if (it.kind === "chart") P.items.push({id: nid(), type: "chart", x: p.x - 300, y: p.y - 150});
+  else if (it.kind === "tier") P.items.push({id: nid(), type: "tier", x: Math.max(20, Math.min(W - TW - 20, p.x - TW / 2)), y: Math.max(50, Math.min(H - TH - 10, p.y - TH / 2))});
   else if (it.kind === "tag") P.items.push({id: nid(), type: "tag", ch: it.ch, color: TAGS.find(t => t[0] === it.ch)[1], x: p.x, y: p.y});
   else if (it.kind === "word") P.items.push({id: nid(), type: "word", ch: it.ch, x: p.x, y: p.y});
   else { const t = {id: nid(), type: "gz", ch: it.ch, x: p.x, y: p.y}; snapToChart(t); P.items.push(t); }
+  attachTier(P.items[P.items.length - 1]);
   save(); render();
 }
 
 // ---------- charts ----------
 const CELLS = ["y","m","d","h"], CW = 130, CH = 130, RH = 70, HEADH = 34;
+const TIERS = [["夯","#ff8f7e"],["顶级","#ffc56b"],["人上人","#f5e98a"],["NPC","#b9c2c7"],["拉完了","#8d8f8a"]], TW = 1400, TH = 760;
+function tierAt(x, y){ return L().pages[page].items.find(i => i.type === "tier" && x > i.x && x < i.x + TW && y > i.y && y < i.y + TH); }
+function attachTier(it){
+  if (it.type === "chart" || it.type === "tier" || it.attach){ it.tier = null; return; }
+  const t = tierAt(it.x, it.y); it.tier = t ? {id: t.id, dx: it.x - t.x, dy: it.y - t.y} : null;
+}
+function tierPos(it){
+  if (!it.tier) return null;
+  const t = L().pages[page].items.find(i => i.id === it.tier.id);
+  if (!t){ it.tier = null; return null; }
+  return {x: t.x + it.tier.dx, y: t.y + it.tier.dy};
+}
 function cellCenter(chart, cell){
   const col = CELLS.indexOf(cell[0]), row = +cell[1];
   return {x: chart.x + RH + col * CW + CW / 2 + 2, y: chart.y + HEADH + row * CH + CH / 2 + 10};
@@ -361,6 +384,7 @@ function snapToChart(t){
   t.attach = null;
 }
 function posOf(t){
+  const tp = tierPos(t); if (tp) return tp;
   if (t.attach){ const c = L().pages[page].items.find(i => i.id === t.attach.chart); if (c) return cellCenter(c, t.attach.cell); t.attach = null; }
   return {x: t.x, y: t.y};
 }
@@ -377,9 +401,13 @@ function render(){
       el.innerHTML = `<div class="hd">⠿ 四柱（拖这里移动）</div><table><tr class="head"><td class="rh"></td><td>年柱</td><td>月柱</td><td>日柱</td><td>时柱</td></tr>
         <tr><td class="rh">天干</td><td></td><td></td><td></td><td></td></tr><tr><td class="rh">地支</td><td></td><td></td><td></td><td></td></tr></table>`;
       el.querySelector(".hd").addEventListener("pointerdown", e => dragItem(e, it));
+    } else if (it.type === "tier"){
+      el = document.createElement("div"); el.className = "tierbox"; el.style.left = it.x + "px"; el.style.top = it.y + "px"; el.style.width = TW + "px"; el.style.height = TH + "px";
+      el.innerHTML = `<div class="hd">⠿ 排行榜（拖这里移动）</div>` + TIERS.map(([n, c], i) => `<div class="trow" style="top:${i * TH / 5}px;height:${TH / 5}px"><div class="tlab" style="color:${c}${n.length > 2 ? ";font-size:38px" : ""}">${n}</div></div>`).join("");
+      el.querySelector(".hd").addEventListener("pointerdown", e => dragItem(e, it));
     } else if (it.type === "text"){
       el = document.createElement("div"); el.className = "text"; el.textContent = it.txt;
-      el.style.left = it.x + "px"; el.style.top = it.y + "px"; el.style.color = it.color; el.style.fontSize = (it.size || 44) + "px";
+      const tp = posOf(it); el.style.left = tp.x + "px"; el.style.top = tp.y + "px"; el.style.color = it.color; el.style.fontSize = (it.size || 44) + "px";
       el.addEventListener("pointerdown", e => { if (el.isContentEditable) return; dragItem(e, it); });
       el.addEventListener("dblclick", () => editText(el, it));
     } else {
@@ -424,6 +452,7 @@ function isDayMaster(it){
 function removeItem(it){
   snap(); const P = L().pages[page];
   if (it.type === "chart") P.items.forEach(o => { if (o.attach && o.attach.chart === it.id){ const p = posOf(o); o.attach = null; o.x = p.x; o.y = p.y; } });
+  if (it.type === "tier") P.items.forEach(o => { if (o.tier && o.tier.id === it.id){ const p = posOf(o); o.tier = null; o.x = p.x; o.y = p.y; } });
   P.items = P.items.filter(o => o !== it); if (selected === it.id) selected = null; save(); render();
 }
 function editText(el, it){
@@ -439,7 +468,7 @@ function dragItem(e, it){
   if (tool === "eraser"){ removeItem(it); return; }
   e.preventDefault(); e.stopPropagation();
   selected = it.id;
-  const start = toBoard(e), p0 = it.attach ? posOf(it) : {x: it.x, y: it.y};
+  const start = toBoard(e), p0 = (it.attach || it.tier) ? posOf(it) : {x: it.x, y: it.y};
   let moved = false; snap(); const before = undoStack[undoStack.length - 1];
   const el = itemsEl.querySelector(`[data-id="${it.id}"]`);
   itemsEl.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); el && el.classList.add("sel");
@@ -448,13 +477,15 @@ function dragItem(e, it){
     if (!moved && Math.hypot(dx, dy) < 3) return;
     moved = true;
     if (it.attach) it.attach = null;
+    if (it.tier) it.tier = null;
     it.x = p0.x + dx; it.y = p0.y + dy;
-    if (it.type === "chart"){ render(); } else if (el){ el.style.left = it.x + "px"; el.style.top = it.y + "px"; drawRelations(); }
+    if (it.type === "chart" || it.type === "tier"){ render(); } else if (el){ el.style.left = it.x + "px"; el.style.top = it.y + "px"; drawRelations(); }
   };
   const up = () => {
     removeEventListener("pointermove", mv); removeEventListener("pointerup", up);
     if (!moved){ undoStack.pop(); return; }
     if (it.type === "gz") snapToChart(it);
+    attachTier(it);
     save(); render();
   };
   addEventListener("pointermove", mv); addEventListener("pointerup", up);
@@ -533,8 +564,9 @@ board.addEventListener("pointerdown", e => {
   selected = null; itemsEl.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));
   if (tool === "select") return;
   if (tool === "text"){
+    e.preventDefault();   // keep the browser from moving focus away from the new text box
     snap(); const it = {id: nid(), type: "text", x: p.x, y: p.y - 28, txt: "", color, size: 44};
-    L().pages[page].items.push(it); render();
+    L().pages[page].items.push(it); attachTier(it); render();
     const el = itemsEl.querySelector(`[data-id="${it.id}"]`); editText(el, it); return;
   }
   e.preventDefault(); board.setPointerCapture?.(e.pointerId);
