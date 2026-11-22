@@ -70,6 +70,18 @@ select{background:var(--chrome-2);border:1px solid var(--line);border-radius:6px
 .chart td.rh{width:70px;vertical-align:middle;padding:0;font-size:16px}
 .chart tr.head td{height:34px;vertical-align:middle;padding:0;font-size:17px;color:var(--ink)}
 .relchip{font:500 15px var(--ui)}
+.tile.geju{padding:4px 8px 4px;border:2px solid rgba(240,240,230,.4);border-radius:10px;background:rgba(0,0,0,.18);min-width:0}
+.tile.geju .gn{font-family:var(--chalk);font-size:22px;line-height:1.1;color:var(--accent);white-space:nowrap}
+.tile.geju .gp{display:grid;grid-template-columns:repeat(4,32px);justify-content:center;margin-top:1px}
+.tile.geju .gp span{font-family:var(--chalk);font-size:28px;line-height:1.05}
+.tile.geju .gc{font-size:12px;color:var(--ink);opacity:.8;white-space:nowrap;margin-top:1px}
+.tile.geju .gs{font-size:10px;color:var(--muted);white-space:nowrap}
+#pal.list{grid-template-columns:1fr}
+.pal-item.gj{text-align:left;padding:6px 8px}
+.pal-item.gj .gn{font-size:14px;font-weight:700}
+.pal-item.gj .gp{font-family:var(--chalk);font-size:20px;letter-spacing:1px;margin-top:2px}
+.pal-item.gj .gs{font-size:10px;color:var(--muted)}
+.pal-months{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
 .tierbox{position:absolute;border:2px solid rgba(240,240,230,.55);border-radius:10px;pointer-events:none}
 .tierbox .hd,.tierbox .x{pointer-events:auto}
 .tierbox .hd{position:absolute;left:0;right:0;top:-30px;height:28px;cursor:move;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
@@ -197,6 +209,10 @@ const COLORS = [["#f4f4ee","白"],["#f5d76e","黄"],["#ff8f7e","红"],["#86bdf8"
 const REL_ARROWS = [["生","#8fd18b"],["克","#ff8f7e"],["合","#f5d76e"],["冲","#ff9f5a"],["刑","#ff7aa8"]];
 const TAGS = [["用神","#f5d76e"],["喜","#8fd18b"],["忌","#ff8f7e"],["透","#86bdf8"],["藏","#c9a0ff"],["根","#e2b867"],["窗口期","#7fe3d0"],["七杀","#ff9f5a"],["正财","#f1f1ec"]];
 const W = 1600, H = 900, NEAR = 360;
+// 甲木各月格局示例盘：古例照录自古籍；示例盘按格局条件排出，年月、日时干支均符合五虎遁、五鼠遁
+const GEJU = [{"m": "巳", "name": "癸丁庚齐透", "cond": "癸、丁、庚都透出", "p": "癸丑 丁巳 甲辰 庚午", "src": "示例"}, {"m": "巳", "name": "夏木见水", "cond": "透火，也透水", "p": "癸丑 丁巳 甲子 丙寅", "src": "示例"}, {"m": "巳", "name": "火炎有印救", "cond": "火旺，透癸来救", "p": "丙午 癸巳 甲子 丙寅", "src": "古例·子平真诠（钱参政）"}, {"m": "巳", "name": "庚丁不见癸", "cond": "庚、丁透，癸不透", "p": "丁丑 乙巳 甲寅 庚午", "src": "示例"}, {"m": "巳", "name": "壬透", "cond": "透壬", "p": "乙丑 辛巳 甲子 壬申", "src": "示例"}, {"m": "巳", "name": "夏木用财", "cond": "没有水，用财", "p": "己未 己巳 甲寅 丙寅", "src": "古例·子平真诠（黄都督）"}, {"m": "巳", "name": "庚多得壬", "cond": "庚多，透壬", "p": "庚申 辛巳 甲子 壬申", "src": "示例"}, {"m": "巳", "name": "金多火多", "cond": "金多，火也多", "p": "庚申 辛巳 甲午 丙寅", "src": "示例"}, {"m": "巳", "name": "一派火土", "cond": "全是火土，没有水", "p": "戊午 丁巳 甲戌 丙寅", "src": "示例"}, {"m": "巳", "name": "庚多无壬", "cond": "庚多，没有水", "p": "丁巳 乙巳 甲午 庚午", "src": "示例"}, {"m": "巳", "name": "火旺无水", "cond": "巳午未成片，没有水", "p": "丁未 乙巳 甲午 丁卯", "src": "示例"}, {"m": "巳", "name": "土太厚", "cond": "戊己多，土支多", "p": "己未 己巳 甲戌 戊辰", "src": "示例"}];
+const GEJU_MONTHS = ["巳"];
+let gjMonth = "巳";
 const pairKey = (a, b) => [a, b];
 const has = (list, a, b) => list.includes(a + b) || list.includes(b + a);
 const get = (obj, a, b) => obj[a + b] || obj[b + a];
@@ -302,27 +318,37 @@ const TABS = {
   "关系箭头": () => REL_ARROWS.map(([n, c]) => ({kind: "arrowtool", ch: n, sub: "点后在黑板拖", col: c})),
   "排盘模板": () => [{kind: "chart", ch: "四柱", sub: "年月日时", col: "var(--ink)"}, {kind: "tier", ch: "排行榜", sub: "夯 → 拉完了", col: "var(--accent)"}],
   "标签": () => TAGS.map(([n, c]) => ({kind: "tag", ch: n, sub: "标签", col: c})),
+  "格局盘": () => GEJU.filter(g => g.m === gjMonth).map(g => ({kind: "geju", ch: g.name, sub: g.p, col: "var(--accent)", g})),
 };
 const HINTS = {
   "天干": "拖到黑板上。双击天干可设为日主，其他字旁边会自动标出十神。",
   "地支": "拖到黑板上，下面自动展开藏干（大字是本气）。三个字放近了会提示三合、三会。",
   "关系箭头": "点一个，再在黑板上按住拖出箭头，中间会写上关系。",
+  "格局盘": "甲木生在巳月，每个格局一张示例盘。拖到黑板上，放进排行榜的哪一行就排在哪一行。标「古例」的照录古书，标「示例」的是按条件排出的盘。",
   "排盘模板": "四柱表：把干支拖进格子会自动对齐，拖表头整体移动。排行榜：五行空着，自己把天干、地支、五行、文字拖进哪一行就放在哪一行，拖表头时里面的字一起走。",
 };
 const tabsEl = $("#tabs"), palEl = $("#pal");
 let curTab = "天干";
 Object.keys(TABS).forEach(t => { const b = document.createElement("button"); b.className = "tb" + (t === curTab ? " on" : ""); b.textContent = t; b.onclick = () => { curTab = t; [...tabsEl.children].forEach(x => x.classList.toggle("on", x === b)); buildPal(); }; tabsEl.appendChild(b); });
 function buildPal(){
-  palEl.innerHTML = ""; palEl.classList.toggle("wide", ["十神","关系箭头","排盘模板","标签"].includes(curTab));
+  palEl.innerHTML = ""; palEl.classList.toggle("wide", ["十神","关系箭头","排盘模板","标签"].includes(curTab)); palEl.classList.toggle("list", curTab === "格局盘");
+  if (curTab === "格局盘" && GEJU_MONTHS.length > 1){
+    const bar = document.createElement("div"); bar.className = "pal-months";
+    GEJU_MONTHS.forEach(m => { const b = document.createElement("button"); b.className = "tb" + (m === gjMonth ? " on" : ""); b.textContent = "甲木 · " + m + "月"; b.onclick = () => { gjMonth = m; buildPal(); }; bar.appendChild(b); });
+    palEl.appendChild(bar);
+  }
   TABS[curTab]().forEach(it => {
-    const d = document.createElement("div"); d.className = "pal-item"; d.tabIndex = 0;
-    d.innerHTML = `<div class="c" style="color:${it.col}">${it.ch}</div><div class="s">${it.sub}</div>`;
+    const d = document.createElement("div"); d.className = "pal-item" + (it.kind === "geju" ? " gj" : ""); d.tabIndex = 0;
+    d.innerHTML = it.kind === "geju" ? `<div class="gn" style="color:var(--accent)">${it.g.name}</div><div class="gp">${gjPillarsInline(it.g.p)}</div><div class="gs">${it.g.cond} · ${it.g.src.startsWith("古例") ? "古例" : "示例"}</div>`
+      : `<div class="c" style="color:${it.col}">${it.ch}</div><div class="s">${it.sub}</div>`;
     d.addEventListener("pointerdown", e => palDown(e, it));
     d.addEventListener("keydown", e => { if (e.key === "Enter") palDrop(it, {x: W / 2, y: H / 2}); });
     palEl.appendChild(d);
   });
   if (HINTS[curTab]){ const h = document.createElement("div"); h.className = "pal-hint"; h.textContent = HINTS[curTab]; palEl.appendChild(h); }
 }
+function gjCol(ch){ return WXC[GAN.includes(ch) ? GWX[ch] : ZWX[ch]]; }
+function gjPillarsInline(p){ return p.split(" ").map(x => `<span style="color:${gjCol(x[0])}">${x[0]}</span><span style="color:${gjCol(x[1])}">${x[1]}</span>`).join(" "); }
 const ghost = $("#ghost");
 function palDown(e, it){
   e.preventDefault();
@@ -345,6 +371,7 @@ function palDrop(it, p){
   else if (it.kind === "tier") P.items.push({id: nid(), type: "tier", x: Math.max(20, Math.min(W - TW - 20, p.x - TW / 2)), y: Math.max(50, Math.min(H - TH - 10, p.y - TH / 2))});
   else if (it.kind === "tag") P.items.push({id: nid(), type: "tag", ch: it.ch, color: TAGS.find(t => t[0] === it.ch)[1], x: p.x, y: p.y});
   else if (it.kind === "word") P.items.push({id: nid(), type: "word", ch: it.ch, x: p.x, y: p.y});
+  else if (it.kind === "geju") P.items.push({id: nid(), type: "geju", m: it.g.m, name: it.g.name, cond: it.g.cond, p: it.g.p, src: it.g.src, x: p.x, y: p.y});
   else { const t = {id: nid(), type: "gz", ch: it.ch, x: p.x, y: p.y}; snapToChart(t); P.items.push(t); }
   attachTier(P.items[P.items.length - 1]);
   save(); render();
@@ -411,7 +438,7 @@ function render(){
       el.addEventListener("pointerdown", e => { if (el.isContentEditable) return; dragItem(e, it); });
       el.addEventListener("dblclick", () => editText(el, it));
     } else {
-      el = document.createElement("div"); el.className = "tile" + (it.type === "tag" ? " tag" : it.type === "word" ? " word" : "");
+      el = document.createElement("div"); el.className = "tile" + (it.type === "tag" ? " tag" : it.type === "word" ? " word" : it.type === "geju" ? " geju" : "");
       const p = posOf(it); el.style.left = p.x + "px"; el.style.top = p.y + "px";
       el.innerHTML = tileHTML(it);
       if (it.type === "tag") el.style.color = it.color;
@@ -430,6 +457,10 @@ function render(){
 }
 function tileHTML(it){
   if (it.type === "tag") return `<div class="c">${it.ch}</div>`;
+  if (it.type === "geju"){
+    const ps = it.p.split(" ");
+    return `<div class="gn">${it.name}</div><div class="gp">${ps.map(x => `<span style="color:${gjCol(x[0])}">${x[0]}</span>`).join("")}${ps.map(x => `<span style="color:${gjCol(x[1])}">${x[1]}</span>`).join("")}</div><div class="gc">${it.cond}</div><div class="gs">${it.m}月 · ${it.src}</div>`;
+  }
   if (it.type === "word"){ const col = WXC[it.ch] || "var(--ink)"; return `<div class="c" style="color:${col}">${it.ch}</div>`; }
   const isGan = GAN.includes(it.ch), wx = isGan ? GWX[it.ch] : ZWX[it.ch];
   let h = `<div class="c" style="color:${WXC[wx]}">${it.ch}</div>`;
