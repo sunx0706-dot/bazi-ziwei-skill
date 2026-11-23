@@ -1,0 +1,673 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>八字讲课黑板</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: toolbar on top, element library on the left, a 16:9 chalkboard scaled to fit the rest. Single dark look on purpose (a chalkboard). */
+:root{
+  --bg:#1a1d1b; --chrome:#242826; --chrome-2:#2e3330; --line:#3b413d; --ink:#e9ece6; --muted:#9aa49d;
+  --board:#24392f; --board-edge:#5b4630; --accent:#e8c36a;
+  --wood:#e8c36a; --fire:#ff8f7e; --earth:#e2b867; --metal:#f1f1ec; --water:#86bdf8; --woodc:#8fd18b;
+  --rel-he:#f5d76e; --rel-chong:#ff9f5a; --rel-hai:#c9a0ff; --rel-xing:#ff7aa8; --rel-ju:#7fe3d0;
+  --chalk:"Ma Shan Zheng","STKaiti","KaiTi",cursive; --ui:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);display:flex;flex-direction:column;overflow:hidden;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+button,select{font:inherit;color:inherit}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px max(16px,env(safe-area-inset-left,0px));background:var(--chrome);border-bottom:1px solid var(--line)}
+#bar .grp{display:flex;align-items:center;gap:4px;padding-right:8px;margin-right:2px;border-right:1px solid var(--line)}
+#bar .grp:last-child{border-right:0}
+.tb{background:var(--chrome-2);border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer;font-size:13px;white-space:nowrap}
+.tb:hover{border-color:var(--muted)}
+.tb.on{background:var(--accent);color:#1c1a12;border-color:var(--accent);font-weight:700}
+.tb:focus-visible,.pal-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw.on{border-color:var(--ink)}
+.lbl{font-size:12px;color:var(--muted)}
+select{background:var(--chrome-2);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+#main{flex:1;display:flex;min-height:0}
+#lib{width:236px;flex:none;background:var(--chrome);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px}
+#tabs .tb{padding:4px 8px;font-size:12px}
+#pal{flex:1;overflow:auto;padding:4px 10px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start}
+#pal.wide{grid-template-columns:repeat(2,1fr)}
+.pal-item{background:var(--chrome-2);border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;cursor:grab;user-select:none;touch-action:none}
+.pal-item .c{font-family:var(--chalk);font-size:26px;line-height:1.1}
+.pal-item .s{font-size:10px;color:var(--muted)}
+.pal-hint{grid-column:1/-1;font-size:11px;color:var(--muted);line-height:1.6;padding:6px 2px 2px}
+#stage{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:14px;position:relative}
+#frame{position:relative;border:12px solid var(--board-edge);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.06)}
+#board{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.05),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(0,0,0,.18),transparent 55%),var(--board)}
+#board canvas{position:absolute;inset:0;width:1600px;height:900px}
+#rel{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none}
+#items{position:absolute;inset:0}
+.tile{position:absolute;transform:translate(-50%,-50%);min-width:64px;padding:4px 8px 6px;text-align:center;cursor:grab;user-select:none;touch-action:none;border-radius:10px}
+.tile:hover{background:rgba(255,255,255,.05)}
+.tile.sel{outline:2px dashed rgba(255,255,255,.5);outline-offset:2px}
+.tile .c{font-family:var(--chalk);font-size:64px;line-height:1;text-shadow:0 0 1px currentColor,0 0 8px rgba(0,0,0,.25)}
+.tile .ss{font-size:16px;color:var(--ink);opacity:.85;margin-top:2px;white-space:nowrap}
+.tile .dm{display:inline-block;font-size:13px;background:var(--accent);color:#1c1a12;border-radius:4px;padding:0 5px;margin-top:3px}
+.tile .hid{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.tile .hid span{font-family:var(--chalk);line-height:1;display:flex;flex-direction:column;align-items:center}
+.tile .hid small{font-family:var(--ui);font-size:14px;color:var(--muted)}
+.tile .jq{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.tile.tag{padding:4px 14px;border:2px solid currentColor;border-radius:999px}
+.tile.tag .c{font-size:32px}
+.tile.word .c{font-size:44px}
+.x{position:absolute;right:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:#000a;border:1px solid var(--line);color:var(--ink);font-size:13px;line-height:20px;display:none;cursor:pointer;padding:0}
+.tile:hover .x,.chart:hover .x,.text:hover .x{display:block}
+.text{position:absolute;font-family:var(--chalk);font-size:44px;line-height:1.25;white-space:pre;min-width:20px;padding:2px 6px;outline:none;cursor:move}
+.text[contenteditable="true"]{cursor:text;background:rgba(255,255,255,.06);border-radius:6px}
+.chart{position:absolute;border:2px solid rgba(240,240,230,.55);border-radius:8px}
+.chart .hd{position:absolute;left:0;right:0;top:-30px;height:28px;cursor:move;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.chart table{border-collapse:collapse}
+.chart td{width:130px;height:130px;border:1px dashed rgba(240,240,230,.25);text-align:center;vertical-align:top;color:var(--muted);font-size:15px;padding-top:4px}
+.chart td.rh{width:70px;vertical-align:middle;padding:0;font-size:16px}
+.chart tr.head td{height:34px;vertical-align:middle;padding:0;font-size:17px;color:var(--ink)}
+.relchip{font:500 15px var(--ui)}
+.tile.geju{padding:4px 8px 4px;border:2px solid rgba(240,240,230,.4);border-radius:10px;background:rgba(0,0,0,.18);min-width:0}
+.tile.geju .gn{font-family:var(--chalk);font-size:22px;line-height:1.1;color:var(--accent);white-space:nowrap}
+.tile.geju .gp{display:grid;grid-template-columns:repeat(4,32px);justify-content:center;margin-top:1px}
+.tile.geju .gp span{font-family:var(--chalk);font-size:28px;line-height:1.05}
+.tile.geju .gc{font-size:12px;color:var(--ink);opacity:.8;white-space:nowrap;margin-top:1px}
+.tile.geju .gs{font-size:10px;color:var(--muted);white-space:nowrap}
+#pal.list{grid-template-columns:1fr}
+.pal-item.gj{text-align:left;padding:6px 8px}
+.pal-item.gj .gn{font-size:14px;font-weight:700}
+.pal-item.gj .gp{font-family:var(--chalk);font-size:20px;letter-spacing:1px;margin-top:2px}
+.pal-item.gj .gs{font-size:10px;color:var(--muted)}
+.pal-months{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
+.tierbox{position:absolute;border:2px solid rgba(240,240,230,.55);border-radius:10px;pointer-events:none}
+.tierbox .hd,.tierbox .x{pointer-events:auto}
+.tierbox .hd{position:absolute;left:0;right:0;top:-30px;height:28px;cursor:move;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tierbox .trow{position:absolute;left:0;right:0;display:flex;border-top:2px dashed rgba(240,240,230,.18)}
+.tierbox .trow:first-of-type{border-top:0}
+.tierbox .tlab{width:150px;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--chalk);font-size:46px;line-height:1;border-right:2px solid rgba(240,240,230,.25)}
+.tierbox .x{display:block}
+body.rec .tierbox .hd,body.rec .tierbox .x{visibility:hidden}
+#namebox{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+#namebox[hidden]{display:none!important}
+.nb-in{background:var(--chrome);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;width:min(320px,100%)}
+.nb-in label{font-size:13px;color:var(--muted)}
+.nb-in input{background:var(--chrome-2);border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--ink);font:inherit}
+.nb-btns{display:flex;justify-content:flex-end;gap:8px}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:rgba(240,240,230,.35);font-size:26px;text-align:center}
+#empty[hidden]{display:none}
+#empty b{font-family:var(--chalk);font-weight:400;font-size:56px;color:rgba(240,240,230,.28)}
+#ghost{position:fixed;pointer-events:none;z-index:50;font-family:var(--chalk);font-size:40px;transform:translate(-50%,-50%);opacity:.85}
+#rechint{position:fixed;right:16px;bottom:12px;font-size:12px;color:var(--muted);display:none}
+body.rec #bar,body.rec #lib{display:none}
+body.rec #rechint{display:block}
+body.rec #stage{padding:0}
+body.rec #frame{border-width:0;border-radius:0;box-shadow:none}
+@media (max-width:760px){
+  #main{flex-direction:column-reverse}
+  #lib{width:auto;border-right:0;border-top:1px solid var(--line);max-height:42%}
+  #pal{grid-template-columns:repeat(6,1fr)}
+  #stage{padding:8px}
+  #frame{border-width:6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div id="bar">
+  <div class="grp">
+    <span class="lbl">课程</span>
+    <select id="lesson" aria-label="选择课程"></select>
+    <button class="tb" id="newLesson" title="新建一节课">新建</button>
+    <button class="tb" id="renLesson" title="改课程名">改名</button>
+    <button class="tb" id="delLesson" title="删除这节课">删除</button>
+  </div>
+  <div class="grp" id="tools">
+    <button class="tb" data-tool="select" title="移动和选中（V）">移动</button>
+    <button class="tb on" data-tool="pen" title="粉笔（P）">粉笔</button>
+    <button class="tb" data-tool="line" title="直线（L）">直线</button>
+    <button class="tb" data-tool="arrow" title="箭头（A）">箭头</button>
+    <button class="tb" data-tool="circle" title="圈（O）">圈</button>
+    <button class="tb" data-tool="text" title="文字：点黑板输入（T）">文字</button>
+    <button class="tb" data-tool="eraser" title="橡皮：划过就擦（E）">橡皮</button>
+  </div>
+  <div class="grp" id="colors"></div>
+  <div class="grp">
+    <span class="lbl">粗细</span>
+    <select id="width"><option value="3">细</option><option value="6" selected>中</option><option value="11">粗</option></select>
+  </div>
+  <div class="grp">
+    <span class="lbl">日主</span>
+    <select id="dm"><option value="">不设</option></select>
+  </div>
+  <div class="grp">
+    <button class="tb on" id="tgHid" title="地支下面显示藏干">藏干</button>
+    <button class="tb on" id="tgRel" title="字放近了自动提示合冲局">关系提示</button>
+    <button class="tb" id="tgJq" title="地支下面显示节气">节气</button>
+  </div>
+  <div class="grp">
+    <button class="tb" id="undo" title="撤销（Ctrl+Z）">撤销</button>
+    <button class="tb" id="clear" title="清空这一页">清屏</button>
+  </div>
+  <div class="grp">
+    <button class="tb" id="prev">‹</button>
+    <span class="lbl" id="pageNo">1 / 1</span>
+    <button class="tb" id="next">›</button>
+    <button class="tb" id="addPage">加一页</button>
+  </div>
+  <div class="grp">
+    <button class="tb" id="rec" title="隐藏工具栏，方便录屏（Esc 退出）">录课模式</button>
+  </div>
+</div>
+
+<div id="main">
+  <aside id="lib">
+    <div id="tabs"></div>
+    <div id="pal"></div>
+  </aside>
+  <section id="stage">
+    <div id="frame">
+      <div id="board">
+        <canvas id="cv" width="1600" height="900"></canvas>
+        <svg id="rel" viewBox="0 0 1600 900"></svg>
+        <div id="empty" hidden><b>空白黑板</b><div>从左边拖天干、地支、四柱表到这里，或者选粉笔直接写</div></div>
+        <div id="items"></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="ghost" hidden></div>
+<div id="namebox" hidden><div class="nb-in"><label for="nameIn">课程名</label><input id="nameIn" maxlength="30" autocomplete="off"><div class="nb-btns"><button class="tb" id="nameCancel">取消</button><button class="tb on" id="nameOk">确定</button></div></div></div>
+<div id="rechint">录课模式 · 按 Esc 退出</div>
+
+<script>
+(() => {
+const GAN = "甲乙丙丁戊己庚辛壬癸", ZHI = "子丑寅卯辰巳午未申酉戌亥";
+const GWX = Object.fromEntries([...GAN].map((g, i) => [g, "木木火火土土金金水水"[i]]));
+const ZWX = Object.fromEntries([...ZHI].map((z, i) => [z, "水土木木土火火土金金土水"[i]]));
+const HIDE = {子:"癸",丑:"己癸辛",寅:"甲丙戊",卯:"乙",辰:"戊乙癸",巳:"丙庚戊",午:"丁己",未:"己丁乙",申:"庚壬戊",酉:"辛",戌:"戊辛丁",亥:"壬甲"};
+const JQ = {寅:"立春—惊蛰",卯:"惊蛰—清明",辰:"清明—立夏",巳:"立夏—芒种",午:"芒种—小暑",未:"小暑—立秋",申:"立秋—白露",酉:"白露—寒露",戌:"寒露—立冬",亥:"立冬—大雪",子:"大雪—小寒",丑:"小寒—立春"};
+const SEASON = {寅:"春",卯:"春",辰:"春",巳:"夏",午:"夏",未:"夏",申:"秋",酉:"秋",戌:"秋",亥:"冬",子:"冬",丑:"冬"};
+const WXC = {木:"var(--woodc)",火:"var(--fire)",土:"var(--earth)",金:"var(--metal)",水:"var(--water)"};
+const SHISHEN = ["比肩","劫财","食神","伤官","偏财","正财","七杀","正官","偏印","正印"];
+function shishen(dm, g){
+  const a = GAN.indexOf(dm), b = GAN.indexOf(g), w = "木火土金水";
+  const rel = (w.indexOf(GWX[g]) - w.indexOf(GWX[dm]) + 5) % 5;
+  return SHISHEN[rel * 2 + (a % 2 === b % 2 ? 0 : 1)];
+}
+const GAN_HE = {甲己:"土",乙庚:"金",丙辛:"水",丁壬:"木",戊癸:"火"};
+const GAN_CHONG = ["甲庚","乙辛","丙壬","丁癸"];
+const LIUHE = {子丑:"土",寅亥:"木",卯戌:"火",辰酉:"金",巳申:"水",午未:"火"};
+const LIUCHONG = ["子午","丑未","寅申","卯酉","辰戌","巳亥"];
+const LIUHAI = ["子未","丑午","寅巳","卯辰","申亥","酉戌"];
+const XING2 = ["寅巳","巳申","寅申","丑戌","戌未","丑未","子卯"];
+const ZIXING = "辰午酉亥";
+const SANHE = {申子辰:"水局",亥卯未:"木局",寅午戌:"火局",巳酉丑:"金局"};
+const SANHUI = {寅卯辰:"东方木",巳午未:"南方火",申酉戌:"西方金",亥子丑:"北方水"};
+const COLORS = [["#f4f4ee","白"],["#f5d76e","黄"],["#ff8f7e","红"],["#86bdf8","蓝"],["#8fd18b","绿"]];
+const REL_ARROWS = [["生","#8fd18b"],["克","#ff8f7e"],["合","#f5d76e"],["冲","#ff9f5a"],["刑","#ff7aa8"]];
+const TAGS = [["用神","#f5d76e"],["喜","#8fd18b"],["忌","#ff8f7e"],["透","#86bdf8"],["藏","#c9a0ff"],["根","#e2b867"],["窗口期","#7fe3d0"],["七杀","#ff9f5a"],["正财","#f1f1ec"]];
+const W = 1600, H = 900, NEAR = 360;
+// 甲木各月格局示例盘：古例照录自古籍；示例盘按格局条件排出，年月、日时干支均符合五虎遁、五鼠遁。
+// 数"几个"时只算天干透出和地支本气，中气、余气只算"带一点"，不凑数
+const GEJU = [{"m": "巳", "name": "癸丁庚齐透", "cond": "癸、丁、庚都透出", "p": "癸丑 丁巳 甲辰 庚午", "src": "示例"}, {"m": "巳", "name": "夏木见水", "cond": "透火，也透水", "p": "癸丑 丁巳 甲子 丙寅", "src": "示例"}, {"m": "巳", "name": "火炎有印救", "cond": "火旺，透癸来救", "p": "丙午 癸巳 甲子 丙寅", "src": "古例·子平真诠（钱参政）"}, {"m": "巳", "name": "庚丁不见癸", "cond": "庚、丁透，癸不透", "p": "丁丑 乙巳 甲寅 庚午", "src": "示例"}, {"m": "巳", "name": "壬透", "cond": "透壬", "p": "乙丑 辛巳 甲子 壬申", "src": "示例"}, {"m": "巳", "name": "夏木用财", "cond": "没有水，用财", "p": "己未 己巳 甲寅 丙寅", "src": "古例·子平真诠（黄都督）"}, {"m": "巳", "name": "庚多得壬", "cond": "庚多，透壬", "p": "庚申 辛巳 甲子 壬申", "src": "示例"}, {"m": "巳", "name": "一庚二丙", "cond": "透出+本气：庚一个，丙两个", "p": "己未 己巳 甲申 丙寅", "src": "示例"}, {"m": "巳", "name": "金多火多", "cond": "金多，火也多", "p": "庚申 辛巳 甲午 丙寅", "src": "示例"}, {"m": "巳", "name": "一派丙戊", "cond": "透出+本气全是火土，没有水", "p": "己未 己巳 甲戌 丙寅", "src": "示例"}, {"m": "巳", "name": "庚多无壬", "cond": "庚多，没有水", "p": "丁巳 乙巳 甲午 庚午", "src": "示例"}, {"m": "巳", "name": "火旺无水", "cond": "巳午未成片，没有水", "p": "丁未 乙巳 甲午 丁卯", "src": "示例"}, {"m": "巳", "name": "土太厚", "cond": "戊己多，土支多", "p": "己未 己巳 甲戌 戊辰", "src": "示例"}, {"m": "午", "name": "癸庚两透", "cond": "癸、庚都透出", "p": "己丑 庚午 甲辰 癸酉", "src": "示例"}, {"m": "午", "name": "伤官伤尽", "cond": "满盘丙丁，不见金和水", "p": "丁未 丙午 甲午 丙寅", "src": "示例"}, {"m": "午", "name": "癸丁都透", "cond": "先癸后丁，两样都透", "p": "癸丑 戊午 甲辰 丁卯", "src": "示例"}, {"m": "午", "name": "金多有制有化", "cond": "庚多，丁制，壬化", "p": "庚申 壬午 甲申 丁卯", "src": "示例"}, {"m": "午", "name": "木盛先庚", "cond": "木多，透庚修剪", "p": "甲寅 庚午 甲寅 乙亥", "src": "示例"}, {"m": "午", "name": "庚盛先丁", "cond": "金多，透丁制金", "p": "己酉 庚午 甲申 丁卯", "src": "示例"}, {"m": "午", "name": "缺癸用丁", "cond": "没有癸，用丁", "p": "甲辰 庚午 甲寅 丁卯", "src": "示例"}, {"m": "午", "name": "丁多癸多", "cond": "丁、癸都太多", "p": "丁丑 丙午 甲子 癸酉", "src": "示例"}, {"m": "午", "name": "杀重身轻", "cond": "金多，没火制、没水化", "p": "己酉 庚午 甲申 辛未", "src": "示例"}, {"m": "午", "name": "假从财", "cond": "土多只有己，没有印", "p": "己未 庚午 甲午 己巳", "src": "示例"}, {"m": "午", "name": "伤官伤尽见水", "cond": "满盘火，偏偏透壬", "p": "壬午 丙午 甲午 丙寅", "src": "示例"}];
+const GEJU_MONTHS = ["巳","午"];
+let gjMonth = "巳";
+const pairKey = (a, b) => [a, b];
+const has = (list, a, b) => list.includes(a + b) || list.includes(b + a);
+const get = (obj, a, b) => obj[a + b] || obj[b + a];
+
+// ---------- state ----------
+let uid = Date.now();
+const nid = () => "i" + (uid++).toString(36);
+const blank = () => ({shapes: [], items: []});
+let S = load() || fresh();
+let page = 0, undoStack = [];
+function fresh(){ return {showHid: true, showRel: true, showJq: false, cur: 0, lessons: [{name: "第一节课", dm: "", pages: [blank()]}]}; }
+function load(){ try { const s = JSON.parse(localStorage.getItem("bazi-board-v2")); return s && s.lessons && s.lessons.length ? s : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem("bazi-board-v2", JSON.stringify(S)); } catch(e){} }
+const L = () => S.lessons[S.cur];
+function snap(){ undoStack.push(JSON.stringify(L().pages[page])); if (undoStack.length > 60) undoStack.shift(); }
+// ---------- dom ----------
+const $ = s => document.querySelector(s);
+const board = $("#board"), frame = $("#frame"), stage = $("#stage"), cv = $("#cv"), ctx = cv.getContext("2d");
+const itemsEl = $("#items"), relSvg = $("#rel");
+let scale = 1;
+function fit(){
+  const r = stage.getBoundingClientRect();
+  const pad = document.body.classList.contains("rec") ? 0 : (innerWidth < 760 ? 16 : 28);
+  const bw = document.body.classList.contains("rec") ? 0 : (innerWidth < 760 ? 12 : 24);
+  scale = Math.max(0.1, Math.min((r.width - pad - bw) / W, (r.height - pad - bw) / H));
+  board.style.transform = `scale(${scale})`;
+  const fb = parseFloat(getComputedStyle(frame).borderLeftWidth) || 0;   // frame is border-box: add its border so the board is not clipped
+  frame.style.width = W * scale + 2 * fb + "px"; frame.style.height = H * scale + 2 * fb + "px";
+  const dpr = Math.min(2, (window.devicePixelRatio || 1) * scale);
+  cv.width = Math.round(W * Math.max(1, dpr)); cv.height = Math.round(H * Math.max(1, dpr));
+  drawShapes();
+}
+addEventListener("resize", fit);
+function toBoard(e){ const r = board.getBoundingClientRect(); return {x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale}; }
+
+// ---------- toolbar ----------
+let tool = "pen", color = COLORS[0][0], arrowLabel = null;
+const colorsEl = $("#colors");
+COLORS.forEach(([c, n], i) => { const b = document.createElement("button"); b.className = "sw" + (i ? "" : " on"); b.style.background = c; b.title = n + "色粉笔"; b.setAttribute("aria-label", n + "色粉笔"); b.onclick = () => { color = c; [...colorsEl.children].forEach(x => x.classList.toggle("on", x === b)); }; colorsEl.appendChild(b); });
+function setTool(t, label){
+  tool = t; arrowLabel = label || null;
+  document.querySelectorAll("#tools .tb").forEach(b => b.classList.toggle("on", b.dataset.tool === t && !label));
+  board.style.cursor = t === "select" ? "default" : t === "text" ? "text" : "crosshair";
+}
+document.querySelectorAll("#tools .tb").forEach(b => b.onclick = () => setTool(b.dataset.tool));
+const dmSel = $("#dm");
+[...GAN].forEach(g => { const o = document.createElement("option"); o.value = g; o.textContent = g + GWX[g]; dmSel.appendChild(o); });
+dmSel.onchange = () => { L().dm = dmSel.value; save(); render(); };
+const toggles = [["#tgHid","showHid"],["#tgRel","showRel"],["#tgJq","showJq"]];
+toggles.forEach(([sel, key]) => { $(sel).onclick = () => { S[key] = !S[key]; save(); syncToolbar(); render(); }; });
+const lessonSel = $("#lesson");
+function syncLessons(){
+  lessonSel.innerHTML = "";
+  S.lessons.forEach((l, i) => { const o = document.createElement("option"); o.value = i; o.textContent = l.name; lessonSel.appendChild(o); });
+  lessonSel.value = S.cur;
+}
+function switchLesson(i){ S.cur = i; page = 0; undoStack = []; selected = null; save(); syncToolbar(); render(); }
+lessonSel.onchange = () => switchLesson(+lessonSel.value);
+const nameBox = $("#namebox"), nameIn = $("#nameIn"); let nameCb = null;
+function askName(def, cb){ nameCb = cb; nameIn.value = def; nameBox.hidden = false; setTimeout(() => { nameIn.focus(); nameIn.select(); }, 0); }
+function closeName(ok){ nameBox.hidden = true; const v = nameIn.value.trim(); if (ok && v && nameCb) nameCb(v); nameCb = null; }
+$("#nameOk").onclick = () => closeName(true); $("#nameCancel").onclick = () => closeName(false);
+nameIn.addEventListener("keydown", e => { if (e.key === "Enter") closeName(true); if (e.key === "Escape") closeName(false); e.stopPropagation(); });
+$("#newLesson").onclick = () => askName("第" + (S.lessons.length + 1) + "节课", v => { S.lessons.push({name: v, dm: "", pages: [blank()]}); switchLesson(S.lessons.length - 1); });
+$("#renLesson").onclick = () => askName(L().name, v => { L().name = v; save(); syncToolbar(); });
+let delArmed = 0;
+$("#delLesson").onclick = () => {
+  const b = $("#delLesson");
+  if (Date.now() - delArmed < 2500){
+    delArmed = 0; b.textContent = "删除";
+    S.lessons.splice(S.cur, 1); if (!S.lessons.length) S.lessons.push({name: "第一节课", dm: "", pages: [blank()]});
+    switchLesson(Math.min(S.cur, S.lessons.length - 1)); return;
+  }
+  delArmed = Date.now(); b.textContent = "再点一次删除"; setTimeout(() => { if (delArmed && Date.now() - delArmed >= 2400){ b.textContent = "删除"; delArmed = 0; } }, 2600);
+};
+function syncToolbar(){
+  syncLessons();
+  dmSel.value = L().dm || "";
+  toggles.forEach(([sel, key]) => $(sel).classList.toggle("on", !!S[key]));
+  $("#pageNo").textContent = `${page + 1} / ${L().pages.length}`;
+}
+$("#undo").onclick = undo;
+function undo(){ if (!undoStack.length) return; L().pages[page] = JSON.parse(undoStack.pop()); save(); render(); }
+let clearArmed = 0;
+$("#clear").onclick = () => {
+  const b = $("#clear");
+  if (Date.now() - clearArmed < 2500){ snap(); L().pages[page] = blank(); save(); render(); b.textContent = "清屏"; clearArmed = 0; return; }
+  clearArmed = Date.now(); b.textContent = "再点一次清空"; setTimeout(() => { if (clearArmed && Date.now() - clearArmed >= 2400){ b.textContent = "清屏"; clearArmed = 0; } }, 2600);
+};
+$("#prev").onclick = () => { if (page > 0){ page--; undoStack = []; syncToolbar(); render(); } };
+$("#next").onclick = () => { if (page < L().pages.length - 1){ page++; undoStack = []; syncToolbar(); render(); } };
+$("#addPage").onclick = () => { L().pages.splice(page + 1, 0, blank()); page++; undoStack = []; save(); syncToolbar(); render(); };
+$("#rec").onclick = () => { document.body.classList.add("rec"); try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch(e){} setTimeout(fit, 60); };
+function exitRec(){ document.body.classList.remove("rec"); try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){} setTimeout(fit, 60); }
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("rec")) exitRec(); });
+
+// ---------- library ----------
+const TABS = {
+  "天干": () => [...GAN].map(g => ({kind: "gz", ch: g, sub: GWX[g], col: WXC[GWX[g]]})),
+  "地支": () => [...ZHI].map(z => ({kind: "gz", ch: z, sub: SEASON[z] + "·" + ZWX[z], col: WXC[ZWX[z]]})),
+  "五行": () => [..."木火土金水"].map(w => ({kind: "word", ch: w, sub: "五行", col: WXC[w]})),
+  "十神": () => SHISHEN.map(s => ({kind: "word", ch: s, sub: "十神", col: "var(--ink)"})),
+  "关系箭头": () => REL_ARROWS.map(([n, c]) => ({kind: "arrowtool", ch: n, sub: "点后在黑板拖", col: c})),
+  "排盘模板": () => [{kind: "chart", ch: "四柱", sub: "年月日时", col: "var(--ink)"}, {kind: "tier", ch: "排行榜", sub: "夯 → 拉完了", col: "var(--accent)"}],
+  "标签": () => TAGS.map(([n, c]) => ({kind: "tag", ch: n, sub: "标签", col: c})),
+  "格局盘": () => GEJU.filter(g => g.m === gjMonth).map(g => ({kind: "geju", ch: g.name, sub: g.p, col: "var(--accent)", g})),
+};
+const HINTS = {
+  "天干": "拖到黑板上。双击天干可设为日主，其他字旁边会自动标出十神。",
+  "地支": "拖到黑板上，下面自动展开藏干（大字是本气）。三个字放近了会提示三合、三会。",
+  "关系箭头": "点一个，再在黑板上按住拖出箭头，中间会写上关系。",
+  "格局盘": "甲木日主，上面切换月份，每个格局一张示例盘。拖到黑板上，放进排行榜的哪一行就排在哪一行。标「古例」的照录古书，标「示例」的是按条件排出的盘。",
+  "排盘模板": "四柱表：把干支拖进格子会自动对齐，拖表头整体移动。排行榜：五行空着，自己把天干、地支、五行、文字拖进哪一行就放在哪一行，拖表头时里面的字一起走。",
+};
+const tabsEl = $("#tabs"), palEl = $("#pal");
+let curTab = "天干";
+Object.keys(TABS).forEach(t => { const b = document.createElement("button"); b.className = "tb" + (t === curTab ? " on" : ""); b.textContent = t; b.onclick = () => { curTab = t; [...tabsEl.children].forEach(x => x.classList.toggle("on", x === b)); buildPal(); }; tabsEl.appendChild(b); });
+function buildPal(){
+  palEl.innerHTML = ""; palEl.classList.toggle("wide", ["十神","关系箭头","排盘模板","标签"].includes(curTab)); palEl.classList.toggle("list", curTab === "格局盘");
+  if (curTab === "格局盘" && GEJU_MONTHS.length > 1){
+    const bar = document.createElement("div"); bar.className = "pal-months";
+    GEJU_MONTHS.forEach(m => { const b = document.createElement("button"); b.className = "tb" + (m === gjMonth ? " on" : ""); b.textContent = "甲木 · " + m + "月"; b.onclick = () => { gjMonth = m; buildPal(); }; bar.appendChild(b); });
+    palEl.appendChild(bar);
+  }
+  TABS[curTab]().forEach(it => {
+    const d = document.createElement("div"); d.className = "pal-item" + (it.kind === "geju" ? " gj" : ""); d.tabIndex = 0;
+    d.innerHTML = it.kind === "geju" ? `<div class="gn" style="color:var(--accent)">${it.g.name}</div><div class="gp">${gjPillarsInline(it.g.p)}</div><div class="gs">${it.g.cond} · ${it.g.src.startsWith("古例") ? "古例" : "示例"}</div>`
+      : `<div class="c" style="color:${it.col}">${it.ch}</div><div class="s">${it.sub}</div>`;
+    d.addEventListener("pointerdown", e => palDown(e, it));
+    d.addEventListener("keydown", e => { if (e.key === "Enter") palDrop(it, {x: W / 2, y: H / 2}); });
+    palEl.appendChild(d);
+  });
+  if (HINTS[curTab]){ const h = document.createElement("div"); h.className = "pal-hint"; h.textContent = HINTS[curTab]; palEl.appendChild(h); }
+}
+function gjCol(ch){ return WXC[GAN.includes(ch) ? GWX[ch] : ZWX[ch]]; }
+function gjPillarsInline(p){ return p.split(" ").map(x => `<span style="color:${gjCol(x[0])}">${x[0]}</span><span style="color:${gjCol(x[1])}">${x[1]}</span>`).join(" "); }
+const ghost = $("#ghost");
+function palDown(e, it){
+  e.preventDefault();
+  if (it.kind === "arrowtool"){ setTool("arrow", it.ch); color = REL_ARROWS.find(r => r[0] === it.ch)[1]; return; }
+  let moved = false; const sx = e.clientX, sy = e.clientY;
+  ghost.textContent = it.ch; ghost.style.color = it.col.startsWith("var") ? getComputedStyle(document.documentElement).getPropertyValue(it.col.slice(4, -1)) : it.col;
+  const mv = ev => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) moved = true; if (moved){ ghost.hidden = false; ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px"; } };
+  const up = ev => {
+    removeEventListener("pointermove", mv); removeEventListener("pointerup", up); ghost.hidden = true;
+    const r = board.getBoundingClientRect();
+    if (!moved){ palDrop(it, {x: W / 2 + (Math.random() - .5) * 200, y: H / 2 + (Math.random() - .5) * 120}); return; }
+    if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) palDrop(it, toBoard(ev));
+  };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up);
+}
+function palDrop(it, p){
+  snap();
+  const P = L().pages[page];
+  if (it.kind === "chart") P.items.push({id: nid(), type: "chart", x: p.x - 300, y: p.y - 150});
+  else if (it.kind === "tier") P.items.push({id: nid(), type: "tier", x: Math.max(20, Math.min(W - TW - 20, p.x - TW / 2)), y: Math.max(50, Math.min(H - TH - 10, p.y - TH / 2))});
+  else if (it.kind === "tag") P.items.push({id: nid(), type: "tag", ch: it.ch, color: TAGS.find(t => t[0] === it.ch)[1], x: p.x, y: p.y});
+  else if (it.kind === "word") P.items.push({id: nid(), type: "word", ch: it.ch, x: p.x, y: p.y});
+  else if (it.kind === "geju") P.items.push({id: nid(), type: "geju", m: it.g.m, name: it.g.name, cond: it.g.cond, p: it.g.p, src: it.g.src, x: p.x, y: p.y});
+  else { const t = {id: nid(), type: "gz", ch: it.ch, x: p.x, y: p.y}; snapToChart(t); P.items.push(t); }
+  attachTier(P.items[P.items.length - 1]);
+  save(); render();
+}
+
+// ---------- charts ----------
+const CELLS = ["y","m","d","h"], CW = 130, CH = 130, RH = 70, HEADH = 34;
+const TIERS = [["夯","#ff8f7e"],["顶级","#ffc56b"],["人上人","#f5e98a"],["NPC","#b9c2c7"],["拉完了","#8d8f8a"]], TW = 1400, TH = 760;
+function tierAt(x, y){ return L().pages[page].items.find(i => i.type === "tier" && x > i.x && x < i.x + TW && y > i.y && y < i.y + TH); }
+function attachTier(it){
+  if (it.type === "chart" || it.type === "tier" || it.attach){ it.tier = null; return; }
+  const t = tierAt(it.x, it.y); it.tier = t ? {id: t.id, dx: it.x - t.x, dy: it.y - t.y} : null;
+}
+function tierPos(it){
+  if (!it.tier) return null;
+  const t = L().pages[page].items.find(i => i.id === it.tier.id);
+  if (!t){ it.tier = null; return null; }
+  return {x: t.x + it.tier.dx, y: t.y + it.tier.dy};
+}
+function cellCenter(chart, cell){
+  const col = CELLS.indexOf(cell[0]), row = +cell[1];
+  return {x: chart.x + RH + col * CW + CW / 2 + 2, y: chart.y + HEADH + row * CH + CH / 2 + 10};
+}
+function snapToChart(t){
+  const P = L().pages[page];
+  for (const c of P.items.filter(i => i.type === "chart")){
+    for (const k of CELLS) for (const r of [0, 1]){
+      const cc = cellCenter(c, k + r);
+      if (Math.abs(t.x - cc.x) < CW / 2 && Math.abs(t.y - cc.y) < CH / 2){
+        const isGan = GAN.includes(t.ch);
+        if ((r === 0) !== isGan) continue;
+        P.items.forEach(o => { if (o !== t && o.attach && o.attach.chart === c.id && o.attach.cell === k + r){ o.attach = null; o.x = cc.x + 40; o.y = cc.y + 150; } });
+        t.attach = {chart: c.id, cell: k + r}; return;
+      }
+    }
+  }
+  t.attach = null;
+}
+function posOf(t){
+  const tp = tierPos(t); if (tp) return tp;
+  if (t.attach){ const c = L().pages[page].items.find(i => i.id === t.attach.chart); if (c) return cellCenter(c, t.attach.cell); t.attach = null; }
+  return {x: t.x, y: t.y};
+}
+
+// ---------- render items ----------
+let selected = null;
+function render(){
+  const P = L().pages[page];
+  itemsEl.innerHTML = "";
+  for (const it of P.items){
+    let el;
+    if (it.type === "chart"){
+      el = document.createElement("div"); el.className = "chart"; el.style.left = it.x + "px"; el.style.top = it.y + "px";
+      el.innerHTML = `<div class="hd">⠿ 四柱（拖这里移动）</div><table><tr class="head"><td class="rh"></td><td>年柱</td><td>月柱</td><td>日柱</td><td>时柱</td></tr>
+        <tr><td class="rh">天干</td><td></td><td></td><td></td><td></td></tr><tr><td class="rh">地支</td><td></td><td></td><td></td><td></td></tr></table>`;
+      el.querySelector(".hd").addEventListener("pointerdown", e => dragItem(e, it));
+    } else if (it.type === "tier"){
+      el = document.createElement("div"); el.className = "tierbox"; el.style.left = it.x + "px"; el.style.top = it.y + "px"; el.style.width = TW + "px"; el.style.height = TH + "px";
+      el.innerHTML = `<div class="hd">⠿ 排行榜（拖这里移动）</div>` + TIERS.map(([n, c], i) => `<div class="trow" style="top:${i * TH / 5}px;height:${TH / 5}px"><div class="tlab" style="color:${c}${n.length > 2 ? ";font-size:38px" : ""}">${n}</div></div>`).join("");
+      el.querySelector(".hd").addEventListener("pointerdown", e => dragItem(e, it));
+    } else if (it.type === "text"){
+      el = document.createElement("div"); el.className = "text"; el.textContent = it.txt;
+      const tp = posOf(it); el.style.left = tp.x + "px"; el.style.top = tp.y + "px"; el.style.color = it.color; el.style.fontSize = (it.size || 44) + "px";
+      el.addEventListener("pointerdown", e => { if (el.isContentEditable) return; dragItem(e, it); });
+      el.addEventListener("dblclick", () => editText(el, it));
+    } else {
+      el = document.createElement("div"); el.className = "tile" + (it.type === "tag" ? " tag" : it.type === "word" ? " word" : it.type === "geju" ? " geju" : "");
+      const p = posOf(it); el.style.left = p.x + "px"; el.style.top = p.y + "px";
+      el.innerHTML = tileHTML(it);
+      if (it.type === "tag") el.style.color = it.color;
+      el.addEventListener("pointerdown", e => dragItem(e, it));
+      el.addEventListener("dblclick", () => { if (it.type === "gz" && GAN.includes(it.ch)){ L().dm = L().dm === it.ch ? "" : it.ch; save(); syncToolbar(); render(); } });
+    }
+    if (it.id === selected) el.classList.add("sel");
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.title = "删除"; x.setAttribute("aria-label", "删除");
+    x.addEventListener("pointerdown", e => e.stopPropagation());
+    x.onclick = () => removeItem(it);
+    el.appendChild(x); el.dataset.id = it.id;
+    itemsEl.appendChild(el);
+  }
+  $("#empty").hidden = !!(P.items.length || P.shapes.length);
+  drawRelations(); drawShapes();
+}
+function tileHTML(it){
+  if (it.type === "tag") return `<div class="c">${it.ch}</div>`;
+  if (it.type === "geju"){
+    const ps = it.p.split(" ");
+    return `<div class="gn">${it.name}</div><div class="gp">${ps.map(x => `<span style="color:${gjCol(x[0])}">${x[0]}</span>`).join("")}${ps.map(x => `<span style="color:${gjCol(x[1])}">${x[1]}</span>`).join("")}</div><div class="gc">${it.cond}</div><div class="gs">${it.m}月 · ${it.src}</div>`;
+  }
+  if (it.type === "word"){ const col = WXC[it.ch] || "var(--ink)"; return `<div class="c" style="color:${col}">${it.ch}</div>`; }
+  const isGan = GAN.includes(it.ch), wx = isGan ? GWX[it.ch] : ZWX[it.ch];
+  let h = `<div class="c" style="color:${WXC[wx]}">${it.ch}</div>`;
+  if (isGan){
+    if (L().dm && L().dm === it.ch && isDayMaster(it)) h += `<div class="dm">日主</div>`;
+    else if (L().dm) h += `<div class="ss">${shishen(L().dm, it.ch)}</div>`;
+  } else {
+    if (S.showHid){
+      h += `<div class="hid">` + [...HIDE[it.ch]].map((g, i) => `<span style="color:${WXC[GWX[g]]};font-size:${i ? 22 : 30}px">${g}${L().dm ? `<small>${shishen(L().dm, g)}</small>` : ""}</span>`).join("") + `</div>`;
+    }
+    if (S.showJq) h += `<div class="jq">${JQ[it.ch]}</div>`;
+  }
+  return h;
+}
+function isDayMaster(it){
+  // In a chart, only the day-pillar stem is labelled 日主; a loose tile of the same stem is labelled too.
+  if (it.attach) return it.attach.cell === "d0";
+  return true;
+}
+function removeItem(it){
+  snap(); const P = L().pages[page];
+  if (it.type === "chart") P.items.forEach(o => { if (o.attach && o.attach.chart === it.id){ const p = posOf(o); o.attach = null; o.x = p.x; o.y = p.y; } });
+  if (it.type === "tier") P.items.forEach(o => { if (o.tier && o.tier.id === it.id){ const p = posOf(o); o.tier = null; o.x = p.x; o.y = p.y; } });
+  P.items = P.items.filter(o => o !== it); if (selected === it.id) selected = null; save(); render();
+}
+function editText(el, it){
+  el.contentEditable = "true"; el.focus();
+  const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  const done = () => { el.contentEditable = "false"; const v = el.innerText.replace(/\n$/, ""); if (!v.trim()){ removeItem(it); return; } if (v !== it.txt){ snap(); it.txt = v; save(); } el.removeEventListener("blur", done); render(); };
+  el.addEventListener("blur", done);
+  el.addEventListener("keydown", e => { if (e.key === "Escape" || (e.key === "Enter" && !e.shiftKey)){ e.preventDefault(); el.blur(); } });
+}
+
+// ---------- dragging items ----------
+function dragItem(e, it){
+  if (tool === "eraser"){ removeItem(it); return; }
+  e.preventDefault(); e.stopPropagation();
+  selected = it.id;
+  const start = toBoard(e), p0 = (it.attach || it.tier) ? posOf(it) : {x: it.x, y: it.y};
+  let moved = false; snap(); const before = undoStack[undoStack.length - 1];
+  const el = itemsEl.querySelector(`[data-id="${it.id}"]`);
+  itemsEl.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); el && el.classList.add("sel");
+  const mv = ev => {
+    const p = toBoard(ev), dx = p.x - start.x, dy = p.y - start.y;
+    if (!moved && Math.hypot(dx, dy) < 3) return;
+    moved = true;
+    if (it.attach) it.attach = null;
+    if (it.tier) it.tier = null;
+    it.x = p0.x + dx; it.y = p0.y + dy;
+    if (it.type === "chart" || it.type === "tier"){ render(); } else if (el){ el.style.left = it.x + "px"; el.style.top = it.y + "px"; drawRelations(); }
+  };
+  const up = () => {
+    removeEventListener("pointermove", mv); removeEventListener("pointerup", up);
+    if (!moved){ undoStack.pop(); return; }
+    if (it.type === "gz") snapToChart(it);
+    attachTier(it);
+    save(); render();
+  };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up);
+}
+addEventListener("keydown", e => {
+  if (e.target.isContentEditable || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if (e.key === "Escape" && document.body.classList.contains("rec")){ exitRec(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){ e.preventDefault(); undo(); return; }
+  if ((e.key === "Delete" || e.key === "Backspace") && selected){ const it = L().pages[page].items.find(i => i.id === selected); if (it){ e.preventDefault(); removeItem(it); } return; }
+  const map = {v: "select", p: "pen", l: "line", a: "arrow", o: "circle", t: "text", e: "eraser"};
+  if (!e.ctrlKey && !e.metaKey && map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
+});
+
+// ---------- relations ----------
+function drawRelations(){
+  relSvg.innerHTML = "";
+  if (!S.showRel) return;
+  const P = L().pages[page];
+  const tiles = P.items.filter(i => i.type === "gz").map(t => ({t, p: posOf(t)}));
+  const related = (a, b) => (a.t.attach && b.t.attach && a.t.attach.chart === b.t.attach.chart) || Math.hypot(a.p.x - b.p.x, a.p.y - b.p.y) < NEAR;
+  const out = [];
+  for (let i = 0; i < tiles.length; i++) for (let j = i + 1; j < tiles.length; j++){
+    const A = tiles[i], B = tiles[j]; if (!related(A, B)) continue;
+    const a = A.t.ch, b = B.t.ch, ga = GAN.includes(a), gb = GAN.includes(b);
+    let lab = null, col = null;
+    if (ga && gb){
+      if (get(GAN_HE, a, b)){ lab = `${a}${b}合（化${get(GAN_HE, a, b)}）`; col = "var(--rel-he)"; }
+      else if (has(GAN_CHONG, a, b)){ lab = `${a}${b}冲`; col = "var(--rel-chong)"; }
+    } else if (!ga && !gb){
+      if (a === b && ZIXING.includes(a)){ lab = `${a}${b}自刑`; col = "var(--rel-xing)"; }
+      else if (get(LIUHE, a, b)){ lab = `${a}${b}合（${get(LIUHE, a, b)}）`; col = "var(--rel-he)"; }
+      else if (has(LIUCHONG, a, b)){ lab = `${a}${b}冲`; col = "var(--rel-chong)"; }
+      else if (has(XING2, a, b)){ lab = `${a}${b}刑`; col = "var(--rel-xing)"; }
+      else if (has(LIUHAI, a, b)){ lab = `${a}${b}害`; col = "var(--rel-hai)"; }
+    }
+    if (lab) out.push({type: "pair", A, B, lab, col});
+  }
+  const zs = tiles.filter(x => ZHI.includes(x.t.ch));
+  for (const [set, name] of [...Object.entries(SANHE).map(([k, v]) => [k, v]), ...Object.entries(SANHUI)]){
+    const pick = [...set].map(c => zs.filter(x => x.t.ch === c));
+    if (pick.some(l => !l.length)) continue;
+    // choose one tile of each char that are mutually related
+    let found = null;
+    for (const a of pick[0]) for (const b of pick[1]) for (const c of pick[2]) if (!found && related(a, b) && related(b, c) && related(a, c)) found = [a, b, c];
+    if (found) out.push({type: "trio", L: found, lab: `${set}${SANHE[set] ? "三合" : "三会"}${name}`, col: "var(--rel-ju)"});
+  }
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); relSvg.appendChild(n); return n; };
+  const chip = (x, y, text, col) => {
+    const w = text.length * 16 + 18;
+    mk("rect", {x: x - w / 2, y: y - 14, width: w, height: 28, rx: 14, fill: "rgba(20,30,25,.85)", stroke: col, "stroke-width": 1.5});
+    const t = mk("text", {x, y: y + 5, "text-anchor": "middle", fill: col, class: "relchip"}); t.textContent = text;
+  };
+  const used = [];
+  const place = (x, y) => { while (used.some(u => Math.abs(u.x - x) < 90 && Math.abs(u.y - y) < 30)) y += 32; used.push({x, y}); return y; };
+  for (const r of out){
+    if (r.type === "pair"){
+      const {A, B} = r;
+      mk("line", {x1: A.p.x, y1: A.p.y, x2: B.p.x, y2: B.p.y, stroke: r.col, "stroke-width": 2.5, "stroke-dasharray": "8 7", opacity: .8});
+      const mx = (A.p.x + B.p.x) / 2, my = place((A.p.x + B.p.x) / 2, (A.p.y + B.p.y) / 2);
+      chip(mx, my, r.lab, r.col);
+    } else {
+      const pts = r.L.map(x => x.p);
+      mk("polygon", {points: pts.map(p => `${p.x},${p.y}`).join(" "), fill: "rgba(127,227,208,.06)", stroke: r.col, "stroke-width": 2.5, "stroke-dasharray": "3 6"});
+      const cx = pts.reduce((s, p) => s + p.x, 0) / 3, cyRaw = Math.max(...pts.map(p => p.y)) + 95;
+      chip(cx, place(cx, cyRaw), r.lab, r.col);
+    }
+  }
+}
+
+// ---------- drawing ----------
+let drawing = null;
+board.addEventListener("pointerdown", e => {
+  if (e.target !== cv && e.target !== relSvg && e.target !== itemsEl && e.target !== board) return;
+  const p = toBoard(e);
+  selected = null; itemsEl.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));
+  if (tool === "select") return;
+  if (tool === "text"){
+    e.preventDefault();   // keep the browser from moving focus away from the new text box
+    snap(); const it = {id: nid(), type: "text", x: p.x, y: p.y - 28, txt: "", color, size: 44};
+    L().pages[page].items.push(it); attachTier(it); render();
+    const el = itemsEl.querySelector(`[data-id="${it.id}"]`); editText(el, it); return;
+  }
+  e.preventDefault(); board.setPointerCapture?.(e.pointerId);
+  if (tool === "eraser"){ snap(); drawing = {erase: true, changed: false}; eraseAt(p); return; }
+  snap();
+  const w = +$("#width").value;
+  if (tool === "pen") drawing = {type: "pen", color, w, pts: [[p.x, p.y]]};
+  else drawing = {type: tool, color, w: Math.max(3, w * .8), x1: p.x, y1: p.y, x2: p.x, y2: p.y, label: tool === "arrow" ? arrowLabel : null};
+});
+board.addEventListener("pointermove", e => {
+  if (!drawing) return;
+  const p = toBoard(e);
+  if (drawing.erase){ eraseAt(p); return; }
+  if (drawing.type === "pen"){ const l = drawing.pts[drawing.pts.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 1.5) drawing.pts.push([p.x, p.y]); }
+  else { drawing.x2 = p.x; drawing.y2 = p.y; }
+  drawShapes(drawing);
+});
+const endDraw = () => {
+  if (!drawing) return;
+  if (drawing.erase){ if (!drawing.changed) undoStack.pop(); drawing = null; save(); return; }
+  const d = drawing; drawing = null;
+  const tiny = d.type === "pen" ? d.pts.length < 2 : Math.hypot(d.x2 - d.x1, d.y2 - d.y1) < 6;
+  if (tiny && d.type !== "pen"){ undoStack.pop(); drawShapes(); return; }
+  if (d.type === "pen" && d.pts.length === 1) d.pts.push([d.pts[0][0] + .5, d.pts[0][1] + .5]);
+  L().pages[page].shapes.push(d); save(); drawShapes(); $("#empty").hidden = true;
+};
+board.addEventListener("pointerup", endDraw); board.addEventListener("pointercancel", endDraw);
+
+function distSeg(px, py, x1, y1, x2, y2){ const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy || 1; let t = ((px - x1) * dx + (py - y1) * dy) / l; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - x1 - t * dx, py - y1 - t * dy); }
+function hit(s, p){
+  const r = 14 + s.w;
+  if (s.type === "pen"){ for (let i = 1; i < s.pts.length; i++) if (distSeg(p.x, p.y, ...s.pts[i - 1], ...s.pts[i]) < r) return true; return false; }
+  if (s.type === "circle"){ const cx = (s.x1 + s.x2) / 2, cy = (s.y1 + s.y2) / 2, rx = Math.abs(s.x2 - s.x1) / 2 || 1, ry = Math.abs(s.y2 - s.y1) / 2 || 1; const d = Math.hypot((p.x - cx) / rx, (p.y - cy) / ry); return Math.abs(d - 1) * Math.min(rx, ry) < r; }
+  return distSeg(p.x, p.y, s.x1, s.y1, s.x2, s.y2) < r;
+}
+function eraseAt(p){ const P = L().pages[page], n = P.shapes.length; P.shapes = P.shapes.filter(s => !hit(s, p)); if (P.shapes.length !== n){ drawing.changed = true; drawShapes(); } }
+
+function chalkStroke(fn, col, w){
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.globalAlpha = .92; ctx.shadowColor = col; ctx.shadowBlur = 1.5; fn(); ctx.restore();
+}
+function drawShape(s){
+  if (s.type === "pen"){
+    chalkStroke(() => { ctx.beginPath(); ctx.moveTo(...s.pts[0]); for (let i = 1; i < s.pts.length - 1; i++){ const [x, y] = s.pts[i], [nx, ny] = s.pts[i + 1]; ctx.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2); } ctx.lineTo(...s.pts[s.pts.length - 1]); ctx.stroke(); }, s.color, s.w);
+  } else if (s.type === "line" || s.type === "arrow"){
+    chalkStroke(() => {
+      ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+      if (s.type === "arrow"){ const a = Math.atan2(s.y2 - s.y1, s.x2 - s.x1), L = 18 + s.w * 2; ctx.beginPath(); ctx.moveTo(s.x2, s.y2); ctx.lineTo(s.x2 - L * Math.cos(a - .45), s.y2 - L * Math.sin(a - .45)); ctx.moveTo(s.x2, s.y2); ctx.lineTo(s.x2 - L * Math.cos(a + .45), s.y2 - L * Math.sin(a + .45)); ctx.stroke(); }
+    }, s.color, s.w);
+    if (s.label){
+      const mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;
+      ctx.save(); ctx.font = `40px ${getComputedStyle(document.documentElement).getPropertyValue("--chalk")}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(36,57,47,.95)"; ctx.beginPath(); ctx.arc(mx, my, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = s.color; ctx.fillText(s.label, mx, my + 2); ctx.restore();
+    }
+  } else if (s.type === "circle"){
+    chalkStroke(() => { ctx.beginPath(); ctx.ellipse((s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2, Math.abs(s.x2 - s.x1) / 2, Math.abs(s.y2 - s.y1) / 2, 0, 0, Math.PI * 2); ctx.stroke(); }, s.color, s.w);
+  }
+}
+function drawShapes(live){
+  const k = cv.width / W; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
+  for (const s of L().pages[page].shapes) drawShape(s);
+  if (live && !live.erase) drawShape(live);
+}
+
+// ---------- boot ----------
+buildPal(); syncToolbar(); setTool("pen");
+requestAnimationFrame(() => { fit(); render(); });
+document.fonts && document.fonts.ready.then(() => { render(); });
+})();
+</script>
+</body></html>
