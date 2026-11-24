@@ -338,22 +338,39 @@ def main():
         P("")
         if a.months:
             P("## 十、关键年流月")
+            P("> 八字流月按**节气**换月（下表起始日＝该月节气交接日）；紫微流月按**农历月**（起始日＝初一）。两者不同步，不可混用。")
+            P(f"> 紫微流月命宫用斗君：从流年太岁宫起正月，逆数到生月（农历{abs(lu.getMonth())}月），再起子时顺数到生时（序号{hi % 12}）；流月四化用该农历月的月干（五虎遁）。")
             for yr in [int(x) for x in a.months.split(",") if x]:
-                P(f"\n### {yr}\n| 农历月 | 公历约 | 八字月柱 | 与原局/运/岁结构 | 紫微流月命宫 | 流月四化 |\n|---|---|---|---|---|---|")
                 gz_y = Solar.fromYmd(yr, 7, 1).getLunar().getYearInGanZhiByLiChun(); dy = dayun_of(yr)
-                seen = set(); dd = datetime.date(yr, 1, 20)
-                while dd < datetime.date(yr + 1, 2, 20):
-                    L = Solar.fromYmd(dd.year, dd.month, dd.day).getLunar()
-                    if L.getYear() == yr and L.getDay() == 15 and L.getMonth() not in seen:
-                        seen.add(L.getMonth())
-                        mgz = L.getMonthInGanZhiExact()
-                        its = items + ([("运", dy[0], dy[1], 4)] if dy else []) + [("岁", gz_y[0], gz_y[1], 5), ("流月", mgz[0], mgz[1], 6)]
-                        st = [r for r in scan(its) if "流月" in r[1]]
-                        m = zw.horoscope(dd.isoformat()).monthly
-                        pm = br2pal.get(tr(m.earthly_branch))
-                        P(f"| {'闰' if L.getMonth()<0 else ''}{abs(L.getMonth())} | {dd} | {mgz} | {'；'.join(r[0]+':'+r[1]+r[2] for r in st) or '—'} | "
-                          f"{tr(pm.name) if pm else ''}({tr(m.earthly_branch)}) | {' '.join(tr(x) for x in m.mutagen)} |")
+                # 八字：按节气
+                P(f"\n### {yr}（{gz_y}）八字流月\n| 月柱 | 起（交节日） | 止 | 与原局/运/岁结构 |\n|---|---|---|---|")
+                rows = []; prev = None; dd = datetime.date(yr, 1, 25)
+                while dd <= datetime.date(yr + 1, 2, 10):
+                    mg = Solar.fromYmd(dd.year, dd.month, dd.day).getLunar().getMonthInGanZhiExact()
+                    if mg != prev: rows.append([mg, dd]); prev = mg
                     dd += datetime.timedelta(days=1)
+                i0 = next(i for i, r in enumerate(rows) if r[0][1] == "寅")
+                rows = rows[i0:i0 + 13]
+                for i, (mgz, st_d) in enumerate(rows[:12]):
+                    end = rows[i + 1][1] - datetime.timedelta(days=1) if i + 1 < len(rows) else ""
+                    its = items + ([("运", dy[0], dy[1], 4)] if dy else []) + [("岁", gz_y[0], gz_y[1], 5), ("流月", mgz[0], mgz[1], 6)]
+                    st = [r for r in scan(its) if "流月" in r[1]]
+                    P(f"| {mgz} | {st_d} | {end} | {'；'.join(r[0]+':'+r[1]+r[2] for r in st) or '—'} |")
+                # 紫微：按农历月 + 斗君
+                if zw:
+                    P(f"\n### {yr} 紫微流月（农历）\n| 农历月 | 初一 | 月干支 | 流月命宫（斗君） | 流月四化（禄 权 科 忌） |\n|---|---|---|---|---|")
+                    ystem = gz_y[0]; ybr = gz_y[1]
+                    base = ZHI.index(ybr) - (abs(lu.getMonth()) - 1) + hi % 12
+                    first = {"甲": "丙", "己": "丙", "乙": "戊", "庚": "戊", "丙": "庚", "辛": "庚", "丁": "壬", "壬": "壬", "戊": "甲", "癸": "甲"}[ystem]
+                    dd = datetime.date(yr, 1, 15)
+                    while dd <= datetime.date(yr + 1, 2, 28):
+                        L = Solar.fromYmd(dd.year, dd.month, dd.day).getLunar()
+                        if L.getYear() == yr and L.getDay() == 1:
+                            n = abs(L.getMonth())
+                            br = ZHI[(base + n - 1) % 12]; pm = br2pal.get(br)
+                            mst = GAN[(GAN.index(first) + n - 1) % 10]; mbr = ZHI[(2 + n - 1) % 12]
+                            P(f"| {'闰' if L.getMonth() < 0 else ''}{n} | {dd} | {mst}{mbr} | {tr(pm.name) if pm else ''}({br}) | {SIHUA[mst]} |")
+                        dd += datetime.timedelta(days=1)
     else:
         P("## 九、紫微斗数：未安装 iztro-py，无法排盘（pip install iztro-py）")
 
