@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>八字评分 · 原局分析</title>
+<style>
+:root{--ink:#132f43;--jade:#006f69;--mist:#edf3f3;--paper:#fdfefd;--rust:#9b422e;--muted:#546976;--line:#132f4320;--song:"Songti SC","STSong","Noto Serif CJK SC",serif;--num:Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font:15px/1.7 "PingFang SC",system-ui,sans-serif}
+header,main{width:min(1160px,94%);margin:auto}
+header,nav,.spread,.points,.toolbar,.row,.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:25px 0}h1,h2,h3,p{margin:0}
+h1,h2,h3,.pillars b{font-family:var(--song);font-weight:700}
+h1{font-size:26px;letter-spacing:.1em}h2{font-size:22px}h3{font-size:19px}
+small,.muted,footer{font-size:13px;color:var(--muted)}
+a,button{color:var(--jade);cursor:pointer}a{text-underline-offset:4px}
+button,input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 13px;background:var(--paper);color:var(--ink)}
+button:hover{border-color:var(--jade)}:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+main{display:grid;grid-template-columns:282px 1fr;gap:22px;align-items:start;padding-bottom:55px}
+aside,article{border-radius:16px;background:var(--paper);box-shadow:0 5px 18px #132f4306}
+aside{position:sticky;top:16px;padding:22px}article{overflow:hidden;margin:14px 0 22px}
+fieldset{padding:0;border:0;margin:0;min-width:0}
+fieldset label{display:block;font-weight:500;margin:15px 0 4px}
+input:not([type=checkbox],[type=radio]){width:100%;min-width:0;display:block}
+input[type=checkbox]{accent-color:var(--jade)}
+label.check{font-size:13px;margin:18px 0}
+nav{background:var(--mist);border-radius:9px;padding:4px;gap:2px;margin:15px 0}
+nav button{flex:1;background:transparent;padding:6px 0;border:0;font-size:14px;color:var(--muted)}
+nav [aria-pressed=true]{background:var(--paper);color:var(--jade);box-shadow:0 2px 5px var(--line);font-weight:600}
+.primary{display:block;background:var(--jade);color:var(--paper);width:100%;margin-top:18px;font-weight:600}
+.primary:hover{background:var(--ink)}
+.link{border:none;background:none;color:var(--jade);font-size:14px;padding:4px 0}
+.quick{margin:8px 0 22px}
+#err,.down{color:var(--rust)}#err:not(:empty){margin-top:14px}
+.up{color:var(--jade)}.toolbar{flex-wrap:wrap}.toolbar button{font-size:13px;margin-left:6px;padding:6px 12px}
+#notes{padding:8px 0 0;font-size:14px}#notes p{color:var(--muted)}
+.head{padding:25px 32px;background:var(--ink);color:var(--paper);position:relative}
+.head small,.head span{color:var(--mist);opacity:.88}
+.pillars{display:flex;gap:clamp(12px,2vw,32px);text-align:center}
+.pillars b{display:block;font-size:34px;line-height:1.32}
+.pillars small{display:block;margin-bottom:6px}
+.dial{background:repeating-conic-gradient(#edf3f355 0 1deg,transparent 1deg 6deg);padding:9px;border-radius:50%;text-align:center}
+.dial div{background:var(--ink);border-radius:50%;width:127px;height:127px;display:flex;flex-direction:column;justify-content:center}
+.dial b{font:44px/1.15 var(--song);font-weight:bold}
+.meta{font-size:14px;line-height:2.1}
+.meta strong{font:700 23px var(--song)}
+.block{padding:22px 30px}
+.focus{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.focus p,.detail{font-size:14px;margin-top:6px}
+.summary{margin:0 30px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.summary p{margin:5px 0}
+.summary strong{margin-right:8px}
+.warn{color:var(--rust);padding:14px 30px 0}
+.row{padding:11px 0 6px;font-size:15px;font-weight:600}
+.row progress{flex:1;max-width:65%;height:9px;accent-color:var(--jade);border:none;background:var(--mist);border-radius:4px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--mist)}progress::-webkit-progress-value{background:var(--jade)}
+.num{font:14px var(--num)}
+.points{justify-content:start;gap:10px;padding:6px 0;align-items:baseline}
+.points .explanation{flex:1;font-size:13px;color:var(--muted)}
+.points .num{min-width:47px}
+.detail{border-bottom:1px solid var(--line);padding-bottom:9px}
+.detail:last-child{border:none;padding-bottom:0}
+footer{padding:8px 0}.tag{letter-spacing:.12em;font-size:13px;color:var(--jade)}
+@media(max-width:960px){main{grid-template-columns:245px 1fr}.head{padding:22px 18px;flex-wrap:wrap}.meta{order:3;width:100%;display:flex;justify-content:space-between;align-items:center}.meta strong{font-size:19px}.focus{grid-template-columns:1fr;gap:14px}.block{padding:20px}.summary{margin:0 20px}.dial div{width:99px;height:99px}.dial b{font-size:36px}.points{flex-wrap:wrap;gap:4px}.points .explanation{flex-basis:100%}}
+@media(max-width:740px){main{display:block}aside{position:static;margin-bottom:20px}header{padding:16px 2px}h1{font-size:22px}header small{display:none}#birth:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}#birth label{margin-top:5px}#birth .wide{grid-column:1/-1}.quick{margin-bottom:8px}.pillars{gap:13px}.pillars b{font-size:28px}.dial{padding:6px}.dial div{width:90px;height:85px}.dial b{font-size:30px}.dial small{font-size:11px}.meta{font-size:12px}.meta strong{font-size:16px}.row progress{max-width:48%}.toolbar{gap:0}.toolbar button{margin-left:3px;padding:6px 8px}.head{gap:6px}.spread{flex-wrap:wrap}.head small{font-size:12px}}
+@media print{body{background:white;font-size:12px;line-height:1.4} @page{size:A4;margin:10mm}header,aside,.toolbar button{display:none}main{display:block;width:100%}.head{print-color-adjust:exact;-webkit-print-color-adjust:exact;padding:12px 20px}.block{padding:10px 16px}.summary{margin:0 16px}.detail,.focus,.head,.summary{break-inside:avoid}article+article{break-before:page}article{box-shadow:none;overflow:visible;margin:8px 0}.focus p,.summary p{font-size:13px}.head .dial div{width:90px;height:90px}.head .dial b{font-size:30px}.detail .points .explanation{font-size:12px}.summary{padding:8px 0}.block .detail{padding-bottom:5px}.block .points{padding:3px 0}.head .meta{line-height:1.6}.detail{margin-top:0}.points{padding:2px 0}.points .explanation{flex-basis:60%}.row{padding:5px 0}.focus{grid-template-columns:1fr 1fr}.meta{width:auto;display:block;order:0}.pillars b{font-size:26px}}
+select{background:var(--paper);padding:8px;border-radius:8px;border:1px solid var(--line);font:inherit;width:100%;color:var(--ink)}
+.pairs{display:grid;grid-template-columns:2.7em repeat(2,minmax(0,1fr));align-items:center;gap:9px 7px;font-size:14px}
+.pairs small{text-align:center}
+.pairs select{min-width:0;cursor:pointer;min-height:44px;font-size:16px}
+.pairs select:disabled{cursor:default;background:#f3f6f6;color:var(--muted);opacity:.85}
+.pairs select:enabled:required:valid{background:var(--mist);font-weight:600;color:var(--jade)}
+.pairs #solarYear{grid-column:2/-1;font-size:14px;min-height:38px}
+.pairs label[for=solarYear]{font-size:13px;color:var(--muted);margin:0}
+#pickHint{display:block;margin:10px 0 0;line-height:1.6}
+#manual .pairs{margin:10px 0}
+.period{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.period legend{font-weight:600;padding:0}
+#period{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 0}
+#period label{position:relative;grid-column:span 2;cursor:pointer;margin:0}
+#period label:nth-child(n+4){grid-column:span 3;font-size:13px}
+#period span{display:block;border:1px solid var(--line);border-radius:8px;text-align:center;padding:7px 0}
+#period input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#period input:checked+span{background:var(--jade);border-color:var(--jade);color:white;font-weight:600}
+#period input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
+#period label:hover span{border-color:var(--jade)}
+@media screen{article.with-luck{display:flex;flex-direction:column}.with-luck .head{order:-3}.with-luck .warn{order:-2}.with-luck .periods{order:-1}}
+@media(max-height:900px){aside{position:static}}
+.periods{background:#edf3f370}.periods h3,.periods h4{margin:0 0 8px}
+.periods details{margin:4px 0;padding:10px 0;border-top:1px solid var(--line);break-inside:avoid}
+.periods summary{cursor:pointer;display:grid;gap:10px;grid-template-columns:2.5fr 1fr 1fr 1fr;align-items:center;font-size:14px}
+.periods summary b{font:600 18px var(--num);color:var(--jade)}
+.periods summary:hover{color:var(--jade)}.periods p{font-size:14px;margin:4px 0}.periods h4{margin-top:18px}
+.refs{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:13px;padding-top:8px}
+@media(max-width:740px){.periods summary{font-size:12px;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:4px}.periods summary small{display:block;font-size:11px}.periods summary b{font-size:16px}}
+@media print{.refs{display:none}.periods{break-before:auto}.periods details{padding:5px 0}.periods p{font-size:12px}.periods summary{font-size:13px}.periods summary b{font-size:15px}.periods h3,.periods h4,.periods>p,.periods>small{break-after:avoid}}
+.losses{margin:18px 0;border-top:1px solid var(--line);padding-top:14px}
+.deduction{font-size:14px;padding:10px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.deduction .spread{flex-wrap:wrap;gap:4px}
+.deduction p{color:var(--muted)}
+@media print{#notes{padding:0;font-size:12px}.summary p,.focus p{margin:2px 0;font-size:12px}.summary{padding:5px 0}.head{padding:8px 20px}.block{padding:7px 16px}footer{font-size:11px;padding:2px 0}.deduction,.deduction .num,.deduction small{font-size:11px}.deduction{padding:4px 0}.losses{margin:6px 0;padding-top:4px}.losses h3{break-after:avoid}.detail .row{padding:3px 0}.points{line-height:1.25}}
+summary{cursor:pointer}
+.cites{display:flex;gap:3px 12px;flex-wrap:wrap;font-size:12px;margin-top:5px}
+.cites a{text-decoration:none}
+.cites a:hover{text-decoration:underline}
+.periods summary{grid-template-columns:minmax(0,2.25fr) .85fr 1.05fr 1.05fr 1.1fr 1.2fr}
+.periods summary em{font-style:normal}.periods summary .adjust{font-weight:600}
+.periods .working{padding:12px 16px;border:1px solid var(--line);border-radius:9px;background:var(--paper);margin:10px 0 2px}
+.working>strong{font-size:17px}
+.lineitem{border-top:1px solid var(--line);padding:10px 0;margin-top:8px;font-size:14px}
+.lineitem .muted{display:block}
+.explain{margin:3px 0 8px;font-size:13px;color:var(--ink)}
+.explain summary{color:var(--jade)}
+.explain p{padding:4px 0}
+@media(max-width:740px){.periods summary{grid-template-columns:1.35fr .87fr .92fr 1fr}.periods summary span{display:grid;text-align:right}.periods .working{padding:10px}.periods h4{font-size:14px}}
+@media print{.screen{display:none}.lineitem,.working .lineitem p,.explain,.cites,.periods p{font-size:10px;line-height:1.35}.periods .working{padding:4px 10px;margin:4px 0}.lineitem{padding:2px 0;margin:2px 0}.working>strong{font-size:12px}.cites{margin-top:2px}.explain p,.explain{padding:0;margin:0}.explain summary{display:none}.points{break-inside:avoid}.periods details{margin:2px 0}.lineitem .muted{font-size:10px}.periods h4{margin:6px 0}.periods .working p{margin:1px 0}}
+summary .component em{font-weight:600}
+.periods .condition{border-left:2px solid #bd8657;padding-left:9px;color:#80442b}
+@media screen and (max-width:1080px){
+ .periods summary{grid-template-columns:1.35fr .87fr .92fr 1fr;row-gap:6px}
+ .periods summary .component{grid-row:2;display:block;text-align:left;color:var(--muted);font-size:13px}
+ .component:nth-child(3){grid-column:1/3}
+ .component:nth-child(4){grid-column:3/5}
+}
+@media print{.periods summary{grid-template-columns:2fr .85fr 1fr 1fr 1fr 1.1fr;gap:4px}.periods summary span{display:block;text-align:right}.periods summary small{display:block}.periods .condition{font-size:10px}}
+.periods summary .gross{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.periods .gross span{font-weight:600;display:inline}
+.periods .scenario{border-left:3px solid var(--jade);background:var(--mist);padding:12px 14px;margin-top:12px}
+@media print{.periods .scenario{font-size:11px;padding:4px 6px;margin-top:4px}.periods summary .gross{font-size:10px}}
+</style>
+<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V2.2</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
+<main>
+<aside>
+<h2>排盘资料</h2>
+<nav><button id="byDate" aria-pressed="true">公历时间</button><button id="byPillars" aria-pressed="false">直接选四柱</button></nav>
+<form autocomplete="off">
+<fieldset class="period">
+<legend>性别与大运 <small id="periodHint"></small></legend>
+<div id="period">
+<label><input type="radio" name="period" value="男"><span>男</span></label>
+<label><input type="radio" name="period" value="女"><span>女</span></label>
+<label><input type="radio" name="period" value="双向"><span>双向</span></label>
+<label><input type="radio" name="period" value="natal" checked><span>只算原局</span></label>
+<label><input type="radio" name="period" value="manual"><span>指定一步</span></label>
+</div>
+</fieldset>
+<fieldset id="birth">
+<div><label for="date">出生日期</label><input id="date" type="date" name="date" min="1901-01-01" max="2099-12-31" required></div>
+<div><label for="time">北京时间</label><input id="time" type="time" name="time"></div>
+<div class="wide"><label for="lon">出生地东经 <small>选填</small></label><input id="lon" name="lon" type="number" min="73" max="136" step="any" placeholder="如北京 116.40"><small>填经度可校正真太阳时。时间未知时仅展示参考三柱。</small></div>
+<label class="check wide"><input type="checkbox" name="confirmed"> 时辰已确认，跳过前后 15 分钟对照</label>
+</fieldset>
+<fieldset id="direct" disabled hidden>
+<div id="pillars" class="pairs">
+<span></span><small>天干</small><small>地支</small>
+<span>年柱</span><select id="yearGan" aria-label="年干" required></select><select id="yearZhi" aria-label="年支" required></select>
+<label for="solarYear">年份</label><select id="solarYear" name="solarYear" aria-label="立春年份"></select>
+<span>月柱</span><select id="monthGan" aria-label="月干" required></select><select id="monthZhi" aria-label="月支" required></select>
+<span>日柱</span><select id="dayGan" aria-label="日干" required></select><select id="dayZhi" aria-label="日支" required></select>
+<span>时柱</span><select id="hourGan" aria-label="时干" required></select><select id="hourZhi" aria-label="时支" required></select>
+</div>
+<small id="pickHint" role="status"></small>
+</fieldset>
+<fieldset id="manual" disabled hidden><div class="pairs"><span>大运</span><select id="luckGan" aria-label="大运天干" required></select><select id="luckZhi" aria-label="大运地支" required></select></div></fieldset>
+<button class="primary" type="submit">生成评分报告</button>
+<div id="err" role="alert"></div>
+</form>
+<div class="spread quick"><button class="link" id="demo">查看示例</button><button class="link" id="clear">清空资料</button></div>
+<p class="muted">只在本机计算，不保存资料。每步从固定原局分加减，互不累计。</p>
+</aside>
+<section id="out" aria-live="polite"></section>
+</main>
+<script>
+const el=id=>document.getElementById(id), form=document.querySelector('form'), out=el('out')
+let request=0
+function clearReport(){
+  request++
+  el('err').textContent=''
+  const msg=el('direct').disabled?'填写公历出生资料，即可查看五项分数和每笔加扣依据。':
+    '选完时支自动出分。选男或女排八步大运，选双向可同时对照两组。指定一步时请选好运柱，再点生成评分报告。'
+  out.innerHTML='<h2>等待排盘</h2><p>'+msg+'</p>'
+}
+const {cycle,years,months,hours}=PICKER_DATA
+const solarYear=el('solarYear'),hint=el('pickHint')
+const ganOrder=cycle.slice(0,10).map(p=>p[0])
+const zhiOrder=cycle.slice(0,12).map(p=>p[1])
+let dates=null, choiceRequest=0
+function fill(select,prompt,values=[],label=value=>value){
+  select.replaceChildren(new Option(prompt,'',true,true))
+  for(const value of values)select.add(new Option(label(value),value))
+  select.disabled=!values.length
+}
+// 只拆分当前合法的整柱组合，不独立生成地支，以保留交节、晚子等限制。
+function pair(id,onChange){
+  const gan=el(id+'Gan'),zhi=el(id+'Zhi')
+  let valid=[]
+  gan.onchange=()=>{
+    const matches=zhiOrder.filter(z=>valid.includes(gan.value+z))
+    fill(zhi,'地支',matches)
+    onChange()
+  }
+  zhi.onchange=onChange
+  return {
+    get value(){return gan.value&&zhi.value?gan.value+zhi.value:''},
+    get stem(){return gan.value},
+    setOptions(options=[]){
+      valid=options
+      fill(gan,'天干',ganOrder.filter(g=>valid.some(p=>p[0]===g)))
+      fill(zhi,'地支')
+    }
+  }
+}
+const year=pair('year',changeYear),month=pair('month',changeMonth)
+const day=pair('day',changeDay),hour=pair('hour',showHour),luck=pair('luck',()=>{})
+const chart=[year,month,day,hour]
+function resetChart(){
+  year.setOptions(cycle)
+  luck.setOptions(cycle)
+  changeYear()
+}
+function changeYear(){
+  fill(solarYear,year.value?'不限年份（可选）':'先选年柱',years[year.value],y=>y+' 年立春起')
+  month.setOptions(months[year.value[0]])
+  changeMonth()
+}
+async function changeMonth(){
+  const id=++choiceRequest
+  dates=null
+  day.setOptions()
+  hour.setOptions()
+  if(!year.value){
+    hint.textContent=year.stem?'请选择与'+year.stem+'相配的年支。':'从年柱开始，每柱先选天干，再选地支。'
+    return
+  }
+  if(!month.value){
+    hint.textContent=month.stem?'已按'+year.value+'年和'+month.stem+'月干筛选月支。':year.value+'年从'+months[year.stem][0]+'月起。选具体年份可进一步筛选日柱。'
+    return
+  }
+  if(!solarYear.value){
+    day.setOptions(cycle)
+    hint.textContent='同一年柱每 60 年重复一次。选定立春年份后，只列该节月实际出现的日柱。'
+    return
+  }
+  hint.textContent='正在按交节时刻筛选日柱…'
+  try{
+    const res=await fetch('/choices',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({year:solarYear.value,y:year.value,m:month.value})})
+    if(!res.ok)throw Error(await res.text())
+    const data=await res.json()
+    if(id!==choiceRequest)return
+    dates=data
+    day.setOptions(Object.keys(dates))
+    hint.textContent='按北京时间标准时交节。交节当天只列本月可选的时柱。'
+  }catch(e){
+    if(id===choiceRequest)hint.textContent='日柱加载失败，请重新选择年份或月份。'
+  }
+}
+function changeDay(){
+  const gz=day.value
+  hour.setOptions(gz?(dates?dates[gz].hours:hours[day.stem]):[])
+  if(!gz){
+    hint.textContent=day.stem?'请选择与'+day.stem+'相配的日支。':'请先选日干，再选日支。'
+    return
+  }
+  showHour()
+}
+function showHour(){
+  const all=hours[day.stem],gz=hour.value
+  const date=dates?'（'+dates[day.value].date+'）':''
+  const zi=gz===all[12]?'晚子时，保留当日日柱。':gz===all[0]?'子时，按所选日干起时。':''
+  hint.textContent=day.value+'日'+date+'，'+(gz?gz+'时。'+zi:hour.stem?'请选择对应的时支。':'请先选时干，再选时支。')
+  if(gz)autoScore()
+}
+solarYear.onchange=changeMonth
+let periodChosen=false
+form.onreset=()=>{periodChosen=false;resetChart()}
+resetChart()
+function choosePeriod(){
+  const v=form.elements.period.value
+  el('manual').hidden=el('manual').disabled=v!=='manual'
+  el('periodHint').textContent=v==='manual'?'自选干支':v==='natal'?'':v==='双向'?'男女各排八步':'自动排八步'
+}
+function autoScore(){
+  if(!el('direct').disabled && chart.every(p=>p.value) && el('manual').disabled){
+    form.requestSubmit()
+  }
+}
+el('period').onchange=()=>{periodChosen=true;choosePeriod();autoScore()}
+function resetPeriod(){
+  form.elements.period.value=el('direct').disabled?'natal':'双向'
+  choosePeriod()
+}
+function mode(direct){
+  for(const id of ['birth','direct'])el(id).disabled=el(id).hidden=(id==='birth')===direct
+  if(!periodChosen)resetPeriod()
+  el('byDate').setAttribute('aria-pressed',!direct)
+  el('byPillars').setAttribute('aria-pressed',direct)
+  clearReport()
+  autoScore()
+}
+el('byDate').onclick=()=>mode(false)
+el('byPillars').onclick=()=>mode(true)
+el('clear').onclick=()=>{form.reset();resetPeriod();clearReport()}
+form.oninput=clearReport
+const sign=n=>n>0?'+'+n:String(n)
+function focus(rows,good){
+  return '<div><h3 class="'+(good?'up':'down')+'">'+(good?'结构优势':'需要留意')+'</h3>'+
+    (rows.map(x=>'<p><strong>'+x.title+'　'+sign(x.points)+'</strong><br>'+x.meaning+'</p>').join('')||
+    '<p>'+(good?'没有触发加分项。':'本次没有扣分项，仍需复核取格和调候。')+'</p>')+'</div>'
+}
+function cite(x){
+  return '<div class="cites">'+x.refs.map(ref=>'<a target="_blank" rel="noopener" href="/book/'+ref.book+'#L'+ref.line+'">'+ref.label+' ↗</a>').join('')+'</div>'
+}
+function tone(n){return n>0?'up':n<0?'down':'muted'}
+function partScore(row,i){
+  return '<span class="component">'+(i?'运支':'运干')+' <em class="'+tone(row.points)+'">'+(row.points?sign(row.points):row.status)+'</em></span>'
+}
+function periods(r){
+  if(!r.luck)return ''
+  const timing=r.luck[0].periods[0].start?'起止日为估算。':''
+  const rows=r.luck.map(series=>'<h4>'+series.label+'</h4>'+series.periods.map(p=>{
+    const detail=p.rows.map(x=>'<div class="lineitem"><strong>'+x.title+'</strong>　<b class="'+tone(x.points)+'">'+x.status+' '+sign(x.points)+'</b>'+
+      '<p>'+x.evidence+'。</p><p>'+x.reason+'。</p>'+x.checks.map(c=>'<p class="condition">核查提示　'+c+'。</p>').join('')+'<span class="muted">项目计分　'+x.calculation+'</span>'+cite(x)+'</div>').join('')
+    const alternate=p.alternate.map(a=>'<div class="scenario"><strong>'+a.title+' · 仅供对照，不计分</strong><p>'+a.evidence+'。'+a.note+'。</p>'+cite(a)+'</div>').join('')
+    const when=p.start?p.start+' 至 '+p.end:p.order?'第 '+p.order+' 步':'指定大运'
+    return '<details'+(p.start||p.order?'':' open')+'><summary><strong>▸ '+p.gz+(p.provisional?' · 试算':'')+' <small>'+when+'</small></strong>'+
+      '<span>原局 <em>'+p.base+'</em></span>'+p.rows.map(partScore).join('')+'<span class="adjust '+tone(p.change)+'">净变动 <em>'+sign(p.change)+'</em></span><span>整盘分 <b>'+p.total.toFixed(1)+'</b></span>'+
+      '<small class="gross"><span class="'+tone(p.added)+'">加 '+p.added+'</span><span class="'+tone(-p.deducted)+'">'+(p.deducted?'扣 '+p.deducted+' · ':'')+p.magnitude+'</span>'+ (p.rows.some(x=>x.partial)?'部分待核':'')+'</small></summary>'+
+      '<div class="working"><strong>'+p.formula+'</strong>'+detail+p.notes.map(n=>'<p>'+n+'。</p>').join('')+alternate+'</div></details>'
+  }).join('')).join('')
+  return '<section class="periods block"><h3>大运入局后的整盘分'+(r.warnings.length?' · 仅供试算':'')+'</h3>'+
+    '<p>'+r.luck_context+'</p><p>每步从 '+r.score+' 分起算，运干最多 ±4.8，运支最多 ±7.2。净变动是两项之和，整盘分限 0–100。</p><p class="muted">运干、运支分别显示净额，下方列出实际加扣。轻重按实扣合计分档。待核部分暂记 0，独立的结构作用仍可计分。</p>'+
+    '<small><span class="screen">点开每步查看加扣明细。</span>分值由项目设定，干支合看参照<a href="/book/d#L4698" target="_blank">《滴天髓阐微·岁运》原注及任注 ↗</a>。'+timing+'</small>'+rows+'</section>'
+}
+const opened=[]
+window.addEventListener('beforeprint',()=>{for(const d of document.querySelectorAll('details:not([open])')){opened.push(d);d.open=true}})
+window.addEventListener('afterprint',()=>{for(const d of opened.splice(0))d.open=false})
+function report(r){
+  const pending=r.warnings.length>0
+  const deductions=r.defects.map(x=>'<div class="deduction"><div class="spread"><strong>'+x.code+'　'+x.title+'</strong>'+
+    '<span class="num '+(x.points?'down':'up')+'">'+(x.gross?'原扣 '+x.gross+' · 减免 '+x.relief+' · 实扣 '+(-x.points):'本项不扣分')+'</span></div>'+
+    '<p>'+x.evidence+'。'+x.meaning+'</p><small>'+x.calculation+' · '+x.source+'</small>'+cite(x)+'</div>').join('')
+  const pillars=r.pillars.map((p,i)=>'<div><small>'+'年月日时'[i]+'柱</small><b>'+p[0]+'<br>'+p[1]+'</b></div>').join('')
+  const dims=r.dims.map(d=>'<div class="detail"><div class="row">'+d.name+'<progress aria-label="'+d.name+'" max="'+d.limit+'" value="'+d.score+'"></progress><span class="num">'+d.score+' / '+d.limit+'</span></div>'+
+    d.rows.map(x=>'<div class="points"><span class="num '+(x.points<0?'down':x.points>0?'up':'')+'">'+x.code+' '+sign(x.points)+'</span><b>'+x.title+'</b><div class="explanation">'+x.evidence+'<details class="explain"><summary>计分条件与原文</summary><p>'+x.meaning+' '+x.calculation+'。</p>'+cite(x)+'</details></div></div>').join('')+'</div>').join('')
+  const layout=r.luck?.length?' class="with-luck"':''
+  return '<article'+layout+'><div class="head"><div class="pillars">'+pillars+'</div><div class="meta"><strong>'+r.day+'日主</strong><br><span>月令候选 · '+r.theme+'</span><br><small>'+r.label+'</small></div><div class="dial"><div><small>'+(pending?'仅试算':'原局评分')+'</small><b>'+r.score+'</b><small>'+r.band+'</small></div></div></div>'+
+    (pending?'<p class="warn">'+r.warnings.join('')+' 普通规则暂不定级。</p>':'')+
+    '<div class="block focus">'+focus(r.pros,true)+focus(r.cons,false)+'</div>'+
+    (!r.question?'':'<div class="summary"><p><strong>可能的优势</strong>'+r.gain+'</p><p><strong>可以尝试</strong>'+r.gap+'</p><p class="up"><strong>核对一下</strong>'+r.question+'</p></div>')+
+    '<div class="block"><div class="spread"><h3>原局计分</h3><span class="num">0 <span class="up">+ '+r.bonus+'</span> <span class="down">− '+(-r.penalty)+'</span> = '+r.raw_score+(r.raw_score<0?'，按 0 分显示':'')+'</span></div>'+
+    '<small>五项从零累计，共得 '+r.bonus+' 分。瑕疵另扣 '+(-r.penalty)+' 分。以下分值由项目设定，可展开核对取法与原文。</small>'+dims+
+    '<div class="losses"><h3>瑕疵与救应</h3>'+(deductions||'<p>已查规则未发现明确瑕疵，仍需复核变格与取用。</p>')+'</div>'+
+    '<p class="muted">五行权重　'+Object.entries(r.elements).map(([k,v])=>k+' '+v).join('　')+'</p><div class="refs"><a href="/book/q#L'+r.season.line+'" target="_blank">调候原文及上下文 ↗</a><a href="/book/z#L299" target="_blank">格局与救应 ↗</a><a href="/book/z#L517" target="_blank">论行运 ↗</a><a href="/book/d#L4696" target="_blank">岁运原注与任注 ↗</a><a href="/book/s#L1790" target="_blank">论大运 ↗</a><a href="/book/y#L163" target="_blank">渊海子平 ↗</a><a href="/review" target="_blank">校核说明 ↗</a><a href="/check" target="_blank">逐页对读清单 ↗</a></div></div>'+periods(r)+'</article>'
+}
+async function run(args,demo=false){
+  const id=++request
+  el('err').textContent=''
+  try{
+    const res=await fetch('/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)})
+    if(!res.ok)throw Error(await res.text())
+    const d=await res.json()
+    if(id!==request)return
+    const title=(demo?'示例报告':'本次报告')+' · V'+d.version
+    out.innerHTML='<div class="toolbar"><h2>'+title+'</h2><div><button id="copy">复制解读</button><button id="print">打印 / PDF</button></div></div><div id="notes">'+d.notes.map(n=>'<p>'+n+'</p>').join('')+'</div>'+d.reports.map(report).join('')+'<footer>'+d.disclaimer+'</footer>'
+    el('copy').onclick=async e=>{
+      const btn=e.target
+      try{await navigator.clipboard.writeText((demo?'【示例】\n':'')+d.text);btn.textContent='已复制'}
+      catch{btn.textContent='请手动复制';const area=document.createElement('textarea');area.value=d.text;out.prepend(area);area.select()}
+      setTimeout(()=>btn.textContent='复制解读',2000)
+    }
+    el('print').onclick=()=>window.print()
+    if(!demo&&matchMedia('(max-width:740px)').matches)out.scrollIntoView()
+  }catch(e){if(id===request){clearReport();el('err').textContent=e instanceof TypeError?'请重新打开本机评分工具。':e.message}}
+}
+form.onsubmit=e=>{
+  e.preventDefault()
+  const args=Object.fromEntries(new FormData(form))
+  if(!el('direct').disabled){
+    if(chart.some(p=>!p.value)){
+      el('err').textContent='请按年、月、日、时依次选完四柱。'
+      return
+    }
+    args.pillars=chart.map(p=>p.value).join(' ')
+  }
+  if(!el('manual').disabled){
+    if(!luck.value){el('err').textContent='请依次选择大运天干和地支。';return}
+    args.luck=luck.value
+  }else if(args.period!=='natal')args.gender=args.period
+  delete args.period
+  run(args)
+}
+el('demo').onclick=()=>{
+  form.reset();mode(false)
+  run({date:'1995-06-18',time:'12:30',lon:'121.47',gender:'女'},true)
+}
+window.addEventListener('hashchange',()=>mode(location.hash==='#pillars'))
+if(location.pathname==='/pillars'||location.hash==='#pillars')mode(true)
+else el('demo').click()
+</script>
+</html>

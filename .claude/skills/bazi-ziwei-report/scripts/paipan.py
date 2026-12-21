@@ -7,7 +7,9 @@
       [--now 2026] [--future 10] [--months 2029,2033] [--hour-index N]
 输出: Markdown 表格（stdout）。所有结论性解读由 Claude 在报告中完成，本脚本只做计算与机械扫描。
 """
-import argparse, datetime, math, itertools, sys
+import argparse, datetime, itertools
+from birth_time import (birth_chart, corrected_time, equation_of_time, lunar_at,
+                        nearby_jie, periods, probes, standard_times)
 
 from lunar_python import Solar
 
@@ -16,27 +18,6 @@ ZHI = "子丑寅卯辰巳午未申酉戌亥"
 GAN_WX = dict(zip(GAN, "木木火火土土金金水水"))
 ZHI_WX = dict(zip(ZHI, "水土木木土火火土金金土水"))
 POS = ["年", "月", "日", "时"]
-
-# ---------- 真太阳时 ----------
-def equation_of_time(d: datetime.date) -> float:
-    """均时差（分钟），NOAA 近似公式，误差 <1 分钟"""
-    n = d.timetuple().tm_yday
-    g = 2 * math.pi / 365 * (n - 1)
-    return 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g)
-                     - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
-
-def china_dst(dt: datetime.datetime) -> bool:
-    """1986–1991 中国夏令时（近似：4月中旬第一个周日至9月中旬第一个周日）"""
-    if not 1986 <= dt.year <= 1991:
-        return False
-    def first_sun_after(y, m, day):
-        x = datetime.date(y, m, day)
-        while x.weekday() != 6:
-            x += datetime.timedelta(days=1)
-        return x
-    start = datetime.date(1986, 5, 4) if dt.year == 1986 else first_sun_after(dt.year, 4, 10)
-    end = first_sun_after(dt.year, 9, 10)
-    return start <= dt.date() < end
 
 def hour_index(h, m):
     """紫微时辰序号: 0=早子 1=丑 ... 11=亥 12=晚子"""
@@ -165,37 +146,64 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True); ap.add_argument("--time", required=True)
     ap.add_argument("--gender", required=True, choices=["男", "女"])
-    ap.add_argument("--lon", type=float, default=120.0, help="出生地经度，缺省120（不校正）")
+    ap.add_argument("--lon", type=float, help="中国大陆出生地东经，省略按标准时")
     ap.add_argument("--now", type=int, default=datetime.date.today().year)
     ap.add_argument("--past", type=int, default=0); ap.add_argument("--future", type=int, default=10)
     ap.add_argument("--months", default="", help="逗号分隔年份，输出八字+紫微流月")
     ap.add_argument("--hour-index", type=int, default=None, help="强制紫微时辰序号(并列盘用)")
     ap.add_argument("--no-solar", action="store_true", help="不做真太阳时校正")
+    ap.add_argument("--candidates", action="store_true", help="并列前后15分钟边界及晚子时两说")
     a = ap.parse_args()
+    if a.no_solar:
+        a.lon = None
+    try:
+        clock = datetime.datetime.strptime(a.date+" "+a.time, "%Y-%m-%d %H:%M")
+        standards = standard_times(clock)
+        corrected_time(standards[0], a.lon)
+    except ValueError as exc:
+        ap.error(str(exc))
+    for index, standard in enumerate(standards):
+        seen = set()
+        for sample in probes(standard, a.lon, not a.candidates):
+            true = corrected_time(sample, a.lon)
+            for pil, sect in birth_chart(sample, true):
+                if tuple(pil) in seen or (sect == 1 and not a.candidates):
+                    continue
+                seen.add(tuple(pil))
+                label = ("回拨前" if index == 0 else "回拨后") if len(standards) > 1 else ""
+                label += "按输入时间" if sample == standard else "边界参照"
+                if true.hour == 23:
+                    label += " · " + ("23 点换日" if sect == 1 else "0 点换日")
+                render_report(a, clock, standard, sample, true, pil, sect, label)
 
-    y, mo, d = map(int, a.date.split("-")); hh, mm = map(int, a.time.split(":"))
-    clock = datetime.datetime(y, mo, d, hh, mm)
+
+def render_report(a, clock, standard, std, true, pil, sect, label):
     P = print
-    P(f"# 排盘数据（{a.date} {a.time} {a.gender}，经度 {a.lon}）\n")
-    dst = china_dst(clock)
-    std = clock - datetime.timedelta(hours=1) if dst else clock
-    lon_corr = (a.lon - 120) * 4
-    eot = equation_of_time(std.date())
-    true = std if a.no_solar else std + datetime.timedelta(minutes=lon_corr + eot)
+    P(f"# 排盘数据（{a.date} {a.time} {a.gender}，{label}）\n")
     P("## 一、时间校正")
-    P(f"| 项 | 值 |\n|---|---|\n| 钟表时间 | {clock:%Y-%m-%d %H:%M} |\n| 夏令时 | {'是，已减1小时' if dst else '否'} |"
-      f"\n| 经度时差 | {lon_corr:+.1f} 分 |\n| 均时差 | {eot:+.1f} 分 |\n| 真太阳时 | {true:%Y-%m-%d %H:%M} |")
-    tmin = true.hour * 60 + true.minute
-    edge = min((tmin - (2 * k + 1) * 60) % 1440 for k in range(12))
-    edge = min(edge, min(((2 * k + 1) * 60 - tmin) % 1440 for k in range(12)))
-    P(f"| 距时辰边界 | {edge} 分{'  ⚠ ≤15分钟，必须并列相邻时辰盘' if edge <= 15 else ''} |")
-    if true.hour == 23 or true.hour == 0:
-        P("| 子时 | ⚠ 涉及早晚子时 / 子初换日，需并列两说 |")
+    P(f"| 项 | 值 |\n|---|---|\n| 原始钟表时间 | {clock:%Y-%m-%d %H:%M} |")
+    P(f"| 夏令时 | {'是，已减1小时' if standard != clock else '否'} |")
+    P(f"| 本盘标准时（年月及起运） | {std:%Y-%m-%d %H:%M:%S} |")
+    if a.lon is not None:
+        P(f"| 东经 {a.lon:g}° 时差 | {(a.lon-120)*4:+.1f} 分 |")
+        P(f"| 均时差 | {equation_of_time(std.date()):+.1f} 分 |")
+        P(f"| 真太阳时（日时） | {true:%Y-%m-%d %H:%M:%S} |")
+    else:
+        P("| 日时柱 | 按标准时，未作经度校正 |")
+    for name, at in nearby_jie(standard):
+        P(f"| 交节边界 | {name} {at:%Y-%m-%d %H:%M:%S} 标准时，需核对出生记录 |")
+    tmin = true.hour * 60 + true.minute + true.second/60
+    edge = abs(tmin % 120 - 60)
+    P(f"| 距时辰边界 | {edge:.1f} 分{'  ⚠ ≤15分钟，需核对相邻时辰' if edge <= 15 else ''} |")
+    if true.hour == 23:
+        P("| 晚子时 | 用 --candidates 可并列换日两说 |")
     P("")
 
-    s = Solar.fromYmdHms(true.year, true.month, true.day, true.hour, true.minute, 0)
-    lu = s.getLunar(); ec = lu.getEightChar()
-    pil = [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()]
+    calendar = lunar_at(std)
+    ym = calendar.getEightChar()
+    lu = lunar_at(true)
+    ec = lu.getEightChar()
+    ec.setSect(sect)
     dm = pil[2][0]
     P("## 二、四柱")
     P(f"农历：{lu.getYearInGanZhi()}年 {lu.getMonthInChinese()}月{lu.getDayInChinese()}（{'闰月' if lu.getMonth() < 0 else '非闰月'}）\n")
@@ -205,20 +213,22 @@ def main():
     P("| 藏干 | " + " | ".join("、".join(f"{h}{shishen(dm, h)}" for h in HIDE[p[1]]) for p in pil) + " |")
     P("| 长生(阳顺阴逆) | " + " | ".join(changsheng(dm, p[1]) for p in pil) + " |")
     P("| 长生(阴阳同生死) | " + " | ".join(changsheng_same(dm, p[1]) for p in pil) + " |")
-    P("| 纳音 | " + " | ".join([ec.getYearNaYin(), ec.getMonthNaYin(), ec.getDayNaYin(), ec.getTimeNaYin()]) + " |")
-    P(f"\n命宫 {ec.getMingGong()}，身宫 {ec.getShenGong()}，胎元 {ec.getTaiYuan()}\n")
+    P("| 纳音 | " + " | ".join([ym.getYearNaYin(), ym.getMonthNaYin(), ec.getDayNaYin(), ec.getTimeNaYin()]) + " |")
+    palaces = (f"命宫 {ec.getMingGong()}，身宫 {ec.getShenGong()}"
+               if ec.getMonth() == ym.getMonth() else "校正跨节，八字命宫与身宫留待复核")
+    P(f"\n{palaces}，胎元 {ym.getTaiYuan()}\n")
 
     # 人元司令
-    jie = lu.getPrevJie(); jd = jie.getSolar()
-    jdt = datetime.datetime(jd.getYear(), jd.getMonth(), jd.getDay(), jd.getHour(), jd.getMinute())
-    days = (true - jdt).total_seconds() / 86400
+    jie = calendar.getPrevJie()
+    jdt = datetime.datetime.fromisoformat(jie.getSolar().toYmdHms())
+    days = (std - jdt).total_seconds() / 86400
     mz = pil[1][1]; acc = 0; cur = None
     for g, n in SIMING[mz]:
         acc += n
         if days < acc and cur is None: cur = g
     cur = cur or SIMING[mz][-1][0]
     P("## 三、人元司令（《三命通會·論人元司事》）")
-    P(f"前一节：{jie.getName()} {jdt:%Y-%m-%d %H:%M}；出生距节 {days:.1f} 天；月支 {mz} 分日：" +
+    P(f"前一节：{jie.getName()} {jdt:%Y-%m-%d %H:%M:%S}；出生距节 {days:.1f} 天；月支 {mz} 分日：" +
       "、".join(f"{g}{n}日" for g, n in SIMING[mz]) + f" → **{cur}（{shishen(dm, cur)}）司令**；"
       f"司令藏干{'透出' if cur in ''.join(p[0] for p in pil) else '未透'}。各版本天数有出入，报告中需并列说明。\n")
 
@@ -254,23 +264,23 @@ def main():
     P("")
 
     # 大运
-    yun = ec.getYun(1 if a.gender == "男" else 0)
+    yun = ym.getYun(int(a.gender == "男"), 2)
     P("## 七、大运")
-    P(f"起运：{yun.getStartYear()}年{yun.getStartMonth()}月{yun.getStartDay()}天后，交运日 {yun.getStartSolar().toYmd()}；"
+    P(f"起运：{yun.getStartYear()}年{yun.getStartMonth()}月{yun.getStartDay()}天{yun.getStartHour()}小时后，预计交运日 {yun.getStartSolar().toYmd()}；"
       f"{'顺' if yun.isForward() else '逆'}排\n")
     P("| 大运 | 起止公历 | 虚岁 | 干十神 | 支主气十神 | 与原局结构 |\n|---|---|---|---|---|---|")
-    dys = [x for x in yun.getDaYun() if x.getGanZhi()][:8]
-    for x in dys:
+    dys = list(periods(yun))
+    for x, start, end in dys:
         gz = x.getGanZhi()
         st = scan(items + [("运", gz[0], gz[1], 4)])
         st = [r for r in st if "运" in r[1] or r[3] == "全局"]
-        P(f"| {gz} | {x.getStartYear()}–{x.getEndYear()} | {x.getStartAge()}–{x.getEndAge()} | {shishen(dm, gz[0])} | "
+        P(f"| {gz} | {start} 至 {end} | {int(start[:4])-clock.year+1}–{int(end[:4])-clock.year+1} | {shishen(dm, gz[0])} | "
           f"{shishen(dm, HIDE[gz[1]][0])} | {'；'.join(r[0]+':'+r[1]+r[2] for r in st) or '—'} |")
     P("")
 
-    def dayun_of(year):
-        for x in dys:
-            if x.getStartYear() <= year <= x.getEndYear(): return x.getGanZhi()
+    def dayun_of(iso):
+        for x, start, end in dys:
+            if start <= iso <= end: return x.getGanZhi()
         return ""
 
     # 紫微
@@ -284,13 +294,14 @@ def main():
         zw = astro.by_solar(f"{true.year}-{true.month:02d}-{true.day:02d}", hi, a.gender, True, "zh-CN")
     # 流年
     P(f"## 八、流年（{a.now} 起未来 {a.future} 年）" if a.past == 0 else f"## 八、流年（过去{a.past}年 + 未来{a.future}年，以 {a.now} 为当前年）")
+    P("流年结构以当年 7 月 1 日为参照，交运前后请分段查上表。")
     P("| 年 | 干支 | 大运 | 干十神 | 与原局+大运的结构 | 紫微流年命宫 | 流年四化 |\n|---|---|---|---|---|---|---|")
     br2pal = {}
     if zw:
         for p in zw.palaces: br2pal[tr(p.earthly_branch)] = p
     for yr in range(a.now - a.past, a.now + a.future + 1):
         gz = Solar.fromYmd(yr, 7, 1).getLunar().getYearInGanZhiByLiChun()
-        dy = dayun_of(yr)
+        dy = dayun_of(f"{yr}-07-01")
         its = items + ([("运", dy[0], dy[1], 4)] if dy else []) + [("岁", gz[0], gz[1], 5)]
         st = [r for r in scan(its) if "岁" in r[1] or r[3] == "全局"]
         flags = []
@@ -330,19 +341,20 @@ def main():
         if a.months:
             P("## 十、关键年流月")
             for yr in [int(x) for x in a.months.split(",") if x]:
-                P(f"\n### {yr}\n| 农历月 | 公历约 | 八字月柱 | 与原局/运/岁结构 | 紫微流月命宫 | 流月四化 |\n|---|---|---|---|---|---|")
-                gz_y = Solar.fromYmd(yr, 7, 1).getLunar().getYearInGanZhiByLiChun(); dy = dayun_of(yr)
+                P(f"\n### {yr}\n| 农历月 | 十五日公历 | 当日大运 | 八字月柱 | 与原局/运/岁结构 | 紫微流月命宫 | 流月四化 |\n|---|---|---|---|---|---|---|")
                 seen = set(); dd = datetime.date(yr, 1, 20)
                 while dd < datetime.date(yr + 1, 2, 20):
                     L = Solar.fromYmd(dd.year, dd.month, dd.day).getLunar()
                     if L.getYear() == yr and L.getDay() == 15 and L.getMonth() not in seen:
                         seen.add(L.getMonth())
+                        dy = dayun_of(dd.isoformat())
+                        gz_y = L.getYearInGanZhiExact()
                         mgz = L.getMonthInGanZhiExact()
                         its = items + ([("运", dy[0], dy[1], 4)] if dy else []) + [("岁", gz_y[0], gz_y[1], 5), ("流月", mgz[0], mgz[1], 6)]
                         st = [r for r in scan(its) if "流月" in r[1]]
                         m = zw.horoscope(dd.isoformat()).monthly
                         pm = br2pal.get(tr(m.earthly_branch))
-                        P(f"| {'闰' if L.getMonth()<0 else ''}{abs(L.getMonth())} | {dd} | {mgz} | {'；'.join(r[0]+':'+r[1]+r[2] for r in st) or '—'} | "
+                        P(f"| {'闰' if L.getMonth()<0 else ''}{abs(L.getMonth())} | {dd} | {dy or "—"} | {mgz} | {'；'.join(r[0]+':'+r[1]+r[2] for r in st) or '—'} | "
                           f"{tr(pm.name) if pm else ''}({tr(m.earthly_branch)}) | {' '.join(tr(x) for x in m.mutagen)} |")
                     dd += datetime.timedelta(days=1)
     else:
