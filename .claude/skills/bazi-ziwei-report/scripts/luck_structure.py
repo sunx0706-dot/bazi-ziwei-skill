@@ -1,7 +1,8 @@
 """行运新增的结构证据。十分之一分为单位，所有分档均为项目试算。"""
-from paipan import (GAN_HE, GAN_WX, HIDE, LIUCHONG, LIUHE, LIUHAI, LIUPO,
-                    POS, SANHE, SANHUI, XING3, ZHI_WX, ZIXING, shishen)
+from paipan import (GAN_WX, HIDE, LIUCHONG, LIUHE, LIUHAI, LIUPO,
+                    POS, SANHE, SANHUI, XING3, ZIXING, shishen)
 from evidence import citations
+from transformation import period_reading
 
 ELEMENTS = "木火土金水"
 GROUPS = dict(比劫=("比肩","劫财"), 食伤=("食神","伤官"), 财星=("正财","偏财"),
@@ -205,26 +206,8 @@ def special_reading(base, gz):
         return "，".join(name+g+labels[relative(GAN_WX[g],element)] for name,g in (
             ("运干",gz[0]),("支本气",HIDE[gz[1]][0])))
     roots = [POS[i]+"支"+z for i,z in enumerate(zs) if any(GAN_WX[h]==GAN_WX[dm] for h in HIDE[z])]
-    seen = set()
-    for i in (1,3):
-        element = GAN_HE.get(frozenset((dm,stems[i])))
-        if element != ZHI_WX[zs[1]] or element in seen:
-            continue
-        seen.add(element)
-        keys = ["d3261","d3265","d3351"]
-        proof = f"{dm}与{POS[i]}干{stems[i]}相合，月支{zs[1]}同化神{element}气。"
-        proof += "、".join(roots)+"仍藏日主同类，需辨假化" if roots else "未见日主同类根，仍查印比和争合"
-        if stems.count(stems[i])>1 or stems.count(dm)>1:
-            proof += "，原局另有同干参与"
-        note = f"若化{element}成立，"+influence(element)+"。化神有余查泄，偏弱查生扶"
-        if dm=="乙" and zs[1]=="申" and stems[3]=="庚" and zs[3]=="辰":
-            keys.append("q257")
-            if gz[0] in "丙丁":
-                note += "。《穷通宝鉴》此节另忌丙丁破化，须先证实化金"
-            elif gz[0]=="戊":
-                note += "。本节另取戊为用，需辨是否过旺"
-        record("化"+element+"候选",proof,note,*keys)
-        break
+    if base.get("transform"):
+        result.append(period_reading(base["transform"],gz))
     if base["support"]<12:
         elem = max(base["elements"],key=base["elements"].get)
         check = "仍有根或印比，不直接认从" if roots or base["support"] else "未见生扶，需辨所从之神是否专一"

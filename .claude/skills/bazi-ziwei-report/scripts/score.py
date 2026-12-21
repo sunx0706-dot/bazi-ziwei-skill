@@ -4,16 +4,17 @@ import argparse
 import json
 from datetime import date, datetime, time
 from evidence import natal_evidence, source_text
+from transformation import review_transform
 from defects import BLADE, problems
 
 from birth_time import birth_chart, corrected_time, nearby_jie, probes, standard_times
 from luck import luck_text, schedules
 from month_rules import climate
 from pillar_choices import month_pillars, hour_pillars
-from paipan import (GAN, GAN_HE, GAN_WX, HIDE, SANHE, SANHUI, POS, ZHI, ZHI_WX,
+from paipan import (GAN, GAN_WX, HIDE, SANHE, SANHUI, POS, ZHI,
                     shishen)
 
-VERSION = "2.2"
+VERSION = "2.3"
 ELEMENTS = "木火土金水"
 GROUPS = ("比劫", "食伤", "财星", "官杀", "印星")
 DIMENSIONS = [
@@ -277,10 +278,9 @@ def evaluate(pillars):
     })
     if ratio < 12 or ratio > 80 or max(weights.values()) * 100 >= total * 65:
         warnings.append("力量高度集中，需先复核从格、专旺或偏枯。")
-    for i in (1, 3):
-        transform = GAN_HE.get(frozenset((stems[i], dm)))
-        if transform and ZHI_WX[month] == transform:
-            warnings.append(f"日干与{POS[i]}干相合，化神{transform}与月支同气，需复核化气条件。")
+    transform = review_transform(pillars, defects)
+    if transform:
+        warnings.append(transform["summary"])
     for d in dims:
         assert d["base"]==0 and 0<=d["score"]<=d["limit"]
     plus=sum(d["score"] for d in dims)
@@ -301,7 +301,7 @@ def evaluate(pillars):
                 theme=theme, main_theme=main_theme, partner=partner, season=season,
                 partner_pending=undecided, elements={k:v/10 for k,v in weights.items()}, support=round(ratio,2),
                 dims=dims, base=0, bonus=plus, defects=defects, penalty=minus, raw_score=raw,
-                score=score, warnings=warnings, band="待复核" if warnings else band(score),question=question)
+                score=score, transform=transform, warnings=warnings, band="待复核" if warnings else band(score),question=question)
 
 
 def analyse(*, pillars="", date_str="", time_str="", lon=None, confirmed=False, gender="", luck=""):
@@ -418,6 +418,11 @@ def markdown(data):
             lines.extend([*r["warnings"], "普通规则暂不定级，下列试算不作正式结论。"])
         lines.extend([f"**{'试算 ' if r['warnings'] else ''}{r['score']} / 100 · {r['band']}**",
                       f"原局 0 + {r['bonus']} − {-r['penalty']} = {r['raw_score']} 分。"+("低于 0 分按 0 分显示。" if r['raw_score']<0 else ""), ""])
+        if r["transform"]:
+            lines.extend(["### "+r["transform"]["title"]+"复核（不另计分）", ""])
+            for row in r["transform"]["rows"]:
+                lines.append(f"- **{row['label']}**　{row['text']}。参照{source_text(row)}。")
+            lines.append("")
         pros, cons = highlights(r)
         for title, group in [("优势", pros), ("不足", cons)]:
             lines.extend([f"### {title}", ""])

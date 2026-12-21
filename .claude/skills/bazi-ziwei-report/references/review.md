@@ -8,6 +8,16 @@ V1.0 的优点是口径固定、可复算。问题在于把一些有前提的命
 
 修订后建议把报告看成**按传统规则做的结构检查**。能证实的是某个文本如何表述、算法是否按规格执行、条件改变时结果是否可解释。文本本身不能证明人生预测有科学效力，也无法据此估出数学上最优的比例。
 
+## V2.3 化气复核与大运汇总
+
+对照上一版 751 个原局及 45,060 个运柱组合，原局分、各步实加、实扣与整盘分逐项一致。原先 31 组化气候选扩为 44 组，含甲己 8、乙庚 10、丙辛 6、丁壬 10、戊癸 10。新增 13 组中 2 组本有其他复核原因。待核原局由 196 增至 207，常规定级 544 组，中位数 61。标为试算的运柱组合为 33,162 组。分数保持不变，改动的是适用范围和解释。
+
+例如[乙丑、甲申、甲辰、己巳](ditiansui_chanwei.md#L3267)，申月本气不属土，旧版漏列。新表发现丑、辰两支本气属土且时干己透，提示复核。原文另论制化和泄气。这只是一个能检出原例的测试，不能推定其他相似盘都真化。
+
+本轮逐行对读[《三命通会》卷二](https://zh.wikisource.org/zh-hans/三命通會/卷二)第 2008–2096 行、[《穷通宝鉴》](https://zh.wikisource.org/zh-hans/窮通寶鑑)第 249–274 行、[《子平真诠》](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215749.html)第 243–255 行及[化象](https://www.guoxuemeng.com/guoxue/549008.html)、[假化](https://www.guoxuemeng.com/guoxue/549014.html)两章正文。去标题、空行、非汉字并归一繁简后，129 行中 128 行可在相应网页检出。《穷通宝鉴》[第 259 行](qiongtong_baojian.md#L259)“枯藁”网页作“枯稿”，保留底本，不用该字差异计分。
+
+另查已存的[四库本卷二](https://zh.wikisource.org/wiki/三命通會_(四庫全書本)/卷02)，[底本 2046 行](sanming_tonghui.md#L2046)“已酉丑”四库本作“巳酉丑”，月份筛查采用后者。底本 2060 行“丙午戌”四库本也见“丙午戍”，没有据此把丙自动改成寅。两种电子文本均见“喜丙丁”和“喜戊土相生”。与[七月乙木辰时条](qiongtong_baojian.md#L257)的“特忌丙丁”分列，不能将两条并成同一条件。文字核对不代表古籍各说已统一。
+
 ## V2.2 大运结构复查
 
 本轮对读《子平真诠》的[刑冲会合](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215747.html)、[正官取运](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215722.html)等十篇，以及《滴天髓阐微》的[化象](https://www.guoxuemeng.com/guoxue/549008.html)、[假化](https://www.guoxuemeng.com/guoxue/549014.html)、[形象](https://www.guoxuemeng.com/guoxue/548904.html)等八篇。重新下载各自底本标注的 18 页，去除非汉字后，411 条非空正文行均在对应网页中检出。此项核对同源文本的一致性，不证明传本无误或数值有效。

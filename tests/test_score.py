@@ -190,8 +190,8 @@ class Scores(unittest.TestCase):
         data = analyse(pillars="乙亥壬午庚辰壬午",gender="女")
         periods = data["reports"][0]["luck"][0]["periods"]
         self.assertEqual([r["points"] for r in periods[0]["rows"]],[-4.8,7.2])
-        self.assertIn("| -4.8 | +7.2 | +2.4 |",markdown(data))
-        self.assertIn("| 待核 | 未触发 | 0 |",markdown(data))
+        self.assertIn("| -4.8 | +7.2 | 7.2 | 4.8 | +2.4 |",markdown(data))
+        self.assertIn("| 待核 | 未触发 | 0 | 0 | 0 |",markdown(data))
         self.assertIn("牵动月令", periods[5]["rows"][1]["reason"])
         self.assertTrue(periods[5]["rows"][1]["partial"])
 
@@ -245,6 +245,48 @@ class Scores(unittest.TestCase):
             self.assertEqual(step["total"],ordinary["total"])
             self.assertFalse(ordinary["alternate"])
         self.assertFalse(luck_score(one("戊辰丙辰戊戌丙辰"),"丁酉")["alternate"])
+
+    def test_transform_review(self):
+        for chart, expected in [
+            ("乙丑甲申甲辰己巳","甲己化土"),  # 《化象》3267，月令不同
+            ("丙戌戊戌癸巳壬戌","戊癸化火"),  # 《化象》3291
+            ("壬寅乙巳庚寅丙子","乙庚化金"),  # 四库本的巳月
+            ("己卯丁卯壬午甲辰","丁壬化木"),
+            ("乙亥丙戌辛丑戊子","丙辛化水"),
+        ]:
+            with self.subTest(chart=chart):
+                base = one(chart)
+                self.assertEqual(base["transform"]["title"],expected)
+                self.assertIsNone(base["question"])
+                self.assertEqual(base["band"],"待复核")
+                self.assertIn(expected,markdown(analyse(pillars=chart)))
+                self.assertEqual(luck_score(base,"壬午")["total"],
+                                 luck_score(dict(base,transform=None),"壬午")["total"])
+        self.assertIsNone(one("乙亥壬午庚辰壬午")["transform"])  # 年日隔位
+
+    def test_conflicting_fire_sources(self):
+        base = one("甲申壬申乙巳庚辰")
+        self.assertTrue(base["transform"]["exact"])
+        self.assertIn("时支辰藏乙",base["transform"]["rows"][2]["text"])
+        for gz in ("丙辰","丁丑"):
+            view = luck_score(base,gz)["alternate"][0]
+            self.assertIn(gz[0]+"透干",view["note"])
+            self.assertIn("不据此另扣",view["note"])
+            self.assertTrue({("q",257),("s",2048)} <= {(v["book"],v["line"]) for v in view["refs"]})
+        self.assertIn("戌冲时支辰",luck_score(base,"庚戌")["alternate"][0]["note"])
+        other = one("壬寅乙巳庚寅丙子")
+        self.assertNotIn("此例忌火",luck_score(other,"丙辰")["alternate"][0]["note"])
+
+    def test_period_recap(self):
+        from luck import series_summary
+        data=analyse(pillars="乙亥壬午庚辰壬午",gender="双向")
+        for s in data["reports"][0]["luck"]:
+            self.assertIn(s["summary"],markdown(data))
+            self.assertIn("实加 | 实扣",markdown(data))
+        steps=[dict(change=1,delta=1,deducted=2),dict(change=-2,delta=0,deducted=2),
+               dict(change=-3,delta=-3,deducted=3),dict(change=0,delta=0,deducted=0)]
+        self.assertIn("有 3 步实扣，1 步低于原局，1 步的扣分被加分抵消",series_summary(steps))
+        self.assertIn("上下限",series_summary(steps))
 
     def test_auto_manual_consistency(self):
         args=dict(date_str="1995-06-18",time_str="12:30",lon=121.47)
@@ -339,9 +381,9 @@ class Scores(unittest.TestCase):
             counts[result["band"]] += 1
             if not result["warnings"]:
                 totals.append(result["score"])
-        self.assertEqual(len(totals), 555)
+        self.assertEqual(len(totals), 544)
         self.assertEqual(median(totals),61)
-        self.assertEqual(counts["待复核"],196)
+        self.assertEqual(counts["待复核"],207)
         self.assertEqual(counts["配对待核"],119)
         print(f"去重后 {sum(counts.values())} 组，{dict(counts)}，常规样本中位数 {median(totals)}")
 

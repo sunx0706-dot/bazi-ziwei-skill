@@ -127,8 +127,17 @@ summary .component em{font-weight:600}
 .periods .gross span{font-weight:600;display:inline}
 .periods .scenario{border-left:3px solid var(--jade);background:var(--mist);padding:12px 14px;margin-top:12px}
 @media print{.periods .scenario{font-size:11px;padding:4px 6px;margin-top:4px}.periods summary .gross{font-size:10px}}
+.review{margin:0 24px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:10px 15px;font-size:14px}
+.review summary{font-weight:600;color:var(--jade)}
+.review .item{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);break-inside:avoid}
+.review .item p{margin:3px 0}
+.review .item:last-child strong{color:var(--rust)}
+.periods .recap{color:var(--jade);font-weight:600;margin:5px 0 10px}
+@media screen{.with-luck .review{order:-2}}
+@media(max-width:740px){.review{margin:0 12px 10px;padding:9px 12px}}
+@media print{.review{margin:6px 16px;padding:5px 8px;font-size:11px}.review summary,.recap{break-after:avoid}.review .item{margin-top:4px;padding-top:4px}.review .cites{font-size:10px}}
 </style>
-<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V2.2</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
+<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V2.3</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
 <main>
 <aside>
 <h2>排盘资料</h2>
@@ -315,10 +324,15 @@ function tone(n){return n>0?'up':n<0?'down':'muted'}
 function partScore(row,i){
   return '<span class="component">'+(i?'运支':'运干')+' <em class="'+tone(row.points)+'">'+(row.points?sign(row.points):row.status)+'</em></span>'
 }
+function transformReview(t){
+  if(!t)return ''
+  return '<details class="review"><summary>'+t.title+'怎么判断？查看'+t.rows.length+'项依据与疑点</summary>'+
+    t.rows.map(x=>'<div class="item"><strong>'+x.label+'</strong><p>'+x.text+'。</p>'+cite(x)+'</div>').join('')+'</details>'
+}
 function periods(r){
   if(!r.luck)return ''
   const timing=r.luck[0].periods[0].start?'起止日为估算。':''
-  const rows=r.luck.map(series=>'<h4>'+series.label+'</h4>'+series.periods.map(p=>{
+  const rows=r.luck.map(series=>'<h4>'+series.label+'</h4>'+(series.summary?'<p class="recap">'+series.summary+'</p>':'')+series.periods.map(p=>{
     const detail=p.rows.map(x=>'<div class="lineitem"><strong>'+x.title+'</strong>　<b class="'+tone(x.points)+'">'+x.status+' '+sign(x.points)+'</b>'+
       '<p>'+x.evidence+'。</p><p>'+x.reason+'。</p>'+x.checks.map(c=>'<p class="condition">核查提示　'+c+'。</p>').join('')+'<span class="muted">项目计分　'+x.calculation+'</span>'+cite(x)+'</div>').join('')
     const alternate=p.alternate.map(a=>'<div class="scenario"><strong>'+a.title+' · 仅供对照，不计分</strong><p>'+a.evidence+'。'+a.note+'。</p>'+cite(a)+'</div>').join('')
@@ -345,7 +359,7 @@ function report(r){
     d.rows.map(x=>'<div class="points"><span class="num '+(x.points<0?'down':x.points>0?'up':'')+'">'+x.code+' '+sign(x.points)+'</span><b>'+x.title+'</b><div class="explanation">'+x.evidence+'<details class="explain"><summary>计分条件与原文</summary><p>'+x.meaning+' '+x.calculation+'。</p>'+cite(x)+'</details></div></div>').join('')+'</div>').join('')
   const layout=r.luck?.length?' class="with-luck"':''
   return '<article'+layout+'><div class="head"><div class="pillars">'+pillars+'</div><div class="meta"><strong>'+r.day+'日主</strong><br><span>月令候选 · '+r.theme+'</span><br><small>'+r.label+'</small></div><div class="dial"><div><small>'+(pending?'仅试算':'原局评分')+'</small><b>'+r.score+'</b><small>'+r.band+'</small></div></div></div>'+
-    (pending?'<p class="warn">'+r.warnings.join('')+' 普通规则暂不定级。</p>':'')+
+    (pending?'<p class="warn">'+r.warnings.join('')+(r.transform?'':' 普通规则暂不定级。')+'</p>':'')+transformReview(r.transform)+
     '<div class="block focus">'+focus(r.pros,true)+focus(r.cons,false)+'</div>'+
     (!r.question?'':'<div class="summary"><p><strong>可能的优势</strong>'+r.gain+'</p><p><strong>可以尝试</strong>'+r.gap+'</p><p class="up"><strong>核对一下</strong>'+r.question+'</p></div>')+
     '<div class="block"><div class="spread"><h3>原局计分</h3><span class="num">0 <span class="up">+ '+r.bonus+'</span> <span class="down">− '+(-r.penalty)+'</span> = '+r.raw_score+(r.raw_score<0?'，按 0 分显示':'')+'</span></div>'+

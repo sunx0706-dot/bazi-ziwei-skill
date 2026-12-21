@@ -102,7 +102,9 @@ def branch_contacts(zs, z):
         if z == other and z in ZIXING:
             kinds.append("自刑")
         if kinds:
-            contacts.append(f"运支{z}与{POS[i]}支{other}见{'、'.join(kinds)}")
+            old = z in zs and (z != other or zs.count(z) > 1)
+            contacts.append(f"运支{z}与{POS[i]}支{other}见{'、'.join(kinds)}"
+                            + ("（原局已有该关系，不重复计分）" if old else ""))
         hold |= pair in LIUCHONG
     for table, name in ((SANHE,"三合"),(SANHUI,"三会"),(XING3,"三刑")):
         for tri in table:
@@ -280,6 +282,10 @@ def luck_score(base, gz):
                  "中等扣分" if deducted<=3.6 else "较重扣分" if deducted<=6 else "重扣")
     change = round(added-deducted,1)
     alternate = special_reading(base,gz)
+    if deducted and change >= 0:
+        notes.append(f"本步实扣 {deducted:g} 分，实加 {added:g} 分，抵消后"+(f"仍加 {change:g} 分" if change else "净变动为 0"))
+    if not deducted and any(row["pending"] or row["partial"] for row in rows):
+        notes.append("本步有待核作用，实扣为 0 只表示已入账的项目没有扣分")
     start = base["score"]
     raw = round(start+change,1)
     total = combined(start,change)
@@ -290,6 +296,18 @@ def luck_score(base, gz):
     return dict(gz=gz, base=start, rows=rows, change=change, raw_total=raw, total=total, delta=actual,
                 formula=formula, notes=notes, added=added, deducted=deducted, magnitude=magnitude, alternate=alternate,
                 provisional=bool(base["warnings"]) or any(x["pending"] or x["partial"] for x in rows))
+
+
+def series_summary(periods):
+    charged = sum(p["deducted"] > 0 for p in periods)
+    lower = sum(p["delta"] < 0 for p in periods)
+    offset = sum(p["deducted"] > 0 and p["change"] >= 0 for p in periods)
+    text = f"{len(periods)} 步中有 {charged} 步实扣，{lower} 步低于原局"
+    if offset:
+        text += f"，{offset} 步的扣分被加分抵消"
+    if any(p["delta"] != p["change"] for p in periods):
+        text += "。有分数触及上下限，低于原局的步数按显示分统计"
+    return text+"。"
 
 
 def schedules(base, standard, gender="", manual=""):
@@ -323,7 +341,7 @@ def schedules(base, standard, gender="", manual=""):
             for dy, start, end in dated_periods(yun):
                 periods.append(dict(luck_score(base, dy.getGanZhi()), start=start, end=end))
         label = f"{sex} · {'顺排' if forward else '逆排'} · {timing}"
-        result.append(dict(label=label,periods=periods))
+        result.append(dict(label=label,periods=periods,summary=series_summary(periods)))
     return result
 
 
@@ -331,9 +349,8 @@ def luck_context(r):
     stems = [p[0] for p in r["pillars"]]
     shown = "、".join(POS[i]+"干"+g+"为"+shishen(stems[2],g) for i,g in enumerate(stems) if i != 2)
     extra = ""
-    if stems[2]=="乙" and r["pillars"][1][1]=="申" and r["pillars"][3]=="庚辰":
-        extra = ("乙日申月庚辰时还需核乙庚合化。辰中藏乙，需辨根气与化神强弱。"
-                 "本表只试算普通格，未另算化金。参照《穷通宝鉴》253–257 行及《滴天髓阐微》3261、3351 行。")
+    if r.get("transform"):
+        extra = "下表按普通格加扣。"+r["transform"]["title"]+"的取法仅供对照。"
     return f"原局 {r['score']} 分。{r['day']}日主，{r['theme']}候选取{r['partner']}，印比 {r['support']:g}%。{shown}。"+extra
 
 
@@ -354,9 +371,9 @@ def luck_text(r):
     if r["warnings"]:
         lines.append("原局待复核，所有大运仅作试算。")
     for series in r["luck"]:
-        lines.extend(["", "#### "+series["label"], "",
-                      "| 时段 | 大运 | 原局 | 运干 | 运支 | 净加减 | 整盘分 |",
-                      "|---|---|---:|---:|---:|---:|---:|"])
+        lines.extend(["", "#### "+series["label"], "", *([series["summary"], ""] if series.get("summary") else []),
+                      "| 时段 | 大运 | 原局 | 运干 | 运支 | 实加 | 实扣 | 净加减 | 整盘分 |",
+                      "|---|---|---:|---:|---:|---:|---:|---:|---:|"])
         details = []
         for p in series["periods"]:
             if "start" in p:
@@ -368,7 +385,7 @@ def luck_text(r):
             label = p["gz"]+("（试算）" if p["provisional"] else "")
             stem, branch = p["rows"]
             net = f"{p['change']:+g}" if p["change"] else "0"
-            lines.append(f"| {when} | {label} | {p['base']} | {point_label(stem)} | {point_label(branch)} | {net} | **{p['total']:.1f}** |")
+            lines.append(f"| {when} | {label} | {p['base']} | {point_label(stem)} | {point_label(branch)} | {p['added']:g} | {p['deducted']:g} | {net} | **{p['total']:.1f}** |")
             details.extend(["",f"**{label}　{p['formula']}**　合计加 {p['added']:g}，扣 {p['deducted']:g}（{p['magnitude']}）。",""])
             for row in p["rows"]:
                 details.append(f"- {row['title']} · {row['status']}。{row['evidence']}。{row['reason']}。{row['calculation']}。参照{source_text(row)}。")

@@ -145,6 +145,11 @@ class Audit(unittest.TestCase):
         for p in self.groups:
             r = evaluate(p)
             old = deepcopy(r)
+            if r["transform"]:
+                self.assertTrue(r["warnings"])
+                for item in r["transform"]["rows"]:
+                    self.assertTrue(item["text"] and item["refs"])
+                    refs.update((ref["book"],ref["line"]) for ref in item["refs"])
             for row in r["defects"]+[x for d in r["dims"] for x in d["rows"]]:
                 self.assertTrue(row["calculation"])
                 refs.update((ref["book"],ref["line"]) for ref in row["refs"])
