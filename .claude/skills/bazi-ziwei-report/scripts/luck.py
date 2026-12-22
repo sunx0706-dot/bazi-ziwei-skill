@@ -1,4 +1,5 @@
 """固定原局，按每步运干、运支的新增作用计算变化。内部以十分之一分记账。"""
+from period_patterns import special_rows, transition
 from birth_time import lunar_at, periods as dated_periods
 from defects import BLADE
 from luck_structure import branch_evidence, special_reading, stem_evidence
@@ -129,6 +130,8 @@ def luck_score(base, gz):
     notes = []
     if contacts:
         notes.append("。".join(contacts)+"。同一作用不重复计分")
+    if "special" in base:
+        return _finish(base,gz,special_rows(base,gz,(STEM_LIMIT,BRANCH_LIMIT)),notes)
     if base["warnings"]:
         notes.append("本步沿用原局的普通格取法")
     for branch, g, cap in ((False,gz[0],STEM_LIMIT),(True,HIDE[gz[1]][0],BRANCH_LIMIT)):
@@ -279,6 +282,11 @@ def luck_score(base, gz):
         rows.append(dict(title=title,points=points,evidence=evidence,reason="。".join(reasons+holds),
                          status=status,pending=unresolved and not ledger,partial=partial,ledger=ledger,
                          checks=checks,calculation=calc,refs=citations(*refs)))
+    return _finish(base,gz,rows,notes,pattern_effect(base,shishen(dm,gz[0]),shown))
+
+
+def _finish(base,gz,rows,notes,pattern_signal=None):
+    change_state = transition(base,gz,rows,pattern_signal)
     if rows[0]["points"]*rows[1]["points"] < 0:
         notes.append("运干与运支作用相反，按各自分值相抵，合看整步大运")
     items = [a["points"] for x in rows for a in x["ledger"]]
@@ -304,7 +312,9 @@ def luck_score(base, gz):
     conclusion = f"{gz}运{direction}。{breakdown}。"
     if raw != total:
         conclusion += f"净变动 {change:+g} 分，显示分限于 0 至 100。"
-    return dict(gz=gz, conclusion=conclusion, base=start, rows=rows, change=change, raw_total=raw, total=total, delta=actual,
+    conclusion += (f"{change_state['event']}（{change_state['before']} → {change_state['after']}）。"
+                   f"{change_state['reason']}。")
+    return dict(gz=gz, structure=change_state, conclusion=conclusion, base=start, rows=rows, change=change, raw_total=raw, total=total, delta=actual,
                 formula=formula, notes=notes, added=added, deducted=deducted, magnitude=magnitude, alternate=alternate,
                 provisional=bool(base["warnings"]) or any(x["pending"] or x["partial"] for x in rows))
 
@@ -360,6 +370,8 @@ def luck_context(r):
     stems = [p[0] for p in r["pillars"]]
     shown = "、".join(POS[i]+"干"+g+"为"+shishen(stems[2],g) for i,g in enumerate(stems) if i != 2)
     extra = ""
+    if "special" in r:
+        return f"原局 {r['score']} 分。{r['pattern']}取{r['partner']}，按专格喜忌分别计运干、运支。"
     if r.get("transform"):
         extra = "下表按普通格加扣。"+r["transform"]["title"]+"的取法仅供对照。"
     return f"原局 {r['score']} 分。{r['day']}日主，{r['theme']}取{r['partner']}，印比 {r['support']:g}%。{shown}。"+extra
@@ -397,7 +409,7 @@ def luck_text(r):
             stem, branch = p["rows"]
             net = f"{p['change']:+g}" if p["change"] else "0"
             lines.append(f"| {when} | {label} | {p['base']} | {point_label(stem)} | {point_label(branch)} | {p['added']:g} | {p['deducted']:g} | {net} | **{p['total']:.1f}** |")
-            details.extend(["",p["conclusion"],"",f"**{label}　{p['formula']}**　合计加 {p['added']:g}，扣 {p['deducted']:g}（{p['magnitude']}）。",""])
+            details.extend(["",p["conclusion"]+"参照"+source_text(p["structure"])+"。","",f"**{label}　{p['formula']}**　合计加 {p['added']:g}，扣 {p['deducted']:g}（{p['magnitude']}）。",""])
             for row in p["rows"]:
                 details.append(f"- {row['title']} · {row['status']}。{row['evidence']}。{row['reason']}。{row['calculation']}。参照{source_text(row)}。")
                 details.extend("  - 判定依据　"+c+"。" for c in row["checks"])

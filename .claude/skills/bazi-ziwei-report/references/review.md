@@ -8,6 +8,17 @@ V1.0 的优点是口径固定、可复算。问题在于把一些有前提的命
 
 修订后建议把报告看成**按传统规则做的结构检查**。能证实的是某个文本如何表述、算法是否按规格执行、条件改变时结果是否可解释。文本本身不能证明人生预测有科学效力，也无法据此估出数学上最优的比例。
 
+## V3.0 取格、专格与行运校核
+
+本轮对照仓库底本与十个在线章节。去除标题、链接及非汉字后，逐行查找正文，240 行全部在对应网页检出。这里核实的是转录内容，网页和底本可能同源。数值、门槛与分档均属[本项目的解释](scoring.md)，没有用人物身份或成就校准。
+
+- 《子平真诠》对读[成败救应](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215745.html)、[用神变化](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215744.html)、[格局高低](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215742.html)、[行运成格变格](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215728.html)。[第 340 行](ziping_zhenquan.md#L340)区分官逢伤取印与财生官，支持分别核对配合。成格、变格和净增减不能简单等同。
+- 《滴天髓阐微》对读[形象](https://www.guoxuemeng.com/guoxue/548904.html)、[从象](https://www.guoxuemeng.com/guoxue/549006.html)、[化象](https://www.guoxuemeng.com/guoxue/549008.html)、[假从](https://www.guoxuemeng.com/guoxue/549011.html)、[假化](https://www.guoxuemeng.com/guoxue/549014.html)、[顺局](https://www.guoxuemeng.com/guoxue/549017.html)。[第 3394 行](ditiansui_chanwei.md#L3394)明确从儿重月建食伤与财星承接。用[曲直原例](ditiansui_chanwei.md#L842)及[从儿原例](ditiansui_chanwei.md#L3396)检验分流。
+
+以 V2.4 为基准。751 组有效原局中 296 组分数上升、384 组下降、71 组不变，中位数从 60 到 61。729 组普通格、14 组从儿、8 组专旺。从财、从杀和化气没有符合本版严格条件的库内样例，另以合成干支测试正反条件，不能据此推断识别准确率。配对未通过的 119 组不参与分布。
+
+原局中成格 320、未成格 221、成中有败 108、破格无救 72、破格有救 17、败中有成 13。每局分别配六十甲子，合计 45,060 次。3,076 次净变动与旧版不同。补格 2,228、破格 1,109、破格有救 486、救格 434、变格 403、受损 2,052，余为守格或延续原判。穷举干支用于检查记账、原局不变和边界，实际排运按性别与月柱另排。
+
 ## V2.4 盘面结论与计分差异
 
 本次以月令藏干和干支动静为问题线索，调整四正月 A1、伤官只藏时的 P01、甲木午未月 D1。依据与项目推导分列于[评分标准](scoring.md)。[论伤官](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215713.html)同时讨论生财、佩印、财印配合和化伤为财等不同前提。官伤冲突有缓解和完全解除须分别表述。程序不读取姓名或社会成就。

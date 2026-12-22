@@ -5,15 +5,19 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1] / ".claude/skills/bazi-ziwei-report"
 sys.path.insert(0, str(BASE / "scripts"))
-from score import analyse, markdown
+from score import analyse, markdown, _ordinary
 
 
 def report(pillars):
     return analyse(pillars=pillars)["reports"][0]
 
 
-def issue(pillars, code):
-    row, = [x for x in report(pillars)["defects"] if x["code"]==code]
+def issue(pillars, code, path=None):
+    # 某些旧盘在新选择器下改取他格，仍单测原路径上的减免。
+    r = report(pillars)
+    if path:
+        r = _ordinary(r["pillars"], *path)
+    row, = [x for x in r["defects"] if x["code"]==code]
     return row
 
 
@@ -31,7 +35,7 @@ class Defects(unittest.TestCase):
             x=issue(p,"P02")
             self.assertEqual((x["gross"],x["relief"],x["points"]),(7,7,0))
         self.assertEqual(issue("戊申甲子庚午丁丑","P01")["points"],0)
-        self.assertEqual(issue("甲申壬申乙巳戊寅","P05")["points"],0)
+        self.assertEqual(issue("甲申壬申乙巳戊寅","P05",("壬","中余气透干"))["points"],0)
         self.assertFalse(any(x["code"]=="G2" and x["points"] for x in report("癸酉戊午庚寅丁丑")["defects"]))
 
     def test_same_conflict_not_charged_twice(self):
@@ -50,7 +54,8 @@ class Defects(unittest.TestCase):
                  "E4":"庚寅甲申己巳己巳","G1":"丁巳丁未壬申癸卯","G2":"癸未戊午辛卯癸巳"}
         for code,p in cases.items():
             with self.subTest(code=code):
-                self.assertLess(issue(p,code)["points"],0)
+                path = {"P09":("戊","月令本气","食神"),"G2":("丁","月令本气","印星")}.get(code)
+                self.assertLess(issue(p,code,path)["points"],0)
 
     def test_month_anchors(self):
         # 午藏丁己，月令无透干时与另三正相同。己透仍取中气。
@@ -69,7 +74,7 @@ class Defects(unittest.TestCase):
         self.assertIn("按伤官",other["conclusion"])
         light = issue("辛亥甲午甲申甲子","P01")
         self.assertEqual((light["gross"],light["relief"],light["points"]),(9,4,-5))
-        full = issue("辛亥甲午甲戌丙寅","P01")
+        full = issue("辛亥甲午甲戌丙寅","P01",("丁","月令本气","财星"))
         self.assertEqual((full["relief"],full["points"]),(0,-9))
         self.assertIn("寅午戌",full["evidence"])
         shown = issue("辛亥甲午甲申丁卯","P01")
@@ -91,9 +96,9 @@ class Defects(unittest.TestCase):
         self.assertNotRegex(text,"待核|待复核|另查|须查|还要看|需看|需核|可以这样问")
 
     def test_floor_and_audit_trail(self):
-        data=analyse(pillars="丙子甲午辛亥辛卯")
+        data=analyse(pillars="己卯丁卯壬午癸卯")
         r=data["reports"][0]
-        self.assertEqual((r["raw_score"],r["score"]),(-1,0))
+        self.assertEqual((r["raw_score"],r["score"]),(-2,0))
         self.assertIn("低于 0 分按 0 分显示",markdown(data))
         for row in r["defects"]:
             self.assertIn(row["code"]+" "+row["title"],markdown(data))
@@ -101,8 +106,8 @@ class Defects(unittest.TestCase):
     def test_zero_start_and_separate_period(self):
         data=analyse(pillars="乙亥壬午庚辰壬午",luck="乙酉")
         r=data["reports"][0]
-        self.assertIn("原局 0 + 76 − 4 = 72",markdown(data))
+        self.assertIn("原局 0 + 75 − 4 = 71",markdown(data))
         self.assertEqual(r["base"],0)
-        self.assertEqual(r["luck"][0]["periods"][0]["total"],79.2)
+        self.assertEqual(r["luck"][0]["periods"][0]["total"],78.2)
         self.assertEqual([d["limit"] for d in r["dims"]],[35,25,20,10,10])
         self.assertNotIn("基准 60",markdown(data))

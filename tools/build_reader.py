@@ -38,7 +38,7 @@ td,th{padding:8px;border:1px solid #cedddd;vertical-align:top}th{background:#edf
 p{margin:.7em 0}.result{display:block;border-bottom:1px solid #d1dcdc;padding:12px 0;text-decoration:none}
 @media(max-width:780px){main{display:block;padding:12px}aside{position:static;max-height:none}nav{display:grid;grid-template-columns:repeat(3,1fr);font-size:13px}nav a:nth-child(6){border:none;margin:0;padding:3px 10px}header{margin:0}article{padding:22px 14px}h1{font-size:23px}form{display:flex;gap:6px;margin-top:6px}button{width:100px;flex-shrink:0}input{min-width:0}}
 </style>
-<main><aside><header>五书对读</header><nav></nav><form><input aria-label="五书原文检索" placeholder="如 伤官见官" required><button>搜五书</button></form><select aria-label="跳到篇章" hidden></select><small>V2.4　按仓库原字查找<br>点行号可定位原段</small></aside><article></article></main>
+<main><aside><header>五书对读</header><nav></nav><form><input aria-label="五书原文检索" placeholder="如 伤官见官" required><button>搜五书</button></form><select aria-label="跳到篇章" hidden></select><small>V3.0　按仓库原字查找<br>点行号可定位原段</small></aside><article></article></main>
 <script>
 const data=CONTENTS,nav=document.querySelector('nav'),view=document.querySelector('article'),sel=document.querySelector('select')
 function item(t,s,cls=''){let a=document.createElement(t);a.textContent=s;a.className=cls;return a}

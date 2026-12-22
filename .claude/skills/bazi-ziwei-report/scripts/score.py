@@ -3,7 +3,7 @@
 import argparse
 import json
 from datetime import date, datetime, time
-from evidence import natal_evidence, source_text
+from evidence import citations, natal_evidence, source_text
 from transformation import review_transform
 from defects import BLADE, problems
 
@@ -14,7 +14,10 @@ from pillar_choices import month_pillars, hour_pillars
 from paipan import (GAN, GAN_WX, HIDE, SANHE, SANHUI, POS, ZHI,
                     shishen)
 
-VERSION = "2.4"
+from patterns import describe, monthly_choices, ordinary_quality, ordinary_key
+from special_patterns import special_candidates
+
+VERSION = "3.0"
 ELEMENTS = "木火土金水"
 GROUPS = ("比劫", "食伤", "财星", "官杀", "印星")
 DIMENSIONS = [
@@ -61,8 +64,61 @@ def band(n):
             return label
 
 
+def tier(r):
+    """层次综合既有证据，独立于百分制，不因命名再次奖惩。"""
+    q = r["quality"]
+    if not q["ready"] or q["state"]=="破格无救":
+        return "条件不全或主线破损"
+    if q["effect"]<=1 or q["state"]=="破格有救":
+        return "有势但发挥受限"
+    if q["state"]=="成中有败":
+        return "成局带忌"
+    if q["effect"]==3 and q["focus"]>=(20 if "special" in r else 2):
+        return "有情有力"
+    return "有配合，力量有限"
+
+
 def evaluate(pillars):
     validate(pillars)
+    choices = []
+    for pivot, origin in monthly_choices(pillars).items():
+        first = _ordinary(pillars, pivot, origin)
+        choices.append(first)
+        for name in first["options"]:
+            if name != first["partner"]:
+                choices.append(_ordinary(pillars, pivot, origin, name))
+    choices.sort(key=ordinary_key, reverse=True)
+    best = choices[0]
+    special, rejected = special_candidates(best)
+    result = special[0] if special else best
+    candidates = []
+    for r in special + choices:
+        item = describe(r)
+        item["deductions"] = [dict(code=d["code"],title=d["title"],points=d["points"],
+                                   relief=d["relief"],severity=d["severity"]) for d in r["defects"]]
+        item["selected"] = r is result
+        if r is result:
+            item["decision"] = "采用"
+        elif special:
+            item["decision"] = "专格优先，其他取法不叠计"
+        else:
+            labels = ("月令依据","配合有无","有效接应","受制程度","格局损伤","配合等级",
+                      "本格取用条件","生克路径","同证据固定次序","月藏次序","同局透干次序")
+            diff = next(label for label,x,y in zip(labels,ordinary_key(best),ordinary_key(r)) if x!=y)
+            item["decision"] = diff+"比较居后"
+        candidates.append(item)
+    result["candidates"] = candidates + rejected
+    result["quality"]["tier"] = tier(result)
+    q = result["quality"]
+    result["selection"] = ("专格符合独立条件，单独计分。" if special else
+                           "先比较月令依据，再按配合、发挥、受制等条件择取，同证据按固定次序裁定。")
+    result["conclusion"] = (f"{result['pattern']}，判为{q['state']}（{q['tier']}）。{q['reason']}。"
+                            +result["basis"]+"。"+result["conclusion"])
+    result["band"] = band(result["score"])
+    return result
+
+
+def _ordinary(pillars, pivot, origin, chosen=None):
     stems, branches = map(list, zip(*pillars))
     dm, month = stems[2], branches[1]
     wx = GAN_WX[dm]
@@ -110,20 +166,14 @@ def evaluate(pillars):
     main_theme = shishen(dm, main)
     warnings = []
     exposed = [g for g in HIDE[month] if g in [v for _, v in shown]]
-    pivot = exposed[0] if exposed else main
     theme = shishen(dm, pivot)
-    if len(exposed) > 1:
-        warnings.append(f"月支多干并透（{'、'.join(exposed)}），取藏干顺序在前的{pivot}，其余不另立格。")
-    for triple, element in SANHE.items():
-        if month in triple and set(triple) <= set(branches) and element != GAN_WX[pivot]:
-            warnings.append(f"月支参与{triple}三合，有换格条件，本表保留月令取法。")
-    for tri, element in SANHUI.items():
-        if month in tri and set(tri)<=set(branches) and element!=GAN_WX[pivot]:
-            warnings.append(f"月支参与{tri}三会，有换格条件，本表保留月令取法。")
+    grouped = "齐见透" in origin
     where = "、".join(p for p,g in shown if g == pivot)
-    if main in exposed:
+    if grouped:
+        clarity, title = 15,origin
+    elif pivot==main and pivot in exposed:
         clarity, title = 15,"月令本气透干"
-    elif exposed:
+    elif pivot in exposed:
         clarity, title = 12,"月令中余气透干"
     elif month in "子午卯酉":
         clarity, title = 9,"四正月取本气"
@@ -151,11 +201,8 @@ def evaluate(pillars):
     elif theme=="伤官":
         options = ("印星",) if ratio<28 else ("财星",) if ratio>55 else options
         why = "按承载和财印力量选取配合"
-    partner = max(options,key=lambda name:power(name)[0])
+    partner = chosen or options[0]
     level, evidence = power(partner)
-    tied = [name for name in options if power(name)[0]==level] if level else []
-    if len(tied)>1:
-        warnings.append(f"{'、'.join(tied)}同为 {level} 级，按表内顺序取{partner}。分数依赖此取法。")
     points = (0,7,14,20)[level]
     undecided = theme=="七杀" and (28<=ratio<40 or (partner=="食神" and
                     any(matches(g,n) for _,g in shown for n in ("印星","财星"))))
@@ -189,7 +236,7 @@ def evaluate(pillars):
     # A2 只测存在与根气，C 检查有位置依据的实际生克方向。每种关系至多一次。
     active=[(i,POS[i]+"干"+stems[i],stems[i]) for i in (0,1,3)]
     active += [(i,POS[i]+"支"+z+"藏"+HIDE[z][0],HIDE[z][0]) for i,z in enumerate(branches)]
-    if pivot!=main:
+    if pivot!=main and pivot in HIDE[month]:
         active.append((1,"月支"+month+"藏"+pivot,pivot))
     routes=ROUTES.get(theme,())
     if theme=="七杀":
@@ -201,13 +248,15 @@ def evaluate(pillars):
         routes=(("比劫","食伤","生"),("食伤","财星","生"))
     elif blade:
         routes=(("官杀","劫财","制"),("财星","官杀","生"))
-    links,far=[],[]
+    links,far,linked_roles,relations=[],[],[],[]
     for left,right,verb in routes:
         pairs=[(abs(i-j),a,b) for i,a,g in active if matches(g,left)
                for j,b,h in active if matches(h,right) and a!=b]
         if pairs:
             distance,a,target=min(pairs)
             if distance<=1:
+                relations.append(left+verb+right)
+                linked_roles.append((left,right))
                 links.append(a+" "+verb+" "+target)
             else:
                 far.append(a+"与"+target+"隔柱")
@@ -225,13 +274,13 @@ def evaluate(pillars):
     for role in (theme,partner):
         positions=sorted({i for _,g,i,_ in hidden if matches(g,role)})
         supports.append((role,positions))
-    add(4,"E1",sum(5 for _,indices in supports if len(indices)>=2),"关键十神多支承托",
+    add(4,"E1",sum(2 for _,indices in supports if len(indices)>=2),"关键十神多支承托",
         "，".join(role+"见"+("、".join(POS[i]+branches[i] for i in indices) or "零处支藏") for role,indices in supports),
-        "每项至少两支才计 5 分。")
+        "每项至少两支才计 2 分。")
     defects=problems(stems,branches,pivot,partner,ratio,season,matches,power)
 
     raw_partner = (0,7,14,20)[level]
-    rank = "、".join(f"{n} {power(n)[0]} 级" for n in options)
+    rank = "、".join(f"{n} {power(n)[0]} 级" for n in sorted(options))
     cap = f"，因承载或配合限制，{raw_partner} 分封顶为 {points} 分" if points < raw_partner else ""
     root_locations = "、".join(p for p,g,i,_ in hidden if i != 1 and g == pivot)
     paths = "、".join(a+v+b for a,b,v in routes)
@@ -241,16 +290,22 @@ def evaluate(pillars):
         side_rule = "28%–55% 内，有根且克泄耗至少二级取 13，次查印与克泄耗均达二级取 7，余 0"
     natal_evidence(dims, defects, season, {
         "A1": ("旁证为"+root_locations+"。" if root_locations else "") +
-              f"本气透 15，中余气透 12，子午卯酉未透 9，另支同藏 7，余 0。本局取 {clarity}",
-        "A2": f"比较{rank}，同级取先列者。按 0–3 级取 0、7、14、20，本局 {level} 级{cap}",
+              f"完整方局透干或本气透 15，中余气透 12，子午卯酉未透 9，另支同藏 7，余 0。本局取 {clarity}",
+        "A2": f"比较{rank}，各条独立试算。按 0–3 级取 0、7、14、20，本局 {level} 级{cap}",
         "B1": f"本气根 12，仅中余气根 7，无根 0。本局取 {(0,7,12)[root_level]}",
         "B2": f"{side_rule}。本局取 {b}",
         "C1": f"查{paths}。同柱或邻柱共 {len(links)} 种，最多两种，{min(2,len(links))} × 10 = {10*min(2,len(links))}",
         "D1": ("原文有分段或变例，计 0" if season["hold"] else
                f"透且有根 10，透无根 7，支藏 4，未见 0。本局取 {season['points']}"),
-        "E1": "每项至少两支才得 5 分。" + "，".join(
-            f"{name} {len(indices)} 支得 {5 if len(indices)>=2 else 0}" for name,indices in supports)
+        "E1": "每项至少两支才得 2 分。" + "，".join(
+            f"{name} {len(indices)} 支得 {2 if len(indices)>=2 else 0}" for name,indices in supports)
     })
+    quality = ordinary_quality(partner,level,dims,defects,supports,weights,pivot,branches,linked_roles)
+    advantage = "、".join(relations) if relations else "配合缺少相邻路径"
+    if quality["damage"]>=2 and relations:
+        advantage += "，但所用配合受制"
+    basis = (f"{advantage}。{pivot}{GAN_WX[pivot]}一类占 {quality['concentration']:g}%，{quality['strength']}，"
+             f"主线得 {quality['focus']}/3。{partner}{level}级，{quality['use']}，发挥得 {quality['effect']}/3")
     if ratio < 12 or ratio > 80 or max(weights.values()) * 100 >= total * 65:
         warnings.append("力量高度集中。普通格计分，不另按从格或专旺加扣。")
     transform = review_transform(pillars, defects)
@@ -289,7 +344,9 @@ def evaluate(pillars):
         finding += f"调候取{season['primary']}，{season['state']}，得 {season['points']} 分。"
     if raw<0:
         finding += "扣后低于零，显示 0 分。"
-    return dict(version=VERSION, conclusion=finding, gain=None, gap=None, pillars=list(pillars), day=dm+wx,
+    return dict(pattern=pattern,pivot=pivot,kind="普通格",quality=quality,origin=origin+"取"+pivot,
+                basis=basis,paths=links,options=sorted(options),pattern_refs=citations("z312","z340","z305","z348"),
+                version=VERSION, conclusion=finding, gain=None, gap=None, pillars=list(pillars), day=dm+wx,
                 theme=theme, main_theme=main_theme, partner=partner, season=season,
                 partner_pending=undecided, elements={k:v/10 for k,v in weights.items()}, support=round(ratio,2),
                 dims=dims, base=0, bonus=plus, defects=defects, penalty=minus, raw_score=raw,
@@ -411,6 +468,13 @@ def markdown(data):
         lines.extend([f"**{'试算 ' if r['warnings'] else ''}{r['score']} / 100 · {r['band']}**",
                       f"原局 0 + {r['bonus']} − {-r['penalty']} = {r['raw_score']} 分。"+("低于 0 分按 0 分显示。" if r['raw_score']<0 else ""), ""])
         lines.extend(["### 本盘结论", "", r["conclusion"], ""])
+        lines.extend(["### 取格比较", "", r["selection"], ""])
+        for c in r["candidates"]:
+            value = f" · {c['score']} 分" if c['score'] is not None else ""
+            if not c["selected"] and c.get("deductions"):
+                value += " · 实扣 " + str(-sum(x["points"] for x in c["deductions"]))
+            lines.append(f"- **{c['name']} · {c['state']}{value}**　{c['decision']}。{c['evidence']}。参照{source_text(c)}。")
+        lines.append("")
         if r["transform"]:
             lines.extend(["### "+r["transform"]["title"]+"取舍（不另计分）", ""])
             for row in r["transform"]["rows"]:
@@ -436,11 +500,14 @@ def markdown(data):
         if r["defects"]:
             lines.extend(["| 规则 | 原扣 | 减免 | 实扣 | 依据 |","|---|---:|---:|---:|---|"])
             for x in r["defects"]:
-                lines.append(f"| {x['code']} {x['title']} | {x['gross']} | {x['relief']} | {-x['points']} | {x['evidence']}。{x['meaning']} {x['calculation']}。{x['source']} |")
+                lines.append(f"| {x['code']} {x['title']} （{x['severity_before']} → {x['severity']}） | {x['gross']} | {x['relief']} | {-x['points']} | {x['evidence']}。{x['meaning']} {x['calculation']}。{x['source']} |")
         else:
             lines.append("本局未触发瑕疵规则，实扣 0 分。")
         lines.extend(["", "五行权重　" + "　".join(f"{k} {v:g}" for k,v in r["elements"].items())])
         lines.extend(luck_text(r))
+        if "special" in r:
+            lines.extend(["", "专格按所列原文和项目阈值独立计分，普通格调候、承载与扣分不叠加。"])
+            continue
         lines.extend(["", f"取用参照《子平真诠》第七至十二章，调候参照《穷通宝鉴》第{r['season']['line']}行及同节上下文。分值均为项目推导。"])
     return "\n".join(lines + ["", DISCLAIMER, ""])
 

@@ -148,6 +148,8 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
         hit("P04","财生七杀",9,"七杀","财星","财转生杀，牵制财或食伤生财的路径。",("食神","印星"))
     if (seal and ratio<=55) or (partner=="印星" and visible("印星")):
         hit("P05","财星制印",8,"财星","印星","财星制印，削弱印星的生扶作用。",("比劫","官杀"))
+    elif officer and ratio<40 and visible("印星"):
+        hit("P05","财制辅助印星",4,"财星","印星","正官取财仍需印星生扶。印非主配合，按辅助受制计。",("比劫","官杀"))
     if seal and ratio>55 and power("印星")[0]>=2:
         hit("P06","印重又见杀生",6,"七杀","印星","印比偏重，杀再生印，增加日主一方的力量。",("食神",))
     if theme=="食神":

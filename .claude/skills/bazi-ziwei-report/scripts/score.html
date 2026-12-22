@@ -131,7 +131,7 @@ summary .component em{font-weight:600}
 .review summary{font-weight:600;color:var(--jade)}
 .review .item{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);break-inside:avoid}
 .review .item p{margin:3px 0}
-.review .item:last-child strong{color:var(--rust)}
+.review:not(.comparison) .item:last-child strong{color:var(--rust)}.comparison .item:first-of-type strong{color:var(--jade)}
 .periods .recap{color:var(--jade);font-weight:600;margin:5px 0 10px}
 @media screen{.with-luck .review{order:-2}}
 @media(max-width:740px){.review{margin:0 12px 10px;padding:9px 12px}}
@@ -143,7 +143,7 @@ summary .component em{font-weight:600}
 @media(max-width:740px){.verdict{padding:14px 20px}}
 @media print{.verdict{padding:6px 16px}.warn{padding:5px 16px}.focus p{font-size:11px}}
 </style>
-<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V2.4</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
+<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V3.0</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
 <main>
 <aside>
 <h2>排盘资料</h2>
@@ -330,6 +330,16 @@ function tone(n){return n>0?'up':n<0?'down':'muted'}
 function partScore(row,i){
   return '<span class="component">'+(i?'运支':'运干')+' <em class="'+tone(row.points)+'">'+(row.points?sign(row.points):row.status)+'</em></span>'
 }
+function comparison(r){
+  const cards=r.candidates.map(c=>{
+    const cost=c.deductions?.filter(d=>d.points<0).map(d=>d.title+' '+d.points).join('、')
+    const value=c.score==null?'':' · '+c.score+' 分'
+    return '<div class="item"><strong>'+c.name+' · '+c.state+value+'</strong>　'+c.decision+
+      '<p>'+c.evidence+'。</p>'+(cost?'<p class="down">'+cost+'</p>':'')+cite(c)+'</div>'
+  }).join('')
+  return '<details class="review comparison"><summary>取格比较 · '+r.pattern+' · '+r.quality.tier+
+    '</summary><p>'+r.selection+' 仅采用一条，其他取法不加到原局。</p>'+cards+'</details>'
+}
 function transformReview(t){
   if(!t)return ''
   return '<details class="review"><summary>'+t.title+'未取用 · '+t.rows.length+' 项依据</summary>'+
@@ -345,8 +355,8 @@ function periods(r){
     const when=p.start?p.start+' 至 '+p.end:p.order?'第 '+p.order+' 步':'指定大运'
     return '<details'+(p.start||p.order?'':' open')+'><summary><strong>▸ '+p.gz+(p.provisional?' · 试算':'')+' <small>'+when+'</small></strong>'+
       '<span>原局 <em>'+p.base+'</em></span>'+p.rows.map(partScore).join('')+'<span class="adjust '+tone(p.change)+'">净变动 <em>'+sign(p.change)+'</em></span><span>整盘分 <b>'+p.total.toFixed(1)+'</b></span>'+
-      '<small class="gross"><span class="'+tone(p.added)+'">加 '+p.added+'</span><span class="'+tone(-p.deducted)+'">'+(p.deducted?'扣 '+p.deducted+' · ':'')+p.magnitude+'</span>'+ (p.rows.some(x=>x.partial)?'仅计部分作用':'')+'</small></summary>'+
-      '<div class="working"><p class="decision">'+p.conclusion+'</p><strong>'+p.formula+'</strong>'+detail+p.notes.map(n=>'<p>'+n+'。</p>').join('')+alternate+'</div></details>'
+      '<small class="gross"><strong>'+p.structure.event+' </strong><span class="'+tone(p.added)+'">加 '+p.added+'</span><span class="'+tone(-p.deducted)+'">'+(p.deducted?'扣 '+p.deducted+' · ':'')+p.magnitude+'</span>'+ (p.rows.some(x=>x.partial)?'仅计部分作用':'')+'</small></summary>'+
+      '<div class="working"><p class="decision">'+p.conclusion+'</p>'+cite(p.structure)+'<strong>'+p.formula+'</strong>'+detail+p.notes.map(n=>'<p>'+n+'。</p>').join('')+alternate+'</div></details>'
   }).join('')).join('')
   return '<section class="periods block"><h3>大运入局后的整盘分'+(r.warnings.length?' · 仅供试算':'')+'</h3>'+
     '<p>'+r.luck_context+'</p><p>每步从 '+r.score+' 分起算，运干最多 ±4.8，运支最多 ±7.2。净变动是两项之和，整盘分限 0–100。</p><p class="muted">运干、运支分别显示净额，下方列出实际加扣。轻重按实扣合计分档。条件冲突的部分计 0，独立成立的作用另计。</p>'+
@@ -359,14 +369,14 @@ function report(r){
   const pending=r.warnings.length>0
   const deductions=r.defects.map(x=>'<div class="deduction"><div class="spread"><strong>'+x.code+'　'+x.title+'</strong>'+
     '<span class="num '+(x.points?'down':'up')+'">'+(x.gross?'原扣 '+x.gross+' · 减免 '+x.relief+' · 实扣 '+(-x.points):'本项不扣分')+'</span></div>'+
-    '<p>'+x.evidence+'。'+x.meaning+'</p><small>'+x.calculation+' · '+x.source+'</small>'+cite(x)+'</div>').join('')
+    '<p>'+x.severity_before+' → '+x.severity+'。'+x.evidence+'。'+x.meaning+'</p><small>'+x.calculation+' · '+x.source+'</small>'+cite(x)+'</div>').join('')
   const pillars=r.pillars.map((p,i)=>'<div><small>'+'年月日时'[i]+'柱</small><b>'+p[0]+'<br>'+p[1]+'</b></div>').join('')
   const dims=r.dims.map(d=>'<div class="detail"><div class="row">'+d.name+'<progress aria-label="'+d.name+'" max="'+d.limit+'" value="'+d.score+'"></progress><span class="num">'+d.score+' / '+d.limit+'</span></div>'+
     d.rows.map(x=>'<div class="points"><span class="num '+(x.points<0?'down':x.points>0?'up':'')+'">'+x.code+' '+sign(x.points)+'</span><b>'+x.title+'</b><div class="explanation">'+x.evidence+'<details class="explain"><summary>计分条件与原文</summary><p>'+x.meaning+' '+x.calculation+'。</p>'+cite(x)+'</details></div></div>').join('')+'</div>').join('')
   const layout=r.luck?.length?' class="with-luck"':''
-  return '<article'+layout+'><div class="head"><div class="pillars">'+pillars+'</div><div class="meta"><strong>'+r.day+'日主</strong><br><span>本局取格 · '+r.theme+'</span><br><small>'+r.label+'</small></div><div class="dial"><div><small>'+(pending?'原局试算':'原局评分')+'</small><b>'+r.score+'</b><small>'+r.band+'</small></div></div></div>'+
+  return '<article'+layout+'><div class="head"><div class="pillars">'+pillars+'</div><div class="meta"><strong>'+r.day+'日主</strong><br><span>本局取格 · '+r.pattern+'</span><br><small>'+r.label+'</small></div><div class="dial"><div><small>'+(pending?'原局试算':'原局评分')+'</small><b>'+r.score+'</b><small>'+r.band+'</small></div></div></div>'+
     '<section class="verdict"><h3>本盘结论</h3><p>'+r.conclusion+'</p></section>'+
-    (pending?'<p class="warn">'+r.warnings.join('')+'</p>':'')+transformReview(r.transform)+
+    (pending?'<p class="warn">'+r.warnings.join('')+'</p>':'')+comparison(r)+transformReview(r.transform)+
     '<div class="block focus">'+focus(r.pros,true)+focus(r.cons,false)+'</div>'+
     '<div class="block"><div class="spread"><h3>原局计分</h3><span class="num">0 <span class="up">+ '+r.bonus+'</span> <span class="down">− '+(-r.penalty)+'</span> = '+r.raw_score+(r.raw_score<0?'，按 0 分显示':'')+'</span></div>'+
     '<small>五项从零累计，共得 '+r.bonus+' 分。瑕疵另扣 '+(-r.penalty)+' 分。以下分值由项目设定，可展开核对取法与原文。</small>'+dims+

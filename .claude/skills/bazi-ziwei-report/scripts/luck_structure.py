@@ -29,9 +29,9 @@ def stem_evidence(base, stems, role, shown, damage, combined, rooted):
         amount, code = 24, "Y2"
         reason = "官遇伤官，唯一明印在原局 P05 已受制。按印星仍有部分制伤作用处理，按半档计新增牵制"
         refs = ["z525","z393","z621"]
-    elif role in GROUPS["财星"] and base["partner"] == "印星" and compromised and weak:
+    elif role in GROUPS["财星"] and compromised and weak:
         amount, code = 24, "Y3"
-        reason = "正官取印，唯一明印已受财制，印比不足 28%。运财再透可生官也可损印，仅计新增压力"
+        reason = "正官局唯一明印已受财制，印比不足 28%。运财再透可生官也可损印，仅计新增压力"
         refs = ["z615","z634","z393"]
     else:
         return None
