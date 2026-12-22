@@ -17,13 +17,13 @@ INDEX = {
     "癸": "2040辛庚丙 2044庚辛 2064丙辛甲* 2094辛庚 2098庚辛* 2104庚辛* 2120丁甲 2140辛丙 2155辛 2173庚辛* 2190丙 2200丙",
 }
 NOTES = {
-    "乙午":"上下半月有别，另看金水多寡", "乙酉":"秋分前后取法不同",
-    "乙申":"另读第255行，癸透丙藏庚少可不用己", "乙丑":"本底本缺明确十二月专条",
-    "丁午":"须辨火局、水透和丁壬合", "丁子":"须先辨从杀条件，兼看第883行",
+    "乙午":"上下半月有别，金水多寡影响取法", "乙酉":"秋分前后取法不同",
+    "乙申":"第255行，癸透丙藏庚少可不用己", "乙丑":"本底本缺明确十二月专条",
+    "丁午":"火局、水透和丁壬合影响取法", "丁子":"第883行另有从杀取法",
     "丙亥":"木、水、火旺分别有不同取法", "癸辰":"清明、谷雨分段", "癸未":"上下半月另论",
-    "庚午":"壬优先，癸次之，另查戊己制水和火局", "庚未":"支会土局时另查第1424行",
-    "甲午":"另读第91行，木盛、庚盛先后有别", "甲未":"另读第91行，木盛、庚盛先后有别",
-    "庚巳":"另读第1410至1412行，支成金局另论", "丁巳":"另查癸水伤丁与壬水制丙",
+    "庚午":"壬优先，癸次之，戊己制水与火局另论", "庚未":"第1424行另论支会土局",
+    "甲午":"第91行，木盛、庚盛先后有别", "甲未":"第91行，木盛、庚盛先后有别",
+    "庚巳":"第1410至1412行，支成金局另论", "丁巳":"癸水伤丁与壬水制丙有别",
 }
 
 
@@ -55,25 +55,37 @@ def climate(dm, month, stems, branches, hide, elements):
         hold = True
     if dm+month == "庚未":
         if {"丁","癸"} <= set(visible):
-            hold, notes = True, "丁癸并透，须辨第1422行所说的癸伤丁"
+            hold, notes = True, "丁癸并透，癸伤丁单列为 D3"
         if set("辰戌丑未") <= set(branches):
-            hold, notes = True, "四库齐见，须核第1424行土局甲先丁后是否适用"
+            hold, notes = True, "四库齐见，第1424行另有土局甲先丁后的取法"
     if dm+month == "庚巳" and set("巳酉丑") <= set(branches):
         hold = True
     if dm+month == "丁巳" and "癸" in visible:
         hold = True
-    if dm+month in ("甲午", "甲未") and (
-            sum(g in "甲乙" for g in hidden+''.join(visible)) >= 3 or visible.count("庚") >= 2):
-        hold = True
+    if dm+month in ("甲午", "甲未"):
+        wood_count = sum(g in "甲乙" for g in hidden+"".join(visible))
+        wood_main = any(hide[z][0] in "甲乙" for z in branches)
+        if visible.count("庚") >= 2 or (wood_count>=3 and wood_main):
+            hold = True
+            notes = ("两庚以上透干" if visible.count("庚")>=2 else "木见三处以上且有本气根")+"，第91行另有取法"
+        elif wood_count>=3:
+            notes = "木虽多见，四支无木本气根，本表不按木盛换用"
+        else:
+            notes = "按第85行常法取用"
+    # 列明实际位置。支藏不等同透干，即使有分歧也展示本盘证据。
+    def location(g):
+        places = ["年月日时"[i]+"干"+v for i,v in enumerate(stems) if i!=2 and g==v]
+        if not places:
+            places = ["年月日时"[i]+"支"+z+"藏"+g for i,z in enumerate(branches) if g in hide[z]]
+        return "、".join(places) or g+"未见"
+    detail = "、".join(location(g) for g in targets)
+    if notes:
+        detail += "。"+notes
     if hold:
         change = 0
-        detail = (notes or "季节合论、并用或另有前提") + "，本项留待复核"
+        detail += "。原文有分段或并用条件，不按单一用神加扣"
     else:
         change = {"透且有同类根":10, "透而无根":7, "支藏":4, "未见":0}[state]
-        detail = f"先查{primary}，{state}"
-        if targets[1:]:
-            detail += "，另查" + "、".join(g + ("透" if g in visible else "藏" if g in hidden else "未见") for g in targets[1:])
-        if notes:
-            detail += "。" + notes
+        detail += f"。取{primary}，{state}，得 {change} 分"
     return dict(line=line, targets=targets, hold=hold, primary=primary, state=state,
                 points=change, detail=detail, missing=not hold and state=="未见" and not substitute)

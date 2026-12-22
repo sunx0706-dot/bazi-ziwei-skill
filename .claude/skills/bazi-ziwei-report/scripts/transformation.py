@@ -36,23 +36,23 @@ def review_transform(pillars, defects):
     repeated = [POS[i]+"干"+g for i,g in enumerate(stems) if i != 2 and g in pair]
     note = "日干"+dm+"与"+matches+"相邻相合"
     if len(repeated)>1:
-        note += "。合中两干另有重复，须分远近与先后，不能按个数断争合"
+        note += "。合中两干另有重复，本表按相邻关系处理，不以个数认定争合"
     if dm=="乙" and element=="金":
         note += "。按普通格，乙合自己的庚官，不能直接当作官星被合去"
     add("合的位置",note,"z245","z251","z253")
-    condition = f"{month}月在本表复核月份内" if month in months else f"{month}月在常用范围外"
+    condition = f"{month}月在本表所列月份内" if month in months else f"{month}月在常用范围外"
     if month in months and ZHI_WX[month] != element:
         condition += f"，但月支本气属{ZHI_WX[month]}，不能直接说{element}当令"
     if month not in months and two_seats:
-        condition += f"。两支以上本气属{element}且日干之外透{element}，按项目例外复核"
+        condition += f"。两支以上本气属{element}且日干之外透{element}，列作表外线索"
     if seats:
         condition += "。"+"、".join(seats)+f"本气属{element}"
     if groups:
-        condition += "。"+"、".join(groups)+"齐见，仍查冲合"
+        condition += "。"+"、".join(groups)+"齐见，未直接认定成化"
     if pillars[3] == hour:
         condition += f"。时柱正是{hour}，单凭辰时不能定真化"
     else:
-        condition += f"。时柱为{pillars[3]}，未见所列{hour}时，仍须查时上旺气"
+        condition += f"。时柱为{pillars[3]}，未见所列{hour}时，本项缺少辰时支持"
     add("月令与时柱",condition,"s2036",month_ref,hour_ref,"d3265",
         *(["d3271"] if month not in months and two_seats else []),
         *(["d3295"] if element=="火" and month=="戌" else []))
@@ -62,21 +62,21 @@ def review_transform(pillars, defects):
                if i != 2 and shishen(dm,g) in ("正印","偏印","比肩","劫财")]
     support = ("、".join(roots) or "四支未见日主同类根")+"。"+("、".join(helpers) or "日主以外未见印比透干")
     if any(d["code"]=="P05" and d["points"]<0 for d in defects):
-        support += "。普通格已记财制印，印虽透出，仍须辨能否生扶"
-    support += "。根与印比是复核假化的线索，仍须辨化神强弱"
+        support += "。普通格已记财制印，印虽透出，生扶受限"
+    support += "。根与印比只作证据，本表不据此认定化神成立"
     add("根气与生扶",support,"z255","d3347","d3351")
     exact = dm=="乙" and month=="申" and pillars[3]=="庚辰"
     if exact:
         wu = "、".join(POS[i]+"干戊" for i,g in enumerate(stems) if g=="戊")
         add("本月特例", "《穷通宝鉴》先论七月乙木常法，再另列辰时从化，化金取戊。"
-            + ("本局见"+wu if wu else "本局未见戊透干")+"。所取须随格局重审，不能与普通格叠加",
+            + ("本局见"+wu if wu else "本局未见戊透干")+"。本表采用普通格，化金取戊不重复计分",
             "q253","q255","q257","s2069")
         add("丙丁取法有分歧","《穷通宝鉴》在此特例忌丙丁破化。《三命通会》另列化金取火为官、喜丙丁的说法。"
-            "前者限定日、月、时，后者泛论化金。行运遇火须先辨是否化成和化神旺衰，不另加扣",
+            "前者限定日、月、时，后者泛论化金。本盘未取化金，运中见火不另加扣",
             "q257","s2048","d3265")
     title = pair+"化"+element
     return dict(title=title, element=element, pair=pair, exact=exact, rows=rows,
-                summary=title+"待核。"+("原局仍见日主同类根或印比透干" if roots or helpers else "未见日主同类根和透干印比，仍须查化神强弱")
+                summary=title+"未作为计分依据。"+("原局仍见日主同类根或印比透干" if roots or helpers else "未见日主同类根和透干印比，但仅凭无根无法判定真化")
                 +"，只列普通格试算。")
 
 
@@ -87,11 +87,11 @@ def period_reading(review, gz):
     notes, refs = [], ["d3261","d3265","d3351"]
     for label, g in (("运干",gz[0]), ("运支"+gz[1]+"本气",HIDE[gz[1]][0])):
         rel = (cycle.index(GAN_WX[g])-cycle.index(element))%5
-        effect = (f"与{element}同气，若化神不足可助，已有余则查偏重",
-                  f"泄{element}气，若化神有余可疏泄，偏弱时再查耗损",
-                  f"受{element}所克，须辨化神能否承受耗力",
-                  f"克{element}，须查有无通关或制化",
-                  f"生{element}，若化神不足可补，已有余则查偏重")[rel]
+        effect = (f"与{element}同气，若化神不足可助，已有余则加重偏旺",
+                  f"泄{element}气，若化神有余可疏泄，偏弱时加重耗损",
+                  f"受{element}所克，有耗力作用",
+                  f"克{element}，有克制作用",
+                  f"生{element}，若化神不足可补，已有余则加重偏旺")[rel]
         notes.append(label+g+effect)
     if gz[0] in review["pair"]:
         notes.append("运干再见合中之字，若已真化，不径断争合")
@@ -102,7 +102,7 @@ def period_reading(review, gz):
         notes.append(f"本步{gz[0]}透干，《穷通宝鉴》此例忌火，《三命通会》另说喜火为官。两说分列，不据此另扣破格分")
         refs.extend(["q257","s2048"])
     if review["exact"] and gz[0]=="戊":
-        notes.append("此节取戊为用，仍查金是否已经有余")
+        notes.append("此节取戊为用，本表不另计戊土生金分")
         refs.extend(["q257","s2069"])
-    return dict(title="化"+element+"候选", evidence="若"+review["title"]+"成立，须按化神强弱另取喜忌",
+    return dict(title="化"+element+"候选", evidence="本步沿用普通格，以下只列"+review["title"]+"假设下的作用",
                 note="。".join(notes), refs=citations(*refs))

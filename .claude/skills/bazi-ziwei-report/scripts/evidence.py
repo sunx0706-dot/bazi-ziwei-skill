@@ -16,7 +16,7 @@ def source_text(row):
 def natal_evidence(dims, defects, season, calculations):
     q = f"q{season['line']}"
     refs = {"A1":("z288","z312"), "A2":("z290","z387"), "B1":("z264",),
-            "B2":("d1249","d1251"), "C1":("z290","z448"), "D1":(q,),
+            "B2":("d1249","d1251"), "C1":("z290","z448"), "D1":(q,"q91") if q=="q85" else (q,),
             "E1":("z264","z574")}
     for dim in dims:
         for row in dim["rows"]:

@@ -52,10 +52,48 @@ class Defects(unittest.TestCase):
             with self.subTest(code=code):
                 self.assertLess(issue(p,code)["points"],0)
 
+    def test_month_anchors(self):
+        # 午藏丁己，月令无透干时与另三正相同。己透仍取中气。
+        for m in ("甲午","丁酉","庚子","辛卯"):
+            year = "丙子" if m=="丁酉" else "辛亥"
+            a = report(year+m+"甲申壬申")["dims"][0]["rows"][0]
+            self.assertEqual(a["points"],9,m)
+        self.assertEqual(report("辛亥甲午甲申己巳")["dims"][0]["rows"][0]["points"],12)
+
+    def test_support_in_summer_and_hidden_injury(self):
+        r = report("辛卯甲午甲申戊辰")
+        self.assertTrue(r["season"]["hold"])
+        other=report("辛亥甲午甲申甲子")
+        self.assertFalse(other["season"]["hold"])
+        self.assertEqual(other["season"]["points"],4)
+        self.assertIn("按伤官",other["conclusion"])
+        light = issue("辛亥甲午甲申甲子","P01")
+        self.assertEqual((light["gross"],light["relief"],light["points"]),(9,4,-5))
+        full = issue("辛亥甲午甲戌丙寅","P01")
+        self.assertEqual((full["relief"],full["points"]),(0,-9))
+        self.assertIn("寅午戌",full["evidence"])
+        shown = issue("辛亥甲午甲申丁卯","P01")
+        self.assertEqual((shown["gross"],shown["relief"]),(5,0))
+        self.assertNotIn("静藏",shown["evidence"])
+
+    def test_conclusions_when_effects_conflict(self):
+        data = analyse(pillars="丁亥壬子庚子辛巳",luck="戊寅")
+        r=data["reports"][0]
+        step=r["luck"][0]["periods"][0]
+        branch=step["rows"][1]
+        self.assertTrue(branch["pending"] and step["provisional"])
+        self.assertEqual(branch["status"],"不计分")
+        self.assertIn("方向相反",branch["reason"])
+        self.assertEqual(step["change"],4.8)
+        text=markdown(data)
+        self.assertIn(step["conclusion"],text)
+        self.assertIn(r["conclusion"],text)
+        self.assertNotRegex(text,"待核|待复核|另查|须查|还要看|需看|需核|可以这样问")
+
     def test_floor_and_audit_trail(self):
         data=analyse(pillars="丙子甲午辛亥辛卯")
         r=data["reports"][0]
-        self.assertEqual((r["raw_score"],r["score"]),(-10,0))
+        self.assertEqual((r["raw_score"],r["score"]),(-1,0))
         self.assertIn("低于 0 分按 0 分显示",markdown(data))
         for row in r["defects"]:
             self.assertIn(row["code"]+" "+row["title"],markdown(data))
@@ -63,8 +101,8 @@ class Defects(unittest.TestCase):
     def test_zero_start_and_separate_period(self):
         data=analyse(pillars="乙亥壬午庚辰壬午",luck="乙酉")
         r=data["reports"][0]
-        self.assertIn("原局 0 + 74 − 4 = 70",markdown(data))
+        self.assertIn("原局 0 + 76 − 4 = 72",markdown(data))
         self.assertEqual(r["base"],0)
-        self.assertEqual(r["luck"][0]["periods"][0]["total"],77.2)
+        self.assertEqual(r["luck"][0]["periods"][0]["total"],79.2)
         self.assertEqual([d["limit"] for d in r["dims"]],[35,25,20,10,10])
         self.assertNotIn("基准 60",markdown(data))

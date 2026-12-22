@@ -136,8 +136,14 @@ summary .component em{font-weight:600}
 @media screen{.with-luck .review{order:-2}}
 @media(max-width:740px){.review{margin:0 12px 10px;padding:9px 12px}}
 @media print{.review{margin:6px 16px;padding:5px 8px;font-size:11px}.review summary,.recap{break-after:avoid}.review .item{margin-top:4px;padding-top:4px}.review .cites{font-size:10px}}
+.verdict{padding:16px 30px;background:#f1f7f6;break-inside:avoid}
+.verdict h3,.decision{color:var(--jade);font-weight:600}
+.verdict p{margin:4px 0 0}.focus p{overflow-wrap:anywhere}
+@media screen{.with-luck .verdict{order:-3}.warn{padding-bottom:10px}}
+@media(max-width:740px){.verdict{padding:14px 20px}}
+@media print{.verdict{padding:6px 16px}.warn{padding:5px 16px}.focus p{font-size:11px}}
 </style>
-<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V2.3</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
+<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V2.4</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
 <main>
 <aside>
 <h2>排盘资料</h2>
@@ -313,9 +319,9 @@ el('clear').onclick=()=>{form.reset();resetPeriod();clearReport()}
 form.oninput=clearReport
 const sign=n=>n>0?'+'+n:String(n)
 function focus(rows,good){
-  return '<div><h3 class="'+(good?'up':'down')+'">'+(good?'结构优势':'需要留意')+'</h3>'+
-    (rows.map(x=>'<p><strong>'+x.title+'　'+sign(x.points)+'</strong><br>'+x.meaning+'</p>').join('')||
-    '<p>'+(good?'没有触发加分项。':'本次没有扣分项，仍需复核取格和调候。')+'</p>')+'</div>'
+  return '<div><h3 class="'+(good?'up':'down')+'">'+(good?'结构优势':'主要扣分')+'</h3>'+
+    (rows.map(x=>'<p><strong>'+x.title+'　'+sign(x.points)+'</strong><br>'+x.evidence+'。'+x.meaning+'</p>').join('')||
+    '<p>'+(good?'没有触发加分项。':'本盘实扣 0 分。')+'</p>')+'</div>'
 }
 function cite(x){
   return '<div class="cites">'+x.refs.map(ref=>'<a target="_blank" rel="noopener" href="/book/'+ref.book+'#L'+ref.line+'">'+ref.label+' ↗</a>').join('')+'</div>'
@@ -326,7 +332,7 @@ function partScore(row,i){
 }
 function transformReview(t){
   if(!t)return ''
-  return '<details class="review"><summary>'+t.title+'怎么判断？查看'+t.rows.length+'项依据与疑点</summary>'+
+  return '<details class="review"><summary>'+t.title+'未取用 · '+t.rows.length+' 项依据</summary>'+
     t.rows.map(x=>'<div class="item"><strong>'+x.label+'</strong><p>'+x.text+'。</p>'+cite(x)+'</div>').join('')+'</details>'
 }
 function periods(r){
@@ -334,16 +340,16 @@ function periods(r){
   const timing=r.luck[0].periods[0].start?'起止日为估算。':''
   const rows=r.luck.map(series=>'<h4>'+series.label+'</h4>'+(series.summary?'<p class="recap">'+series.summary+'</p>':'')+series.periods.map(p=>{
     const detail=p.rows.map(x=>'<div class="lineitem"><strong>'+x.title+'</strong>　<b class="'+tone(x.points)+'">'+x.status+' '+sign(x.points)+'</b>'+
-      '<p>'+x.evidence+'。</p><p>'+x.reason+'。</p>'+x.checks.map(c=>'<p class="condition">核查提示　'+c+'。</p>').join('')+'<span class="muted">项目计分　'+x.calculation+'</span>'+cite(x)+'</div>').join('')
+      '<p>'+x.evidence+'。</p><p>'+x.reason+'。</p>'+x.checks.map(c=>'<p class="condition">判定依据　'+c+'。</p>').join('')+'<span class="muted">项目计分　'+x.calculation+'</span>'+cite(x)+'</div>').join('')
     const alternate=p.alternate.map(a=>'<div class="scenario"><strong>'+a.title+' · 仅供对照，不计分</strong><p>'+a.evidence+'。'+a.note+'。</p>'+cite(a)+'</div>').join('')
     const when=p.start?p.start+' 至 '+p.end:p.order?'第 '+p.order+' 步':'指定大运'
     return '<details'+(p.start||p.order?'':' open')+'><summary><strong>▸ '+p.gz+(p.provisional?' · 试算':'')+' <small>'+when+'</small></strong>'+
       '<span>原局 <em>'+p.base+'</em></span>'+p.rows.map(partScore).join('')+'<span class="adjust '+tone(p.change)+'">净变动 <em>'+sign(p.change)+'</em></span><span>整盘分 <b>'+p.total.toFixed(1)+'</b></span>'+
-      '<small class="gross"><span class="'+tone(p.added)+'">加 '+p.added+'</span><span class="'+tone(-p.deducted)+'">'+(p.deducted?'扣 '+p.deducted+' · ':'')+p.magnitude+'</span>'+ (p.rows.some(x=>x.partial)?'部分待核':'')+'</small></summary>'+
-      '<div class="working"><strong>'+p.formula+'</strong>'+detail+p.notes.map(n=>'<p>'+n+'。</p>').join('')+alternate+'</div></details>'
+      '<small class="gross"><span class="'+tone(p.added)+'">加 '+p.added+'</span><span class="'+tone(-p.deducted)+'">'+(p.deducted?'扣 '+p.deducted+' · ':'')+p.magnitude+'</span>'+ (p.rows.some(x=>x.partial)?'仅计部分作用':'')+'</small></summary>'+
+      '<div class="working"><p class="decision">'+p.conclusion+'</p><strong>'+p.formula+'</strong>'+detail+p.notes.map(n=>'<p>'+n+'。</p>').join('')+alternate+'</div></details>'
   }).join('')).join('')
   return '<section class="periods block"><h3>大运入局后的整盘分'+(r.warnings.length?' · 仅供试算':'')+'</h3>'+
-    '<p>'+r.luck_context+'</p><p>每步从 '+r.score+' 分起算，运干最多 ±4.8，运支最多 ±7.2。净变动是两项之和，整盘分限 0–100。</p><p class="muted">运干、运支分别显示净额，下方列出实际加扣。轻重按实扣合计分档。待核部分暂记 0，独立的结构作用仍可计分。</p>'+
+    '<p>'+r.luck_context+'</p><p>每步从 '+r.score+' 分起算，运干最多 ±4.8，运支最多 ±7.2。净变动是两项之和，整盘分限 0–100。</p><p class="muted">运干、运支分别显示净额，下方列出实际加扣。轻重按实扣合计分档。条件冲突的部分计 0，独立成立的作用另计。</p>'+
     '<small><span class="screen">点开每步查看加扣明细。</span>分值由项目设定，干支合看参照<a href="/book/d#L4698" target="_blank">《滴天髓阐微·岁运》原注及任注 ↗</a>。'+timing+'</small>'+rows+'</section>'
 }
 const opened=[]
@@ -358,13 +364,13 @@ function report(r){
   const dims=r.dims.map(d=>'<div class="detail"><div class="row">'+d.name+'<progress aria-label="'+d.name+'" max="'+d.limit+'" value="'+d.score+'"></progress><span class="num">'+d.score+' / '+d.limit+'</span></div>'+
     d.rows.map(x=>'<div class="points"><span class="num '+(x.points<0?'down':x.points>0?'up':'')+'">'+x.code+' '+sign(x.points)+'</span><b>'+x.title+'</b><div class="explanation">'+x.evidence+'<details class="explain"><summary>计分条件与原文</summary><p>'+x.meaning+' '+x.calculation+'。</p>'+cite(x)+'</details></div></div>').join('')+'</div>').join('')
   const layout=r.luck?.length?' class="with-luck"':''
-  return '<article'+layout+'><div class="head"><div class="pillars">'+pillars+'</div><div class="meta"><strong>'+r.day+'日主</strong><br><span>月令候选 · '+r.theme+'</span><br><small>'+r.label+'</small></div><div class="dial"><div><small>'+(pending?'仅试算':'原局评分')+'</small><b>'+r.score+'</b><small>'+r.band+'</small></div></div></div>'+
-    (pending?'<p class="warn">'+r.warnings.join('')+(r.transform?'':' 普通规则暂不定级。')+'</p>':'')+transformReview(r.transform)+
+  return '<article'+layout+'><div class="head"><div class="pillars">'+pillars+'</div><div class="meta"><strong>'+r.day+'日主</strong><br><span>本局取格 · '+r.theme+'</span><br><small>'+r.label+'</small></div><div class="dial"><div><small>'+(pending?'原局试算':'原局评分')+'</small><b>'+r.score+'</b><small>'+r.band+'</small></div></div></div>'+
+    '<section class="verdict"><h3>本盘结论</h3><p>'+r.conclusion+'</p></section>'+
+    (pending?'<p class="warn">'+r.warnings.join('')+'</p>':'')+transformReview(r.transform)+
     '<div class="block focus">'+focus(r.pros,true)+focus(r.cons,false)+'</div>'+
-    (!r.question?'':'<div class="summary"><p><strong>可能的优势</strong>'+r.gain+'</p><p><strong>可以尝试</strong>'+r.gap+'</p><p class="up"><strong>核对一下</strong>'+r.question+'</p></div>')+
     '<div class="block"><div class="spread"><h3>原局计分</h3><span class="num">0 <span class="up">+ '+r.bonus+'</span> <span class="down">− '+(-r.penalty)+'</span> = '+r.raw_score+(r.raw_score<0?'，按 0 分显示':'')+'</span></div>'+
     '<small>五项从零累计，共得 '+r.bonus+' 分。瑕疵另扣 '+(-r.penalty)+' 分。以下分值由项目设定，可展开核对取法与原文。</small>'+dims+
-    '<div class="losses"><h3>瑕疵与救应</h3>'+(deductions||'<p>已查规则未发现明确瑕疵，仍需复核变格与取用。</p>')+'</div>'+
+    '<div class="losses"><h3>瑕疵与救应</h3>'+(deductions||'<p>本局未触发瑕疵规则，实扣 0 分。</p>')+'</div>'+
     '<p class="muted">五行权重　'+Object.entries(r.elements).map(([k,v])=>k+' '+v).join('　')+'</p><div class="refs"><a href="/book/q#L'+r.season.line+'" target="_blank">调候原文及上下文 ↗</a><a href="/book/z#L299" target="_blank">格局与救应 ↗</a><a href="/book/z#L517" target="_blank">论行运 ↗</a><a href="/book/d#L4696" target="_blank">岁运原注与任注 ↗</a><a href="/book/s#L1790" target="_blank">论大运 ↗</a><a href="/book/y#L163" target="_blank">渊海子平 ↗</a><a href="/review" target="_blank">校核说明 ↗</a><a href="/check" target="_blank">逐页对读清单 ↗</a></div></div>'+periods(r)+'</article>'
 }
 async function run(args,demo=false){

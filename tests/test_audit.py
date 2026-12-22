@@ -145,6 +145,8 @@ class Audit(unittest.TestCase):
         for p in self.groups:
             r = evaluate(p)
             old = deepcopy(r)
+            self.assertTrue(r["conclusion"])
+            self.assertNotRegex(str(r), "待复核|待核|另查|另核|需看|还要看|需核|须查")
             if r["transform"]:
                 self.assertTrue(r["warnings"])
                 for item in r["transform"]["rows"]:
@@ -157,6 +159,11 @@ class Audit(unittest.TestCase):
                 l = luck_score(r,GAN[i%10]+ZHI[i%12])
                 n += 1
                 pending += l["provisional"]
+                self.assertIn(l["gz"],l["conclusion"])
+                for row in l["rows"]:
+                    self.assertNotRegex(row["reason"],"待复核|待核|另查|另核|需看|还要看|需核|须查")
+                    if "结构作用方向相反" in row["reason"]:
+                        self.assertTrue(l["provisional"] and (row["pending"] or row["partial"]))
                 self.assertEqual(l["base"],old["score"])
                 self.assertAlmostEqual(l["change"],sum(row["points"] for row in l["rows"]))
                 self.assertTrue(-12<=l["change"]<=12)

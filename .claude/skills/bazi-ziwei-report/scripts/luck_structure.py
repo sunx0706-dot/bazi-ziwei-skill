@@ -27,7 +27,7 @@ def stem_evidence(base, stems, role, shown, damage, combined, rooted):
         refs = ["z630","z529"]
     elif role == "伤官" and "七杀" not in shown and compromised:
         amount, code = 24, "Y2"
-        reason = "官遇伤官，唯一明印在原局 P05 已受制。保留部分制伤可能，按半档计新增牵制"
+        reason = "官遇伤官，唯一明印在原局 P05 已受制。按印星仍有部分制伤作用处理，按半档计新增牵制"
         refs = ["z525","z393","z621"]
     elif role in GROUPS["财星"] and base["partner"] == "印星" and compromised and weak:
         amount, code = 24, "Y3"
@@ -73,11 +73,11 @@ def meeting(base, stems, zs, gz, checks, stem_points):
     explanation = f"新齐{tri}，候选五行为{element}"
     if len(new)>1 or any(frozenset((v,w)) in LIUCHONG for v in tri for w in zs) or any(
             frozenset((v,w)) in LIUHE for v in tri for w in zs if w not in tri):
-        checks.append(explanation+"，另见冲、争合或多局并见，暂不定成化")
+        checks.append(explanation+"，冲、争合或多局并见，不作成化计分")
         return None
     exposed = list(dict.fromkeys(g for g in (stems[0],stems[1],stems[3],gz[0]) if GAN_WX[g]==element))
     if not exposed:
-        checks.append(explanation+"，年、月、时干及运干均未透该五行，暂不记成局分")
+        checks.append(explanation+"，年、月、时干及运干均未透该五行，不计成局分")
         return None
     dm = stems[2]
     rel = relative(element, dm)
@@ -94,10 +94,10 @@ def meeting(base, stems, zs, gz, checks, stem_points):
     elif feeds and not weak and not strong:
         sign,why = 1,"接应原局所取"+base["partner"]
     if not sign:
-        checks.append(explanation+"，需复核是否变格及喜忌，暂不加扣")
+        checks.append(explanation+"，未满足生扶、增压或接应条件，不计变格分")
         return None
     value = sign*36
-    explanation += "，"+"、".join(exposed)+"透，"+why+"，只取半档，仍需核化"
+    explanation += "，"+"、".join(exposed)+"透，"+why+"，只取半档，不按完全成化计分"
     if value*stem_points>0 and GAN_WX[gz[0]]==element:
         value //= 2
         explanation += "。与运干同五行同向，再减半"
@@ -123,12 +123,12 @@ def relief(base, zs, z):
         for w in (a,b):
             if frozenset((w,z)) in LIUHE:
                 value = min(24, -item["points"]*5)
-                reason = f"运支{z}合{w}，或可缓解 E2 {a}{b}冲。按原实扣的一半、最多 2.4 分试算，原局不返分"
+                reason = f"运支{z}合{w}，按部分缓解 E2 {a}{b}冲。按原实扣的一半、最多 2.4 分试算，原局不返分"
                 return "Y8", value, reason, ["z273","z277","z539"]
     return None
 
 
-def branch_evidence(base, stems, zs, gz, role, damage, checks, stem_points, hold_z):
+def branch_evidence(base, stems, zs, gz, role, damage, checks, stem_points, hold_z, conflicts):
     z, dm = gz[1], stems[2]
     targets = branch_targets(base,zs,dm)
     candidates = []
@@ -151,7 +151,7 @@ def branch_evidence(base, stems, zs, gz, role, damage, checks, stem_points, hold
         if pair in LIUCHONG:
             if any(frozenset((v,w)) in LIUHE for v in pair for w in zs if w not in pair) or any(
                     set(tri)<=set(zs+[z]) and pair.intersection(tri) for tri in (*SANHE,*SANHUI)):
-                checks.append(prefix+"相冲，另见六合或完整会局，可能解冲，暂不实扣")
+                checks.append(prefix+"相冲，另见六合或完整会局，按可能解冲处理，本项不扣")
                 continue
             cost = 48 if "月令" in roles or "日主唯一同类根" in roles else 24
             reason = prefix+"六冲，牵动"+target
@@ -159,7 +159,7 @@ def branch_evidence(base, stems, zs, gz, role, damage, checks, stem_points, hold
                 cost = min(72,cost+12)
                 reason += "，多项共用一支，只提高一档"
             if zs.count(other)>1:
-                reason += "，同支多见只计一次，另核冲力"
+                reason += "，同支多见只计一次，不按出现次数加重"
             mitigations = []
             if pair <= set("辰戌丑未"):
                 mitigations.append("四库土冲")
@@ -177,14 +177,14 @@ def branch_evidence(base, stems, zs, gz, role, damage, checks, stem_points, hold
                 candidates.append(("Y6",-12,prefix+kind+"，涉及"+target+"，限计轻度牵制",["z613","s2289","z273"]))
     for tri in XING3:
         if z not in zs and z in tri and set(tri)<=set(zs+[z]) and any(zs[i] in tri for i in targets):
-            candidates.append(("Y6",-24,"新增"+tri+"三刑齐全，涉及关键支，仍须查制化",["s2235","s2289"]))
+            candidates.append(("Y6",-24,"新增"+tri+"三刑齐全，涉及关键支，按三刑牵制计入",["s2235","s2289"]))
     if not hold_z and damage and base["support"]<28 and role in GROUPS["官杀"] and sum(
             shishen(dm,stems[i]) in GROUPS["印星"] for i in (0,1,3))==1:
         candidates.append(("Y4",-36,"印比偏低，唯一明印已有 P05 实扣。运支本气增加官杀压力，印力保留一半缓冲，不按透干混杂扣分",["z393","z563","d1247"]))
     if not candidates:
         return None
     if min(x[1] for x in candidates)<0<max(x[1] for x in candidates):
-        checks.append("会局与关键支牵制方向相反，两项均留待复核")
+        conflicts.extend(candidates)
         return None
     selected = max(candidates,key=lambda x:abs(x[1]))
     if len(candidates)>1:
@@ -210,15 +210,15 @@ def special_reading(base, gz):
         result.append(period_reading(base["transform"],gz))
     if base["support"]<12:
         elem = max(base["elements"],key=base["elements"].get)
-        check = "仍有根或印比，不直接认从" if roots or base["support"] else "未见生扶，需辨所从之神是否专一"
+        check = "仍有根或印比，不直接认从" if roots or base["support"] else "未见生扶，单凭五行占比不足以认从"
         record("从势候选",f"原局印比 {base['support']}%，{elem}权重最高。"+check,
-               "若从"+elem+"，"+influence(elem)+"。须先辨从财、从官杀或多势并见","d3176","d3182","d3304")
+               "若从"+elem+"，"+influence(elem)+"。本表采用普通格，不另计从格分","d3176","d3182","d3304")
     if base["support"]>80 or base["elements"][GAN_WX[dm]]>=sum(base["elements"].values())*.65:
         elem=GAN_WX[dm]
         full = [t for t,e in {**SANHE,**SANHUI,"辰戌丑未":"土"}.items() if e==elem and set(t)<=set(zs)]
         detail = "、".join(full)+"齐见" if full else "未见同气方局齐全"
         hostile = ELEMENTS[(ELEMENTS.index(elem)+3)%5]
         detail += "，仍见官杀五行" if base["elements"][hostile] else "，未见官杀五行"
-        record("专旺候选",detail+"，须核是否得令成势",
-               f"若{elem}专旺，"+influence(elem)+"。查泄秀及逆势克制，有无通关须另核","d834","d838","d840")
+        record("专旺候选",detail+"，本表未按专旺改格",
+               f"若{elem}专旺，"+influence(elem)+"。专旺取法不计入本步分数","d834","d838","d840")
     return result

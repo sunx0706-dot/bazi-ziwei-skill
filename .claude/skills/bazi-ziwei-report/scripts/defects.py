@@ -67,17 +67,27 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
             detail += f"，隔柱，{cost} 减半向上取整为 {(cost+1)//2}"
             cost = (cost+1)//2
             if code=="P05" and targets:
-                defer="财印隔柱，先核中间阻隔，暂不按直接克印扣分"
+                defer="财印隔柱，不按直接克印扣分"
         if defer:
             record(code,title,0,detail,meaning,source,reason=defer)
             return
-        help_options = [(0,"未见可直接减免的救应")]
+        help_options = [(0,"未满足直接减免条件")]
+        if code=="P01" and theme=="伤官" and not targets:
+            # 官透伤藏与官伤并透分开。月令仍有作用，支会成伤时不能按静藏减免。
+            formed = [tri for tri,wx in {**SANHE,**SANHUI}.items()
+                      if month in tri and set(tri)<=set(zs) and wx==GAN_WX[pivot]]
+            if formed:
+                detail += "。"+"、".join(formed)+"齐见，伤官虽藏，支已会成同气，不按静藏减免"
+            elif distance<=1:
+                help_options.append((cost//2, f"正官透、伤官只藏，月支未会齐食伤局，按静藏减 {cost//2} 分"))
+            else:
+                detail += "。伤官只藏，已按隔柱折减，不再叠减"
         if len(attackers)==1 and combined(a):
             j=next(j for j in shown if abs(a-j)==1 and frozenset((stems[a],stems[j])) in GAN_HE)
             # 合到唯一所用之干，不能径作合去忌神。
             if j not in targets or len(targets)>1:
                 used_pairs.add(frozenset((a,j)))
-                help_options.append((cost,label(a)+"与"+label(j)+"相合，暂按合去干扰处理，仍需核合化"))
+                help_options.append((cost,label(a)+"与"+label(j)+"相合，本项按合去干扰减免，不认定合化"))
         for rescue in remedies:
             for i in visible(rescue):
                 if i==a or i in targets or abs(i-a)>1 or combined(i):
@@ -86,6 +96,24 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
                 amount = (cost+1)//2 if rooted else cost//3
                 help_options.append((amount, label(i)+rescue+("有根，按一半向上取整" if rooted else "无根，按三分之一向下取整")+f"，减 {amount}"))
         amount,reason = max(help_options)
+        if code=="P01":
+            evidence = []
+            for role in remedies:
+                found = visible(role)
+                hidden = [POS[i]+"支"+z+"藏"+g for i,z in enumerate(zs) for g in HIDE[z] if matches(g,role)]
+                if found:
+                    where = names(found)+"透"+role
+                    if all(abs(i-a)>1 for i in found):
+                        where += "，与"+label(a)+"隔柱，不作直接救应"
+                    elif all(combined(i) for i in found):
+                        where += "，被合住，不作直接救应"
+                elif hidden:
+                    where = "、".join(hidden)+"。"+role+"未透，不作明干救应"
+                else:
+                    where = role+"未见"
+                evidence.append(where)
+            meaning = "。".join(evidence)+"。"+("冲突已获全额减免。" if amount==cost else
+                       "有缓解，仍保留部分扣分。" if amount else "本项按原扣计入。")
         record(code,title,cost,detail,meaning,source,amount,reason)
 
     officer = theme=="正官"
@@ -96,41 +124,41 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
     # 各格取用不同。仅考察取格核心和本次选用的配合，不将所有相克视作病。
     if officer or (not blade and partner in ("正官","官杀") and visible("正官")):
         hit("P01","伤官克官",10 if officer else 6,"伤官","正官",
-            "正官受克，先查印制伤或财通关。",("印星","财星"))
+            "伤官牵制所取正官。",("印星","财星"))
     if officer and max(power("财星")[0],power("印星")[0])<2:
         record("P17","孤官少辅",6,f"{month}中{pivot}，财印均不足二级","正官缺少财生或印护。",
                "《子平真诠》613–621 行")
     if theme=="伤官":
         exception = metal_winter and not visible("伤官") and (visible("财星") or visible("印星"))
-        hit("P01","伤官见官",9,"正官","伤官","官伤相见，需看财印和寒暖能否调和。",
-            ("印星","财星"),"《子平真诠》301、823–827 行",
-            defer="冬金伤藏官透且见财印，另查取暖，不按通例扣分" if exception else "")
+        hit("P01","伤官见官",9,"正官","伤官","官伤相见。",
+            ("印星","财星"),"《子平真诠》301、561–565、811、823–827 行",
+            defer="冬金伤藏官透且见财印，采用调候例外，实扣 0 分" if exception else "")
     if officer or theme=="七杀" or (partner in ("正官","官杀") and visible("正官") and visible("七杀")):
         other = "正官" if theme=="七杀" else "七杀"
         hit("P02","官杀混杂",7,other,"七杀" if theme=="七杀" else "正官",
-            "官与杀并见，须查留谁、去谁。",source="《子平真诠》305、619 行")
+            "官杀同见，取用不专，合去干扰时按减免结算。",source="《子平真诠》305、619 行")
 
     if wealth or (partner=="财星" and visible("财星")):
         # 比劫力弱而财有多根时不作财轻比重。
         financial = roots("木火土金水"[("木火土金水".index(GAN_WX[dm])+2)%5])
         if len(financial)<=1 or len(visible("比劫"))>=2 or ratio>55:
-            hit("P03","比劫争财",7,"比劫","财星","财的支点偏少或比劫较重，查食伤通关与官制。",
+            hit("P03","比劫争财",7,"比劫","财星","财的支点偏少或比劫较重，争财影响财星配合。",
                 ("食伤","正官"))
     if wealth or (theme in ("食神","伤官") and visible("财星")):
         hit("P04","财生七杀",9,"七杀","财星","财转生杀，牵制财或食伤生财的路径。",("食神","印星"))
     if (seal and ratio<=55) or (partner=="印星" and visible("印星")):
-        hit("P05","财星制印",8,"财星","印星","所用印星受财制，检查比劫能否护印。",("比劫","官杀"))
+        hit("P05","财星制印",8,"财星","印星","财星制印，削弱印星的生扶作用。",("比劫","官杀"))
     if seal and ratio>55 and power("印星")[0]>=2:
-        hit("P06","印重又见杀生",6,"七杀","印星","印比偏重，杀再生印，需查食伤能否疏导。",("食神",))
+        hit("P06","印重又见杀生",6,"七杀","印星","印比偏重，杀再生印，增加日主一方的力量。",("食神",))
     if theme=="食神":
-        hit("P07","枭神夺食",9,"偏印","食神","月令食神受偏印克制，查财星能否护食。",("财星",))
+        hit("P07","枭神夺食",9,"偏印","食神","偏印克制月令食神，削弱食神的作用。",("财星",))
     if theme=="七杀":
         if partner=="食神" and visible("食神"):
             for code, attack, title, remedy in (("P08","印星","印制食神而护杀",("财星",)),
                                                 ("P09","财星", "财转食而生杀",())):
                 prior = visible(attack) and max(visible(attack))<min(visible("食神"))
-                hit(code,title,8,attack,"食神","食神制杀受到干扰，须核对先后与力量。",
-                    remedy,"《子平真诠》771–777 行",defer="财印在食之前，先后有变例，暂缓" if prior else "")
+                hit(code,title,8,attack,"食神","本项按财印与食神的先后计入制杀作用。",
+                    remedy,"《子平真诠》771–777 行",defer="财印在食之前，采用先后例外，不扣分" if prior else "")
         elif max(power("食神")[0],power("印星")[0])<2:
             if visible("财星"):
                 hit("P10","杀逢财生而少制化",11,"财星","七杀","财再生杀，食制与印化均弱。")
@@ -141,13 +169,13 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
     if blade:
         if power("官杀")[0]<2:
             alt = power("财星")[0]==3 and visible("食伤")
-            record("P12","阳刃少制",10,f"{dm}日{month}月，官杀不足二级","查官杀制刃或食伤转刃生财。",
+            record("P12","阳刃少制",10,f"{dm}日{month}月，官杀不足二级","本局官杀制刃不足，财透有根且见食伤时按生财减免。",
                    "《子平真诠》849–859 行", 7 if alt else 0, "财透有根并见食伤，可另循生财路径" if alt else "")
         elif visible("官杀"):
-            hit("P13","制刃的官杀受食伤牵制",7,"食伤","官杀","食伤可能影响官杀制刃。",("印星",))
+            hit("P13","制刃的官杀受食伤牵制",7,"食伤","官杀","食伤牵制制刃的官杀。",("印星",))
     elif peer:
         if not visible("财星") and not visible("正官") and visible("七杀") and visible("印星"):
-            hit("P14","禄劫透杀印而无明财官",8,"七杀","印星","禄劫另取所用，查食制与疏导。",("食神",))
+            hit("P14","禄劫透杀印而无明财官",8,"七杀","印星","禄劫透杀印，食神制杀可减轻牵制。",("食神",))
         elif visible("财星") and max(power("食伤")[0],power("正官")[0])<2:
             record("P15","禄劫用财缺少通关",6,names(visible("财星"))+"透财，食伤、正官不足二级",
                    "财遇月令比劫，缺少化劫或制劫的配合。")
@@ -156,18 +184,18 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
 
         elif max(power(n)[0] for n in ("食伤","财星","官杀"))<2:
             record("P18","禄劫缺少外用",6,f"{month}中{pivot}，食伤、财、官杀均不足二级",
-                   "月令比劫需另寻可用的财官食伤。","《子平真诠》294、873 行")
+                   "月令比劫缺少有力的财官食伤配合。","《子平真诠》294、873 行")
 
     body_roots = roots(GAN_WX[dm])
     if ratio<28 and not body_roots and any(visible(n) for n in ("财星","官杀","食伤")):
         cost = 7 if ratio<18 else 5
         rescue = power("印星")[0]
         record("B3","无根又见克泄耗",cost,f"日主{dm}无同类根，印比 {ratio:.2f}%，财官杀或食伤透出",
-               "普通格承载偏紧，特殊格局需另核。","《子平真诠》264、338–348 行",
+               "按普通格计，日主承载偏紧。","《子平真诠》264、338–348 行",
                (0,1,2,4)[rescue], f"印比低于 18% 扣 7，否则扣 5。印星力量 {rescue} 级，按 0–3 级依次减 0、1、2、4")
     elif ratio>68 and not any(x["code"]=="P18" for x in entries) and max(power(x)[0] for x in ("食伤","财星","官杀"))<2:
         record("B4","印比集中又少疏导",6,f"印比 {ratio:.2f}%，食伤财官杀均不足二级",
-               "普通格疏导不足，专旺情形另核。","《滴天髓阐微》1249 行及下文")
+               "按普通格计，疏导不足。","《滴天髓阐微》1249 行及下文")
 
     source = f"《穷通宝鉴》{season['line']} 行及下文"
     if season["missing"]:
@@ -192,7 +220,7 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
         elif pair in GAN_HE:
             blocked = j-i>1 or not combined(i)
             stem_hits.setdefault(pair,[]).append((0 if blocked else 3,
-                desc+"五合"+("，隔柱或争合待核" if blocked else "，紧邻")))
+                desc+"五合"+("，隔柱或争合，不按独合扣分" if blocked else "，紧邻")))
     for pair, hits in stem_hits.items():
         detail = "。".join(desc for _,desc in hits)
         if len(hits)>1:
@@ -200,10 +228,10 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
         cost=max(hits)[0]
         if pair in GAN_CHONG:
             record("G1","关键透干相冲",cost,detail,
-                   "涉及月令所透或所取配合，需辨双方力量。","项目天干冲表")
+                   "涉及月令所透或所取配合，本项按距离计冲力。","项目天干冲表")
         else:
             record("G2","关键透干遇合",cost,detail,
-                   "需分合绊、合去忌神及合化，不能据此认定破格。",STEM)
+                   "本项只计紧邻独合的牵制，不按破格处理。",STEM)
 
     # 月令、日主根、配合根与调候首查根是当前结构的落点。
     key = {1:["月令"]}
@@ -244,9 +272,9 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
             factors.append(f"隔柱，减半向上取整为 {cost}")
         contexts=[]
         if pair in LIUHE:
-            contexts.append("同支既合又破，先核作用")
+            contexts.append("同支既合又破，合优先")
         if pair in LIUCHONG and pair<=set("辰戌丑未"):
-            contexts.append("四库土冲，所用藏干待辨")
+            contexts.append("四库土冲，不按所有藏干受损处理")
         if any(frozenset((zs[k],z)) in LIUHE for k in range(4) if k not in (i,j) for z in pair):
             contexts.append("另见六合")
         if any(set(tri)<=set(zs) and pair.intersection(tri) for tri in (*SANHE,*SANHUI)):
@@ -259,8 +287,8 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
         if len(hits)>1:
             detail+="。同种同支只取最重一次"
         record("E2" if kind=="六冲" else "E3","关键支"+kind,cost,detail,
-               "牵动原局的支撑位置，仍须核对实际强弱。",BRANCH,cost-net,
-               "、".join(contexts)+("，暂免本项" if net==0 else "，减半向下取整" if contexts else ""))
+               "按受影响的支点和距离计分，同一支对只计一次。",BRANCH,cost-net,
+               "、".join(contexts)+("，本项全免" if net==0 else "，减半向下取整" if contexts else ""))
         entries[-1]["branches"] = sorted(pair)
     for tri in full:
         if any(i in key and z in tri for i,z in enumerate(zs)):

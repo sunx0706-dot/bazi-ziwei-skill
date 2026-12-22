@@ -24,8 +24,8 @@ class Scores(unittest.TestCase):
         a = analyse(date_str="1995-06-18", time_str="12:30", lon=121.47)
         r, = a["reports"]
         self.assertEqual(r["pillars"], ["乙亥", "壬午", "庚辰", "壬午"])
-        self.assertEqual((r["score"], r["bonus"], r["penalty"]), (70, 74, -4))
-        self.assertEqual([d["score"] for d in r["dims"]], [27, 7, 20, 10, 10])
+        self.assertEqual((r["score"], r["bonus"], r["penalty"]), (72, 76, -4))
+        self.assertEqual([d["score"] for d in r["dims"]], [29, 7, 20, 10, 10])
         self.assertEqual(r.pop("label"), "按输入时间")
         self.assertEqual(r.pop("standard_time"), "1995-06-18T12:30:00")
         self.assertTrue(r.pop("chart_time").startswith("1995-06-18T12:35:12"))
@@ -55,7 +55,7 @@ class Scores(unittest.TestCase):
         special = analyse(pillars="辛丑癸巳戊申丙辰")
         self.assertIn("化神", markdown(special))
         self.assertNotIn("与当事人核对的假设", markdown(special))
-        self.assertEqual(one("丙戌戊戌辛丑戊戌")["band"], "待复核")
+        self.assertTrue(one("丙戌戊戌辛丑戊戌")["warnings"])
 
     def test_input(self):
         for x in ["己卯", "乙亥 壬午 庚辰 乙卯", "甲子壬午庚辰壬午", "甲丑戊寅甲子甲子"]:
@@ -111,7 +111,7 @@ class Scores(unittest.TestCase):
         row,=[x for x in r["defects"] if x["code"]=="P05"]
         self.assertIn("隔柱",row["evidence"])
         self.assertEqual(row["points"],0)
-        self.assertEqual(r["band"],"待复核")
+        self.assertTrue(r["warnings"])
         row,=[x for x in one("辛未辛卯壬辰己酉")["defects"] if x["code"]=="E2"]
         self.assertEqual((row["gross"],row["relief"],row["points"]),(3,1,-2))
 
@@ -122,9 +122,9 @@ class Scores(unittest.TestCase):
             gz=GAN[i%10]+ZHI[i%12]
             l=luck_score(r,gz)
             self.assertEqual(r,original)
-            self.assertEqual(l["base"],70)
+            self.assertEqual(l["base"],72)
             self.assertAlmostEqual(l["change"],sum(x["points"] for x in l["rows"]))
-            self.assertAlmostEqual(l["total"],70+l["change"])
+            self.assertAlmostEqual(l["total"],72+l["change"])
             self.assertTrue(-12<=l["change"]<=12)
         self.assertEqual(combined(70,7.2),77.2)
         self.assertEqual(combined(70,-4.8),65.2)
@@ -146,7 +146,7 @@ class Scores(unittest.TestCase):
         r = one("乙亥壬午庚辰壬午")
         p = luck_score(r, "癸未")
         self.assertEqual([x["points"] for x in p["rows"]], [-4.8,7.2])
-        self.assertEqual(p["formula"], "70 − 4.8 + 7.2 = 72.4")
+        self.assertEqual(p["formula"], "72 − 4.8 + 7.2 = 74.4")
         self.assertIn("月支午见六合",p["notes"][0])
         self.assertIn("时支午见六合",p["notes"][0])
         self.assertIn("日干庚", luck_score(r, "乙酉")["rows"][0]["reason"])
@@ -168,7 +168,7 @@ class Scores(unittest.TestCase):
 
     def test_luck_pattern_guards_and_recovery(self):
         cases = [
-            ("丁丑乙巳癸酉壬子","己巳",0,"需分食制与转生"),
+            ("丁丑乙巳癸酉壬子","己巳",0,"有食制与转生两种作用"),
             ("丁丑壬子丁亥甲辰","庚午",-4.8,"七杀取明印"),
             ("丁丑壬寅丙申壬辰","庚午",-4.8,"印取明杀"),
             ("丁丑癸卯丙戌辛卯","丁卯",4.8,"可缓解原局 P05"),
@@ -176,7 +176,7 @@ class Scores(unittest.TestCase):
             ("丁亥庚戌甲辰壬申","戊辰",-4.8,"伤官佩印"),
             ("丁卯壬寅癸卯丙辰","己巳",-4.8,"财生杀而"),
             ("丁未乙巳甲午丁卯","壬申",0,"偏印夺食"),
-            ("丁未癸卯戊寅乙卯","辛未",-1.2,"明印可能制伤"),
+            ("丁未癸卯戊寅乙卯","辛未",-1.2,"明印有制伤作用"),
             ("丙寅甲午丙午癸巳","戊辰",0,"阳刃用明官"),
         ]
         for chart, period, value, evidence in cases:
@@ -191,7 +191,7 @@ class Scores(unittest.TestCase):
         periods = data["reports"][0]["luck"][0]["periods"]
         self.assertEqual([r["points"] for r in periods[0]["rows"]],[-4.8,7.2])
         self.assertIn("| -4.8 | +7.2 | 7.2 | 4.8 | +2.4 |",markdown(data))
-        self.assertIn("| 待核 | 未触发 | 0 | 0 | 0 |",markdown(data))
+        self.assertIn("| 不计分 | 未触发 | 0 | 0 | 0 |",markdown(data))
         self.assertIn("牵动月令", periods[5]["rows"][1]["reason"])
         self.assertTrue(periods[5]["rows"][1]["partial"])
 
@@ -258,7 +258,8 @@ class Scores(unittest.TestCase):
                 base = one(chart)
                 self.assertEqual(base["transform"]["title"],expected)
                 self.assertIsNone(base["question"])
-                self.assertEqual(base["band"],"待复核")
+                self.assertTrue(base["warnings"])
+                self.assertEqual(base["band"],band(base["score"]))
                 self.assertIn(expected,markdown(analyse(pillars=chart)))
                 self.assertEqual(luck_score(base,"壬午")["total"],
                                  luck_score(dict(base,transform=None),"壬午")["total"])
@@ -305,7 +306,7 @@ class Scores(unittest.TestCase):
                 prev=date.fromisoformat(entry["end"])
                 self.assertEqual(entry["total"],luck_score(raw,entry["gz"])["total"])
         sample=analyse(**args,luck="乙酉")
-        self.assertIn("77.2",markdown(sample))
+        self.assertIn("79.2",markdown(sample))
         self.assertEqual(len(sample["reports"][0]["luck"][0]["periods"]),1)
 
     def test_pillar_luck_matches_dated_scores(self):
@@ -332,8 +333,8 @@ class Scores(unittest.TestCase):
                 reference = dated["reports"][0]["luck"][i]["periods"][order-1]
                 expected = {k:v for k,v in reference.items() if k not in ("start", "end")}
                 self.assertEqual(p, dict(expected, order=order))
-                self.assertEqual(p["base"], 70)
-                self.assertAlmostEqual(p["total"], 70 + p["change"])
+                self.assertEqual(p["base"], 72)
+                self.assertAlmostEqual(p["total"], 72 + p["change"])
 
     def test_pillar_luck_yang_year_and_cycle_wrap(self):
         for month, first in [("癸亥", ["甲子", "壬戌"]), ("甲子", ["乙丑", "癸亥"])]:
@@ -381,9 +382,9 @@ class Scores(unittest.TestCase):
             counts[result["band"]] += 1
             if not result["warnings"]:
                 totals.append(result["score"])
-        self.assertEqual(len(totals), 544)
-        self.assertEqual(median(totals),61)
-        self.assertEqual(counts["待复核"],207)
+        self.assertEqual(len(totals), 376)
+        self.assertEqual(median(totals),63)
+        self.assertEqual(sum(counts.values())-len(totals)-counts["配对待核"],375)
         self.assertEqual(counts["配对待核"],119)
         print(f"去重后 {sum(counts.values())} 组，{dict(counts)}，常规样本中位数 {median(totals)}")
 
