@@ -41,10 +41,11 @@ class Patterns(unittest.TestCase):
 
     def test_stages(self):
         levels=set()
-        for p,s in [("丁丑丙午丙午壬辰","成格"),("丁丑乙巳癸酉壬子","未成格"),
+        for p,s in [("丁丑丙午丙午壬辰","成格"),("丁丑乙巳癸酉壬子","成中有败"),
                     ("丁丑壬寅丙申壬辰","未成格"),
                     ("丁丑壬寅己巳丙寅","败中有成"),("丁丑癸卯丙戌辛卯","成中有败"),
-                    ("丁丑癸丑庚子乙酉","破格无救"),("丁亥壬子庚子辛巳","破格有救")]:
+                    ("丁丑癸丑庚子乙酉","破格无救"),("丁亥壬子庚子辛巳","未成格"),
+                    ("丙子辛卯丙子辛卯","破格有救")]:
             r=chart(p)
             self.assertEqual(r["quality"]["state"],s)
             self.assertIn(s,r["conclusion"])
@@ -106,3 +107,37 @@ class Patterns(unittest.TestCase):
             self.assertEqual(step["structure"]["before"],r["quality"]["state"])
             self.assertIn(event,step["conclusion"])
             self.assertEqual(luck_score(r,g),step)
+
+    def test_core_is_not_a_side_link(self):
+        r = chart("壬申辛亥辛酉庚寅")
+        q = r["quality"]
+        self.assertEqual(q["flow"]["core"],"伤官生财")
+        self.assertFalse(q["connected"])
+        self.assertEqual((q["flow"]["core_points"],q["flow"]["extra_points"]),(0,4))
+        self.assertEqual(q["credited"],9)
+        self.assertEqual(q["integrity"],0)
+
+    def test_same_point_and_indirect_support(self):
+        r = chart("乙亥壬午庚辰壬午")
+        self.assertTrue(all("月支午" in link for link in r["paths"]))
+        self.assertNotEqual(r["quality"]["tier"],"有情有力")
+        r = chart("乙亥乙酉乙卯丁丑")
+        self.assertEqual(r["quality"]["flow"]["core_points"],8)
+        self.assertIn("时支丑藏辛",r["paths"][0])
+        self.assertIn("六冲",r["conclusion"])
+
+    def test_alternative_and_boundary(self):
+        r=chart("甲戌丙寅戊寅丙辰")
+        self.assertEqual((r["partner"],r["quality"]["credited"]),("印星",11))
+        self.assertEqual(r["dims"][1]["rows"][1]["points"],12)
+        self.assertIn("插值",r["dims"][1]["rows"][1]["calculation"])
+        self.assertIn("七杀缺少食神配合",[c["name"] for c in r["candidates"]])
+
+    def test_direct_damage_and_generic_buffer(self):
+        step=luck_score(chart("甲子丙寅己丑甲子"),"乙巳")
+        self.assertEqual(step["structure"]["event"],"破格")
+        self.assertEqual((step["added"],step["deducted"],step["change"]),(3.6,6,-2.4))
+        self.assertIn("Y9",step["rows"][1]["calculation"])
+        rescue=luck_score(chart("乙亥壬午庚辰壬午"),"癸未")
+        self.assertNotIn("Y9",rescue["rows"][1]["calculation"])
+        self.assertEqual(rescue["added"],7.2)

@@ -32,8 +32,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/", "/pillars"):
             page = (ROOT / "scripts/score.html").read_text(encoding="utf-8")
             self.send(page.replace("PICKER_DATA", json.dumps(picker_data(), ensure_ascii=False)), "text/html")
-        elif self.path in ("/rules", "/review", "/check"):
-            name = {"/rules":"scoring","/review":"review","/check":"source_check"}[self.path]
+        elif self.path == "/rules":
+            self.send((ROOT / "scripts/scoring.html").read_text(encoding="utf-8"), "text/html")
+        elif self.path in ("/review", "/check","/months","/unmatched"):
+            name = {"/review":"review","/check":"source_check","/months":"month_index","/unmatched":"unmatched"}[self.path]
             self.send((ROOT / f"references/{name}.md").read_text(encoding="utf-8"))
         elif self.path.startswith("/book/"):
             books = dict(z="ziping_zhenquan", q="qiongtong_baojian", d="ditiansui_chanwei",

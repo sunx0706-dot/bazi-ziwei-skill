@@ -8,6 +8,29 @@ V1.0 的优点是口径固定、可复算。问题在于把一些有前提的命
 
 修订后建议把报告看成**按传统规则做的结构检查**。能证实的是某个文本如何表述、算法是否按规格执行、条件改变时结果是否可解释。文本本身不能证明人生预测有科学效力，也无法据此估出数学上最优的比例。
 
+## V3.1 高估与低估复查
+
+
+
+对照 V3.0 与 V3.1。在同一批 751 个有效去重原局上，370 个上调、278 个下调、103 个不变，全库中位数从 61 到 62。77 个取格或配合名称发生变化。每个原局分别加入六十甲子，共 45,060 组，1,833 组的净加减改变。
+
+| 规则检查 | V3.0 | V3.1 |
+|---|---:|---:|
+| 发挥不超过一级，配合仍得满分 | 76 | 0 |
+| 未成格而原局达到 70 分 | 5 | 0 |
+| 破格无救而原局达到 70 分 | 6 | 0 |
+| 普通格日主无根却列有情有力 | 12 | 0 |
+| 采用未成格或破格无救路径，另有成格或败中有成候选 | 38 | 13 |
+| 直接破格且本运净加分 | 114 | 0 |
+
+仍有 13 盘有未透的替代取法。本版保留透干和会局的优先级，并展示备选路径。上述统计只衡量规则内部的一致性。没有按任何人的财富、职业或名气调分，也没有为特定成败名称规定总分上下限。
+
+本次核对《子平真诠》的 12 个章节，提取 96 行正文，保留汉字逐行在对应网页检索，全部命中。网页和底本可能同源。数字权重、阈值、位置折算和大运幅度均为项目约定，古籍没有给出百分制。实际命例的预测效力未经科学验证。
+
+[原文校核报告](review.md) · [十干十二月行号索引](month_index.md) · [逐页核对清单](source_check.md)
+
+本轮复读的章节包括[论用神成败救应](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215745.html)、[论用神变化](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215744.html)、[论用神格局高低](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215742.html)、[论相神紧要](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215739.html)、[论生克先后分吉凶](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215734.html)、[论行运](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215729.html)、[论行运成格变格](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215728.html)、[论喜忌干支有别](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215727.html)、[论正官](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215723.html)、[论偏官](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215715.html)、[论伤官](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215713.html)、[论建禄月劫](https://chinesebooks.github.io/yijingshuji/zipingzhenquan/215709.html)。
+
 ## V3.0 取格、专格与行运校核
 
 本轮对照仓库底本与十个在线章节。去除标题、链接及非汉字后，逐行查找正文，240 行全部在对应网页检出。这里核实的是转录内容，网页和底本可能同源。数值、门槛与分档均属[本项目的解释](scoring.md)，没有用人物身份或成就校准。

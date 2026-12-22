@@ -61,6 +61,13 @@ def special_rows(base,gz,caps):
     return rows
 
 
+def direct_relief(stem_role,branch_role):
+    """支本气只作局部接应，限确有制伤、制杀、制枭的三组作用。"""
+    return ((stem_role=="伤官" and branch_role in GROUPS["印星"])
+            or (stem_role=="七杀" and branch_role=="食神")
+            or (stem_role=="偏印" and branch_role in GROUPS["财星"]))
+
+
 def transition(base,gz,rows,pattern_signal=None):
     """不因净分正负认定成败。核对新透、根、会局与损伤是否实际成立。"""
     q = base["quality"]
@@ -114,9 +121,7 @@ def transition(base,gz,rows,pattern_signal=None):
                     after = "成中有败"
             if event=="破格" and "本气" in codes and branch["points"]>0:
                 branch_role = shishen(dm,HIDE[z][0])
-                if ((role=="伤官" and branch_role in GROUPS["印星"])
-                        or (role=="七杀" and branch_role=="食神")
-                        or (role=="偏印" and branch_role in GROUPS["财星"])):
+                if direct_relief(role,branch_role):
                     event,after = "破格有救","成中有败"
                     reason += "，运支本气"+branch_role+"提供部分救应"
         elif "Y8" in codes or (rescued and pattern_signal and pattern_signal[0]==1 and stem["points"]>0):
@@ -149,5 +154,8 @@ def transition(base,gz,rows,pattern_signal=None):
                           group[0]+"会齐，强化原取五行" if group else f"原取{pivot}在运中透出")
                 if before=="未成格" and base["dims"][0]["rows"][0]["points"] and supplies and not damage:
                     after = "成格"
+    if event in ("守格","原判延续") and any(row["points"] for row in rows):
+        event = "格局不变"
+        reason = "本步有局部加扣，未改变取格或成败条件"
     return dict(event=event,before=before,after=after,reason=reason,
                 refs=citations("z305","z546","z548","z550","z552","z554"))

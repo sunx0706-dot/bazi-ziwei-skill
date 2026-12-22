@@ -164,6 +164,8 @@ class Audit(unittest.TestCase):
                     self.assertNotRegex(row["reason"],"待复核|待核|另查|另核|需看|还要看|需核|须查")
                     if "结构作用方向相反" in row["reason"]:
                         self.assertTrue(l["provisional"] and (row["pending"] or row["partial"]))
+                if l["structure"]["event"]=="破格":
+                    self.assertLess(l["change"],0)
                 self.assertEqual(l["base"],old["score"])
                 self.assertAlmostEqual(l["change"],sum(row["points"] for row in l["rows"]))
                 self.assertTrue(-12<=l["change"]<=12)

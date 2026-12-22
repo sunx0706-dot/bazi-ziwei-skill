@@ -94,7 +94,7 @@ def special_candidates(base):
         effect = min(level,1 if any(d["points"]<=-5 for d in damage) else 3)
         state,reason = classify(damage,True)
         concentration = percent(target)
-        power = 25 if concentration>=60 else 20 if concentration>=50 else 15 if concentration>=40 else 10
+        power = min(25,max(15,round(15+(concentration-40)/2)))
         def row(code,title,n,limit,evidence,rule):
             return dict(name=title,base=0,score=n,limit=limit,rows=[
                 dict(code=code,title=title,points=n,evidence=evidence,meaning=rule+"。",
@@ -102,7 +102,7 @@ def special_candidates(base):
         dims = [
             row("T1","得令与成局", (20 if month==target else 12)+(15 if tri else 0),35,
                 fact+"，"+(tri+"齐见" if tri else "未成完整方局"),"本气当令 20，借局得势 12，完整方局或四库另计 15"),
-            row("T2","力量集中",power,25,f"{target}占 {concentration:.1f}%","不足 40%、40%、50%、60% 起依次计 10、15、20、25"),
+            row("T2","力量集中",power,25,f"{target}占 {concentration:.1f}%","40% 起计 15，每增加两个百分点加 1，取整，上限 25"),
             row("T3","用神发挥",(0,5,12,20)[effect],20,f"取{use}{route}，"+("透干" if use in visible else "未透干")+"，支根"+("、".join(places) or "未见"),
                 "未见 0，仅余气 5，透或本气 12，透且有根 20，关键受损最多 5"),
             row("T4","透干引领",10 if target in visible else 0,10,

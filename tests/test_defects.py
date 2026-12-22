@@ -48,8 +48,8 @@ class Defects(unittest.TestCase):
         cases = {"P03":"庚子己卯庚午甲申","P04":"庚午癸未丙午壬辰","P05":"癸亥丁巳己酉壬申",
                  "P06":"辛卯庚寅丁亥癸卯","P07":"壬申辛亥庚子戊子","P08":"辛酉乙未己巳丙寅",
                  "P09":"甲申戊辰壬子丁未","P10":"戊寅乙卯己丑甲戌","P11":"辛亥庚寅癸亥壬子",
-                 "P12":"丁酉丙午丙辰己丑","P13":"丙申辛卯甲寅壬申","P14":"丁卯甲辰戊辰甲子",
-                 "P15":"甲申庚午丁卯乙巳","P16":"庚申己丑己未乙亥","P17":"戊辰甲寅己未乙丑",
+                 "P12":"丁卯丙午丙午庚寅","P13":"丙申辛卯甲寅壬申","P14":"丁卯甲辰戊辰甲子",
+                 "P15":"甲申庚午丁卯乙巳","P16":"庚申己丑己未乙亥","P17":"壬子壬子丙戌戊戌",
                  "P18":"戊辰丙辰戊戌丙辰","B4":"戊戌戊午戊辰丙辰","D4":"己丑庚午庚午壬午",
                  "E4":"庚寅甲申己巳己巳","G1":"丁巳丁未壬申癸卯","G2":"癸未戊午辛卯癸巳"}
         for code,p in cases.items():
@@ -96,9 +96,9 @@ class Defects(unittest.TestCase):
         self.assertNotRegex(text,"待核|待复核|另查|须查|还要看|需看|需核|可以这样问")
 
     def test_floor_and_audit_trail(self):
-        data=analyse(pillars="己卯丁卯壬午癸卯")
+        data=analyse(pillars="己丑丙子丙辰戊子")
         r=data["reports"][0]
-        self.assertEqual((r["raw_score"],r["score"]),(-2,0))
+        self.assertEqual((r["raw_score"],r["score"]),(-3,0))
         self.assertIn("低于 0 分按 0 分显示",markdown(data))
         for row in r["defects"]:
             self.assertIn(row["code"]+" "+row["title"],markdown(data))

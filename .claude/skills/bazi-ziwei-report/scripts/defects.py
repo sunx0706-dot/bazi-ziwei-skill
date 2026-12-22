@@ -115,6 +115,8 @@ def problems(stems, zs, pivot, partner, ratio, season, matches, power):
             meaning = "。".join(evidence)+"。"+("冲突已获全额减免。" if amount==cost else
                        "有缓解，仍保留部分扣分。" if amount else "本项按原扣计入。")
         record(code,title,cost,detail,meaning,source,amount,reason)
+        if amount and "静藏" in reason:
+            entries[-1]["mitigation"] = "静藏折减"
 
     officer = theme=="正官"
     wealth = theme in ("正财","偏财")

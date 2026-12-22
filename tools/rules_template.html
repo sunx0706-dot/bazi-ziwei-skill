@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八字原局与大运评分标准 V3.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f0;color:#1c3340;font:16px/1.78 "PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1160px;margin:auto;padding:24px;display:grid;grid-template-columns:192px minmax(0,1fr);gap:24px}
+nav{position:sticky;top:24px;align-self:start;overflow:auto;max-height:93vh;font-size:14px}
+a{color:#006f64;text-underline-offset:3px}
+nav a{display:block;padding:4px 12px;text-decoration:none}
+nav a:hover,nav a:focus{background:#d8e8e5}
+button{background:#124d49;font:inherit;color:white;border:0;padding:9px 12px;width:100%;margin-bottom:12px;border-radius:7px;cursor:pointer}
+section{background:white;margin:0 0 24px;padding:32px 42px;border-radius:9px}
+header,footer{color:#367570;font-size:.87em;font-weight:600;display:flex;justify-content:space-between;border-bottom:2px solid #30716d;padding-bottom:8px;letter-spacing:1px}
+footer{margin-top:22px;border:0;border-top:1px solid #c8d9d6;padding:9px 0 0;color:#58716f;font-weight:400}
+h1,h2,h3{font-family:"Songti SC","STSong",serif;color:#103c3a;font-size:1.52em;line-height:1.35;margin:1em 0 .55em;font-weight:700}
+article>:first-child{font-size:1.95em;margin-top:.78em}
+p{margin:.75em 0}li{margin:.5em 0}ul,ol{padding-left:1.45em}
+strong{color:#11685c}#p1 article>p:first-of-type,#p3 article>p:nth-last-of-type(2),#p14 article>p:first-of-type,#p16 article>p:last-of-type{padding:.8em 1em;background:#edf6f3;border-left:3px solid #2c7e74}
+table{border-collapse:collapse;width:100%;font-size:.93em;line-height:1.55;margin:1em 0}
+th,td{text-align:left;border-bottom:1px solid #cbdad8;padding:.48em .63em;vertical-align:top}
+th{background:#1e5756;color:white}tr:nth-child(even){background:#f3f7f6}td:first-child{font-weight:600;color:#145550}
+#p5 table{font-size:.78em;white-space:nowrap}#p5 td,#p5 th{padding:.65em .22em;text-align:center}
+#p5 td a{text-decoration:none}
+#p2 th:nth-child(1),#p12 th:first-child,#p13 th:first-child{width:19%}#p8 th:first-child,#p9 th:first-child{width:14%}#p8 th:nth-child(3),#p9 th:nth-child(3){width:16%}
+#p8 th:last-child,#p9 th:last-child{width:21%}#p1 th:first-child{width:17%}#p1 th:nth-child(2){width:20%}
+#p6 th:first-child{width:26%}#p6 th:nth-child(2),#p6 th:nth-child(3){width:10%}
+#p4 th:first-child,#p7 th:first-child,#p11 th:first-child{width:13%}
+#p2 td:nth-child(2),#p3 td:nth-child(2),#p3 td:nth-child(3),#p16 td:nth-child(3){color:#975626;font-weight:650}
+@media screen and (max-width:1020px){main{display:block;padding:10px}nav{position:static;display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px}button{grid-column:1/-1}section{padding:16px}table{display:block;overflow:auto}td{min-width:4em}article>:first-child{font-size:1.5em}}
+@page{size:A4;margin:0}
+@media print{
+body{background:white;font-size:14.6px;line-height:1.65;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{display:block;padding:0;width:209mm}#p1{font-size:13px;line-height:1.48}#p1 td,#p1 th{padding:.28em .52em}#p1 p{margin:.5em 0}
+#p12,#p15{font-size:13.5px;line-height:1.55}
+#p3,#p6,#p10,#p11,#p16{font-size:16px}#p5,#p14{font-size:15.5px}nav{display:none}
+section{height:296.7mm;display:flex;flex-direction:column;padding:13.5mm 16mm 11mm;break-after:page;margin:0;border-radius:0}section:last-child{break-after:auto}
+header,footer{font-size:12px;flex:none}footer{margin:auto 0 0}article{flex:none}
+article>:first-child{font-size:26px}h1,h2,h3{font-size:19px}
+td,th{padding:.38em .53em}p{margin:.68em 0}a{text-decoration:none}
+}
+</style>
+<main><nav><button onclick="window.print()">打印或保存 PDF</button><!--NAV--></nav>
+<div><!--BODY--></div></main>
+<script>
+if(location.protocol==='file:')for(const a of document.querySelectorAll('a[data-source]'))a.href='../references/'+a.dataset.source
+</script></html>

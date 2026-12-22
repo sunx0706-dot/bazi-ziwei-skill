@@ -142,8 +142,12 @@ summary .component em{font-weight:600}
 @media screen{.with-luck .verdict{order:-3}.warn{padding-bottom:10px}}
 @media(max-width:740px){.verdict{padding:14px 20px}}
 @media print{.verdict{padding:6px 16px}.warn{padding:5px 16px}.focus p{font-size:11px}}
+.breakdown{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0 4px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--muted);gap:5px}
+.breakdown strong{font:600 20px var(--num);color:var(--jade)}
+@media(max-width:660px){.breakdown{grid-template-columns:repeat(3,1fr);font-size:12px;row-gap:9px}}
+@media print{.breakdown{font-size:10px;margin-top:5px;padding-top:4px}.breakdown strong{font-size:14px}}
 </style>
-<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V3.0</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
+<header><div class="spread"><h1>八字评分</h1><small>原局与大运　V3.1</small></div><a href="/rules" target="_blank" rel="noopener">查看评分标准 ↗</a></header>
 <main>
 <aside>
 <h2>排盘资料</h2>
@@ -330,6 +334,13 @@ function tone(n){return n>0?'up':n<0?'down':'muted'}
 function partScore(row,i){
   return '<span class="component">'+(i?'运支':'运干')+' <em class="'+tone(row.points)+'">'+(row.points?sign(row.points):row.status)+'</em></span>'
 }
+function breakdown(r){
+  const q=r.quality
+  const items=r.special?r.dims.map(d=>[d.name,d.score,d.limit]):
+    [['配合基础',q.foundation,8],['实际接应',q.application,12],['主路与辅助',q.flow.points,20],['主线力量',q.focus,3],['成格层次',q.integrity,3]]
+  return '<div class="breakdown">'+items.map(([label,n,total])=>'<div>'+label+'<br><strong>'+n+'</strong> / '+total+'</div>').join('')+'</div>'+
+    (r.special?'':'<small>配合实得 '+q.credited+' / 20'+(q.credited<q.foundation+q.application?'，受承载条件限制':'')+'。以上分项已计入原局。</small>')
+}
 function comparison(r){
   const cards=r.candidates.map(c=>{
     const cost=c.deductions?.filter(d=>d.points<0).map(d=>d.title+' '+d.points).join('、')
@@ -375,7 +386,7 @@ function report(r){
     d.rows.map(x=>'<div class="points"><span class="num '+(x.points<0?'down':x.points>0?'up':'')+'">'+x.code+' '+sign(x.points)+'</span><b>'+x.title+'</b><div class="explanation">'+x.evidence+'<details class="explain"><summary>计分条件与原文</summary><p>'+x.meaning+' '+x.calculation+'。</p>'+cite(x)+'</details></div></div>').join('')+'</div>').join('')
   const layout=r.luck?.length?' class="with-luck"':''
   return '<article'+layout+'><div class="head"><div class="pillars">'+pillars+'</div><div class="meta"><strong>'+r.day+'日主</strong><br><span>本局取格 · '+r.pattern+'</span><br><small>'+r.label+'</small></div><div class="dial"><div><small>'+(pending?'原局试算':'原局评分')+'</small><b>'+r.score+'</b><small>'+r.band+'</small></div></div></div>'+
-    '<section class="verdict"><h3>本盘结论</h3><p>'+r.conclusion+'</p></section>'+
+    '<section class="verdict"><h3>本盘结论</h3><p>'+r.conclusion+'</p>'+breakdown(r)+'</section>'+
     (pending?'<p class="warn">'+r.warnings.join('')+'</p>':'')+comparison(r)+transformReview(r.transform)+
     '<div class="block focus">'+focus(r.pros,true)+focus(r.cons,false)+'</div>'+
     '<div class="block"><div class="spread"><h3>原局计分</h3><span class="num">0 <span class="up">+ '+r.bonus+'</span> <span class="down">− '+(-r.penalty)+'</span> = '+r.raw_score+(r.raw_score<0?'，按 0 分显示':'')+'</span></div>'+

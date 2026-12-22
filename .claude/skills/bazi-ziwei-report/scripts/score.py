@@ -4,6 +4,7 @@ import argparse
 import json
 from datetime import date, datetime, time
 from evidence import citations, natal_evidence, source_text
+from flow import trace
 from transformation import review_transform
 from defects import BLADE, problems
 
@@ -11,13 +12,12 @@ from birth_time import birth_chart, corrected_time, nearby_jie, probes, standard
 from luck import luck_text, schedules
 from month_rules import climate
 from pillar_choices import month_pillars, hour_pillars
-from paipan import (GAN, GAN_WX, HIDE, SANHE, SANHUI, POS, ZHI,
-                    shishen)
+from paipan import GAN, GAN_WX, HIDE, POS, ZHI, shishen
 
 from patterns import describe, monthly_choices, ordinary_quality, ordinary_key
 from special_patterns import special_candidates
 
-VERSION = "3.0"
+VERSION = "3.1"
 ELEMENTS = "木火土金水"
 GROUPS = ("比劫", "食伤", "财星", "官杀", "印星")
 DIMENSIONS = [
@@ -69,11 +69,13 @@ def tier(r):
     q = r["quality"]
     if not q["ready"] or q["state"]=="破格无救":
         return "条件不全或主线破损"
-    if q["effect"]<=1 or q["state"]=="破格有救":
+    if q["effect"]<=1 or q["state"]=="破格有救" or q.get("cap",20)<=10:
         return "有势但发挥受限"
     if q["state"]=="成中有败":
         return "成局带忌"
-    if q["effect"]==3 and q["focus"]>=(20 if "special" in r else 2):
+    if "special" not in r and not r["dims"][1]["rows"][0]["points"]:
+        return "配合成立，日主无根"
+    if q.get("cap",20)==20 and q["effect"]==3 and q["focus"]>=(20 if "special" in r else 2):
         return "有情有力"
     return "有配合，力量有限"
 
@@ -102,7 +104,7 @@ def evaluate(pillars):
         elif special:
             item["decision"] = "专格优先，其他取法不叠计"
         else:
-            labels = ("月令依据","配合有无","有效接应","受制程度","格局损伤","配合等级",
+            labels = ("透干或成局依据","主路有效性","月令依据","配合有无","有效接应","受制程度","格局损伤","配合等级",
                       "本格取用条件","生克路径","同证据固定次序","月藏次序","同局透干次序")
             diff = next(label for label,x,y in zip(labels,ordinary_key(best),ordinary_key(r)) if x!=y)
             item["decision"] = diff+"比较居后"
@@ -111,7 +113,7 @@ def evaluate(pillars):
     result["quality"]["tier"] = tier(result)
     q = result["quality"]
     result["selection"] = ("专格符合独立条件，单独计分。" if special else
-                           "先比较月令依据，再按配合、发挥、受制等条件择取，同证据按固定次序裁定。")
+                           "先区分有透干或成局依据的候选，同组优先取有效主路，再比较月令、受制与发挥。")
     result["conclusion"] = (f"{result['pattern']}，判为{q['state']}（{q['tier']}）。{q['reason']}。"
                             +result["basis"]+"。"+result["conclusion"])
     result["band"] = band(result["score"])
@@ -179,6 +181,8 @@ def _ordinary(pillars, pivot, origin, chosen=None):
         clarity, title = 9,"四正月取本气"
     elif any(pivot in HIDE[z] for i,z in enumerate(branches) if i!=1):
         clarity, title = 7,"月令本气另有支藏"
+    elif any(GAN_WX[g]==GAN_WX[pivot] for _,g in shown):
+        clarity, title = 5,"月令本气有同五行透出"
     else:
         clarity, title = 0,"月令候选缺少旁证"
     add(0,"A1",clarity,title,f"{month}月藏{HIDE[month]}，取{pivot}，"+(where or "未透"),
@@ -190,32 +194,18 @@ def _ordinary(pillars, pivot, origin, chosen=None):
     if blade:
         options,why = ("官杀",),"阳刃取官杀制刃"
     elif theme == "七杀":
-        if ratio < 28:
-            options, why = ("印星",), "印比少，取印化杀"
-        elif ratio >= 40:
-            options, why = ("食神",), "印比不轻，取食神制杀"
-        else:
-            why = "印化与食制按力量择一"
+        why = "同查印化和食制，印比少时偏印化，印比多时偏食制"
     elif theme in ("正印","偏印") and ratio>55:
         options, why = ("食伤",),"印比偏多，取食伤泄秀"
     elif theme=="伤官":
-        options = ("印星",) if ratio<28 else ("财星",) if ratio>55 else options
         why = "按承载和财印力量选取配合"
     partner = chosen or options[0]
     level, evidence = power(partner)
-    points = (0,7,14,20)[level]
-    undecided = theme=="七杀" and (28<=ratio<40 or (partner=="食神" and
-                    any(matches(g,n) for _,g in shown for n in ("印星","财星"))))
+    add(0,"A2",0,f"{theme}取{partner}",evidence+("。"+why if why else ""),"")
+    interference = [name for name in ("印星", "财星") if any(matches(g, name) for _, g in shown)]
+    undecided = theme=="七杀" and partner=="食神" and bool(interference)
     if undecided:
-        warnings.append(f"七杀按{partner}计分，印化与食制不叠加，运中只凭同类接应不给分。")
-    if theme=="七杀" and 28<=ratio<40:
-        points=min(points,10)
-    if theme in ("正财","偏财","食神") and ratio<28:
-        points=min(points,10)
-        why="印比少，食财配合最高计 10 分"
-    add(0,"A2",points,f"{theme}取{partner}",evidence+("。"+why if why else ""),
-        f"{partner}按 {level} 级计 {points} 分。" if points else f"未见所查{partner}，不预给配合分。")
-
+        warnings.append("七杀取食神，另见" + "、".join(interference) + "透干，行运只据制化关系计分。")
     roots = [(p,i,k) for p,g,i,k in hidden if GAN_WX[g]==wx]
     root_level = 2 if any(k==0 for _,_,k in roots) else int(bool(roots))
     add(1,"B1",(0,7,12)[root_level],("日主无同类根","日主有中余气根","日主有本气根")[root_level],
@@ -223,17 +213,25 @@ def _ordinary(pillars, pivot, origin, chosen=None):
         "按最强一处根计分。")
     outlet=max(power(n)[0] for n in ("食伤","财星","官杀"))
     imprint=power("印星")[0]
+    middle = 13 if roots and outlet>=2 else 7 if outlet>=2 and imprint>=2 else 0
     if ratio<28:
         side,b="印比偏少，按印星补身计分",(0,3,7,10)[imprint]
     elif ratio>55:
         side,b="印比偏多，按克泄耗计分",(0,3,7,10)[outlet]
     else:
         side="印比居中"
-        b=13 if roots and outlet>=2 else 7 if outlet>=2 and imprint>=2 else 0
+        b=middle
+    # 边界两侧按五个百分点过渡，防止微小权重变化导致承载跳档。
+    if 23<ratio<33 or 50<ratio<60:
+        low = ratio<33
+        side = "偏弱至居中过渡" if low else "居中至偏强过渡"
+        fraction = (ratio-23)/10 if low else (60-ratio)/10
+        outside = (0,3,7,10)[imprint if low else outlet]
+        b = round(outside*(1-fraction)+middle*fraction)
     add(1,"B2",b,side,f"印比 {support/10:g}/{total/10:g}（{ratio:.2f}%），印星 {imprint} 级，克泄耗最高 {outlet} 级",
         "本项按根气、印星与克泄耗的组合计分。")
 
-    # A2 只测存在与根气，C 检查有位置依据的实际生克方向。每种关系至多一次。
+    # 先定位主路，再依据作用与受制程度结算 A2。
     active=[(i,POS[i]+"干"+stems[i],stems[i]) for i in (0,1,3)]
     active += [(i,POS[i]+"支"+z+"藏"+HIDE[z][0],HIDE[z][0]) for i,z in enumerate(branches)]
     if pivot!=main and pivot in HIDE[month]:
@@ -248,21 +246,11 @@ def _ordinary(pillars, pivot, origin, chosen=None):
         routes=(("比劫","食伤","生"),("食伤","财星","生"))
     elif blade:
         routes=(("官杀","劫财","制"),("财星","官杀","生"))
-    links,far,linked_roles,relations=[],[],[],[]
-    for left,right,verb in routes:
-        pairs=[(abs(i-j),a,b) for i,a,g in active if matches(g,left)
-               for j,b,h in active if matches(h,right) and a!=b]
-        if pairs:
-            distance,a,target=min(pairs)
-            if distance<=1:
-                relations.append(left+verb+right)
-                linked_roles.append((left,right))
-                links.append(a+" "+verb+" "+target)
-            else:
-                far.append(a+"与"+target+"隔柱")
-    add(2,"C1",10*min(2,len(links)),"生克路径",
-        "、".join(links[:2]+far) or "未见符合本路径的紧邻组合",
-        "只取同柱或邻柱的有效生克方向，同一路径不因重复出现加分。")
+    flow=trace(theme,partner,blade,routes,active,matches,pivot,branches,dm)
+    links,far,relations=flow["links"],flow["far"],flow["relations"]
+    add(2,"C1",flow["points"],"主路与辅助路径",
+        "、".join(links+far) or "未见符合本路径的紧邻组合",
+        "主路直接接通 12，同柱余气接应或日干泄秀 8。辅助路径共用落点 8，经日干 6，独立旁路 4。每类仅计一次。")
 
     season=climate(dm,month,stems,branches,HIDE,GAN_WX)
     if season["hold"]:
@@ -279,33 +267,54 @@ def _ordinary(pillars, pivot, origin, chosen=None):
         "每项至少两支才计 2 分。")
     defects=problems(stems,branches,pivot,partner,ratio,season,matches,power)
 
-    raw_partner = (0,7,14,20)[level]
+    quality = ordinary_quality(partner,level,dims,defects,supports,weights,pivot,branches,flow)
     rank = "、".join(f"{n} {power(n)[0]} 级" for n in sorted(options))
-    cap = f"，因承载或配合限制，{raw_partner} 分封顶为 {points} 分" if points < raw_partner else ""
+    foundation = (0,3,6,8)[level]
+    application = (0,3,8,12)[quality["effect"]]
+    limit, limit_reason = 20, ""
+    if ratio<33 and (theme in ("正财","偏财","食神") or
+                     (theme,partner) in (("七杀","食神"),("伤官","财星"))):
+        limit, limit_reason = max(10,round(ratio-13)), "印比少，承载受限"
+    elif (theme,partner) in (("七杀","印星"),("伤官","印星")) and ratio>40:
+        limit, limit_reason = max(10,round(20-(ratio-40)*2/3)), "印比已足，继续取印效力递减"
+    points=min(limit,foundation+application)
+    cap = f"，{limit_reason}，限 {limit} 分" if foundation+application>limit else ""
+    quality.update(foundation=foundation,application=application,cap=limit,
+                   credited=points,flow=flow)
+    aid=dims[0]["rows"][1]
+    aid["points"]=points
+    aid["meaning"]=(f"{partner}存在与根气 {foundation}/8，实际接应 {application}/12{cap}。"
+                    "未接通、配合局部以上受损或破格无救时发挥最多一级，配合破坏为零级。"
+                    "月令缺旁证、破格有救或主路仅得 8 分时最多二级。")
+    dims[0]["score"]+=points
     root_locations = "、".join(p for p,g,i,_ in hidden if i != 1 and g == pivot)
-    paths = "、".join(a+v+b for a,b,v in routes)
-    if ratio < 28 or ratio > 55:
+    if 23<ratio<33 or 50<ratio<60:
+        side_rule = f"边界插值，外侧 {outside} 分，居中 {middle} 分，居中占 {fraction:.2%}，按未舍入权重计算后取整"
+    elif ratio < 28 or ratio > 55:
         side_rule = ("低于 28%，按印星" if ratio < 28 else "高于 55%，按克泄耗最高") + "等级 0–3 依次取 0、3、7、10"
     else:
         side_rule = "28%–55% 内，有根且克泄耗至少二级取 13，次查印与克泄耗均达二级取 7，余 0"
     natal_evidence(dims, defects, season, {
         "A1": ("旁证为"+root_locations+"。" if root_locations else "") +
-              f"完整方局透干或本气透 15，中余气透 12，子午卯酉未透 9，另支同藏 7，余 0。本局取 {clarity}",
-        "A2": f"比较{rank}，各条独立试算。按 0–3 级取 0、7、14、20，本局 {level} 级{cap}",
+              f"完整方局透干或本气透 15，中余气透 12，子午卯酉未透 9，另支同藏 7，同五行异干透出 5，余 0。本局取 {clarity}",
+        "A2": f"比较{rank}。基础按 0–3 级取 0、3、6、8，接应按发挥 0–3 级取 0、3、8、12。{foundation} + {application}{cap}，计 {points}",
         "B1": f"本气根 12，仅中余气根 7，无根 0。本局取 {(0,7,12)[root_level]}",
         "B2": f"{side_rule}。本局取 {b}",
-        "C1": f"查{paths}。同柱或邻柱共 {len(links)} 种，最多两种，{min(2,len(links))} × 10 = {10*min(2,len(links))}",
+        "C1": flow["calculation"],
         "D1": ("原文有分段或变例，计 0" if season["hold"] else
                f"透且有根 10，透无根 7，支藏 4，未见 0。本局取 {season['points']}"),
         "E1": "每项至少两支才得 2 分。" + "，".join(
             f"{name} {len(indices)} 支得 {2 if len(indices)>=2 else 0}" for name,indices in supports)
     })
-    quality = ordinary_quality(partner,level,dims,defects,supports,weights,pivot,branches,linked_roles)
-    advantage = "、".join(relations) if relations else "配合缺少相邻路径"
-    if quality["damage"]>=2 and relations:
-        advantage += "，但所用配合受制"
+    advantage = flow["core"]+flow["status"]
+    if flow["extra_points"]:
+        advantage += "，另见"+relations[-1]
+    if quality["damage"]>=2:
+        advantage += "，受"+quality["harm"]+"牵制"
     basis = (f"{advantage}。{pivot}{GAN_WX[pivot]}一类占 {quality['concentration']:g}%，{quality['strength']}，"
-             f"主线得 {quality['focus']}/3。{partner}{level}级，{quality['use']}，发挥得 {quality['effect']}/3")
+             f"主线得 {quality['focus']}/3。{partner}基础 {level} 级，发挥 {quality['effect']} 级，{quality['use']}。成格层次 {quality['integrity']}/3")
+    aid["refs"] += citations("z338","z393")
+    dims[2]["rows"][0]["refs"] += citations("z344","z775")
     if ratio < 12 or ratio > 80 or max(weights.values()) * 100 >= total * 65:
         warnings.append("力量高度集中。普通格计分，不另按从格或专旺加扣。")
     transform = review_transform(pillars, defects)
@@ -324,8 +333,8 @@ def _ordinary(pillars, pivot, origin, chosen=None):
         pattern = "伤官生财" if partner=="财星" else "伤官佩印"
     finding = f"{month}月取{pivot}为{theme}，按{pattern}计分。" if points else f"{month}月取{pivot}为{theme}，{pattern}。"
     if points:
-        finding += f"{evidence}，配合得 {points} 分。"
-    finding += (f"生克流通计入 {min(2,len(links))} 条路径。" if links else "同柱和邻柱没有形成所取路径。")
+        finding += f"{evidence}，基础 {foundation} 分，接应 {application} 分{cap}，配合实得 {points} 分。"
+    finding += flow["calculation"]+"。"
     if far:
         finding += "、".join(far)+"，不算直接流通。"
     charged = sorted((d for d in defects if d["points"]<0), key=lambda d:d["points"])

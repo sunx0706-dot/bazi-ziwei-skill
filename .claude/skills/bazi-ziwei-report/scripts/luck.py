@@ -1,5 +1,5 @@
 """固定原局，按每步运干、运支的新增作用计算变化。内部以十分之一分记账。"""
-from period_patterns import special_rows, transition
+from period_patterns import direct_relief, special_rows, transition
 from birth_time import lunar_at, periods as dated_periods
 from defects import BLADE
 from luck_structure import branch_evidence, special_reading, stem_evidence
@@ -134,6 +134,8 @@ def luck_score(base, gz):
         return _finish(base,gz,special_rows(base,gz,(STEM_LIMIT,BRANCH_LIMIT)),notes)
     if base["warnings"]:
         notes.append("本步沿用原局的普通格取法")
+    stem_role = shishen(dm,gz[0])
+    stem_rule = pattern_effect(base,stem_role,shown)
     for branch, g, cap in ((False,gz[0],STEM_LIMIT),(True,HIDE[gz[1]][0],BRANCH_LIMIT)):
         role = shishen(dm,g)
         support = role in PEERS+SEALS
@@ -179,7 +181,7 @@ def luck_score(base, gz):
                 signals.append(sign)
                 reasons.append(("有利条件 · " if sign>0 else "不利条件 · ")+detail)
 
-        special = None if branch else pattern_effect(base, role, shown)
+        special = None if branch else stem_rule
         if special:
             consider(*special)
         if weak and support:
@@ -246,6 +248,13 @@ def luck_score(base, gz):
         if branch and rows[0]["points"]*sign > 0 and GAN_WX[g] == GAN_WX[gz[0]]:
             units //= 2
             factors.append("与运干同五行同向，减半")
+        # 有根运干明确破坏原取法时，运支的泛化生扶只能缓冲，直接制化仍照常计。
+        if (branch and units>0 and stem_rule and stem_rule[0]==-1 and
+                rows[0]["points"]==-STEM_LIMIT/10 and base["quality"]["ready"] and
+                base["quality"]["state"]!="破格无救" and not direct_relief(stem_role,role)):
+            units //= 2
+            factors.append("Y9 运干直接破格，运支未制化该损伤，常规助力减半")
+            refs.extend(["z517","z521","z525","z561"])
         ledger = []
         if units:
             ledger.append(dict(code="本气" if branch else "运干",points=units/10,
@@ -282,7 +291,7 @@ def luck_score(base, gz):
         rows.append(dict(title=title,points=points,evidence=evidence,reason="。".join(reasons+holds),
                          status=status,pending=unresolved and not ledger,partial=partial,ledger=ledger,
                          checks=checks,calculation=calc,refs=citations(*refs)))
-    return _finish(base,gz,rows,notes,pattern_effect(base,shishen(dm,gz[0]),shown))
+    return _finish(base,gz,rows,notes,stem_rule)
 
 
 def _finish(base,gz,rows,notes,pattern_signal=None):
@@ -310,6 +319,8 @@ def _finish(base,gz,rows,notes,pattern_signal=None):
     direction = f"比原局高 {actual:g} 分" if actual>0 else f"比原局低 {-actual:g} 分" if actual<0 else "与原局同分"
     breakdown = "，".join(x["title"]+(" "+point_label(x) if x["points"] else " "+x["status"]+"（0 分）") for x in rows)
     conclusion = f"{gz}运{direction}。{breakdown}。"
+    if change<0 and change_state["event"] in ("救格","补格"):
+        conclusion += "局部补救成立，其他拖累更重，净分仍下降。"
     if raw != total:
         conclusion += f"净变动 {change:+g} 分，显示分限于 0 至 100。"
     conclusion += (f"{change_state['event']}（{change_state['before']} → {change_state['after']}）。"

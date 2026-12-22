@@ -368,6 +368,16 @@ class Scores(unittest.TestCase):
                 self.assertLessEqual(0, d["score"])
                 self.assertLessEqual(d["score"], d["limit"])
                 self.assertEqual(d["base"]+sum(x["points"] for x in d["rows"]), d["score"])
+            if result["kind"]=="普通格":
+                q=result["quality"]
+                self.assertEqual(q["credited"],min(q["cap"],q["foundation"]+q["application"]))
+                if q["effect"]<=1:
+                    self.assertLessEqual(q["credited"],11)
+                if not q["connected"]:
+                    self.assertEqual(q["flow"]["core_points"],0)
+                    self.assertLessEqual(result["dims"][2]["score"],4)
+                if q["state"] in ("未成格","破格无救"):
+                    self.assertEqual(q["integrity"],0)
             self.assertEqual(result["base"],0)
             self.assertTrue(all(d["base"]==0 for d in result["dims"]))
             self.assertTrue(all(row["points"]>=0 for d in result["dims"] for row in d["rows"]))
@@ -383,9 +393,9 @@ class Scores(unittest.TestCase):
             counts[result["band"]] += 1
             if not result["warnings"]:
                 totals.append(result["score"])
-        self.assertEqual(len(totals), 517)
-        self.assertEqual(median(totals),65)
-        self.assertEqual(sum(counts.values())-len(totals)-counts["配对待核"],234)
+        self.assertEqual(len(totals), 537)
+        self.assertEqual(median(totals),66)
+        self.assertEqual(sum(counts.values())-len(totals)-counts["配对待核"],214)
         self.assertEqual(counts["配对待核"],119)
         print(f"去重后 {sum(counts.values())} 组，{dict(counts)}，常规样本中位数 {median(totals)}")
 

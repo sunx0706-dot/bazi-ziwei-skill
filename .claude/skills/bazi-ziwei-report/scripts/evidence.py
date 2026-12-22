@@ -20,6 +20,8 @@ def natal_evidence(dims, defects, season, calculations):
             "E1":("z264","z574")}
     for dim in dims:
         for row in dim["rows"]:
+            if row["code"] in ("E5", "E6"):
+                continue  # 分档与引文由 ordinary_quality 生成。
             row["calculation"] = calculations[row["code"]]
             row["refs"] = citations(*refs[row["code"]])
     for row in defects:
